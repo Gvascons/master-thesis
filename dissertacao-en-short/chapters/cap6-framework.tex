@@ -191,9 +191,9 @@ Two dependencies qualify the band. The first, the latency proxy, was tested with
 shifts by $\pm 0.1$ ($w \leq 0.7$ with the small dataset's proxy,
 $w \leq 0.5$ with the large one's). The shift tracks the intermediate latency ranks of the deep models, not the FMs' context dependence, because TabFM is the slowest model and TabPFN one of the three slowest under any proxy. It also runs in the opposite direction to the
 one anticipated in the record, which expected the FMs' context
-dependence to drive it. The second is the normalization, and a post-hoc analysis puts accuracy and latency in per-dataset min--max, with latency in $\log_{10}$ or on a linear scale. The ``FM first'' recommendation then stops being optimal with 20--25\% and 30--35\% of the weight on latency by the median, and 25--30\% and 35--40\% by the mean, against 15--20\% and 20--25\% by ranks on the same fine grid. The reading the framework uses holds in all three: a
+dependence to drive it. The second is the normalization. A post-hoc analysis replaces the ranks by a per-dataset min--max normalization of accuracy and latency, with latency in $\log_{10}$ or on a linear scale. By the median, the ``FM first'' recommendation then stops being optimal with 20--25\% of the weight on latency in the logarithmic version and 30--35\% in the linear one, against 15--20\% by ranks on the same fine grid. By the mean, the values are 25--30\% and 35--40\%, against 20--25\%. The reading the framework uses holds in all three: a
 minority latency weight suffices to flip the recommendation, and the rank normalization adopted in the design is the one that flips earliest.
-This is why latency comes first in the flowchart. If the recommendation flipped only with 99\% of the weight on latency, latency would be a minor detail. Since a minority weight flips it, latency is the axis on which the decision turns.
+This is why latency comes first in the flowchart.
 
 \section{The resulting framework: decision by constraints}
 \label{sec:arcabouco-resultante}
@@ -212,7 +212,7 @@ trained. If any answer is yes, the indicated family is the one the constraint st
     Section~\ref{sec:regret-ponderado}). The distilled student of
     Chapter~\ref{chap:destilacao} serves at ${\sim}10^2$~\us/row
     and fits only budgets of that order.
-  \item \textbf{Architectural limits.} More than 10 classes is an objective structural exclusion (TabFM's limit; \texttt{helena}, with 100, also exceeds TabPFN's). More rows than the context limit is not: the foundation
+  \item \textbf{Architectural limits.} More than 10 classes is an objective structural exclusion (TabFM's limit; \texttt{helena}, with 100, also exceeds TabPFN's). Exceeding the context limit in rows is not an exclusion: the foundation
     model then runs on a subsampled context, as in this benchmark.
   \item \textbf{Auditable explanations required.} When the domain's
     regulation demands auditable, attribution-explainable models, the

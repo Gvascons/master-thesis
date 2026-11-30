@@ -10,8 +10,7 @@ tabular foundation model's advantage can be carried into a student that serves
 fast. The answer to RQ3 is selective: \emph{point} distillation does
 not transfer, \emph{distributional} distillation transfers a modest,
 measurable part, and the conditions under which it is worth doing
-can be checked before training the student. Full process record,
-ablation tables and per-run artifacts are in the extended
+can be checked before training the student. The full process record, ablation tables and per-run artifacts are in the extended
 technical report and the project repository.
 
 \section{Question and setup}
@@ -64,12 +63,7 @@ example, the control scores 1.294, the teacher 1.061 and the
 distilled student 1.178: the student recovers half of the gap
 (retention $+0.500$), a 9.0\% CRPS gain over the control.
 
-\textbf{Datasets.} The 20 regression datasets are the 5 central ones, on which H1--H3 were pre-registered, plus 15 from the OpenML-CTR23 suite, and four eligible
-CTR23 datasets were left out of the extension (one with no recorded
-justification). A sensitivity run on five data splits puts the score
-with them at 17/24 ($p=0.032$), and excluding the two that overlap
-the study's central datasets gives 16/22 ($p=0.026$), and the
-verdict does not depend on the dataset choice.
+\textbf{Datasets.} The 20 regression datasets are the 5 central ones, on which H1--H3 were pre-registered, plus 15 from the OpenML-CTR23 suite. Four eligible CTR23 datasets were left out of the extension (one with no recorded justification). A sensitivity run on five data splits puts the score with them at 17/24 ($p=0.032$), and excluding the two that overlap the study's central datasets gives 16/22 ($p=0.026$). Therefore, the verdict does not depend on the dataset choice.
 
 \section{Registered design}
 \label{sec:destil-desenho}
@@ -80,7 +74,7 @@ confirmatory sign test and the extension's eligibility rule (CTR23
 suite datasets with 3 to 100 thousand rows) were fixed at an interim
 reading of the results on 15 datasets (11 positive retentions,
 $p=0.059$), and the population was then completed to 20. A design
-with an interim reading inflates the type~I error, and the procedure, treated as a
+with an interim reading inflates the type~I error. In this case, the procedure, treated as a
 two-stage sequential design (nominal 5\% level at each stage),
 has a global type~I error of 0.0283. This is below
 the nominal 5\% because the exact sign test's attainable levels at
@@ -146,7 +140,7 @@ before execution, after the pilot) & floor claim refuted (retention rises or hol
 \section{Point distillation does not transfer}
 \label{sec:destil-ponto}
 
-The first result is the negative result that the pre-registration committed to report. Across the 20 datasets, the point student
+The first result is the negative one that the pre-registration committed to reporting. Across the 20 datasets, the point student
 trained on the teacher's means beats its true-label control on only
 \textbf{4}. H1, that the point student retains at least
 half the teacher's RMSE advantage, is refuted already on the five
@@ -238,7 +232,7 @@ negative; hollow circles = both arms re-tuned).}
 \label{fig:destil-forest}
 \end{figure}
 
-\textbf{Re-tuning and the honest magnitude.} The inherited
+\textbf{Magnitude after re-tuning.} The inherited
 hyperparameters were searched for squared error, the
 distilled arm's loss, not the control's. Re-tuning both arms
 separately (Optuna, 25 trials each) does not change the score
@@ -252,12 +246,10 @@ end as the conservative estimate. Table~\ref{tab:destil-robustez}
 gathers all the robustness variants.
 
 
-\textbf{Diagnosing the defeats.} \texttt{wine\_quality} is a
-dataset artifact: 27.6\% of the test set has an exact covariate twin
+\textbf{Diagnosing the defeats.} The defeat on \texttt{wine\_quality} is a dataset artifact: 27.6\% of the test set has an exact covariate twin
 in the pool (the original dataset carries 1{,}179 duplicated rows),
 and on the deduplicated dataset ($n=5{,}318$, teacher re-labeled OOF)
-the defeat disappears. \texttt{health\_\allowbreak insurance} is
-configuration-sensitive, not a scale effect: its retention goes from
+the defeat disappears. \texttt{health\_\allowbreak insurance} is sensitive to configuration and is not a scale effect: its retention goes from
 $-0.26$ (inherited) to $+0.65$ (re-tuned). \texttt{fifa} and
 \texttt{diamonds\_\allowbreak real} remain unexplained failures on
 price-scale targets, and the heavy-tail hypothesis, fixed at the interim reading (that a $\log(1{+}y)$ re-run would rescue them), was
@@ -294,7 +286,7 @@ Without the 2 overlapping (5 splits) & 16/22 & -- & 0.026 & -- \\
 central-interval coverage lands within $\pm5$~p.p.\ of nominal on
 only 10 of 20 datasets (2/5 central), so H2 is not confirmed
 as a conjunction: the CRPS clause holds (16/20) and the coverage
-clause does not. Calibration is the dimension to watch, and Section~\ref{sec:destil-oof} shows what protects it.
+clause does not. Section~\ref{sec:destil-oof} shows what protects calibration.
 
 \section{The serving frontier}
 \label{sec:destil-fronteira}
@@ -310,13 +302,10 @@ CRPS 0.109 at 99~\us/row where the teacher's cheapest configuration
 needs 245~\us/row for 0.094. On
 \texttt{year\_\allowbreak prediction}, it delivers 4.43 at
 169~\us/row where the cheapest teacher that beats it costs
-4{,}576~\us/row ($27\times$ the latency). On \texttt{kin8nm} the
-situation inverts, and instructively so. The teacher's absolute advantage is small
+4{,}576~\us/row ($27\times$ the latency). On \texttt{kin8nm} the situation inverts. The teacher's absolute advantage is small
 ($+0.030$ CRPS; its relative advantage, 44\%, is among the largest),
 and a \emph{single-member} TabPFN delivers CRPS 0.040 at
-150~\us/row, essentially the student's latency. Thus, ensemble
-shrinking, not distillation, is the right lever there: a
-latency case, not a small-advantage case.
+150~\us/row, essentially the student's latency. Thus, on this dataset ensemble shrinking is preferable to distillation, and the reason is latency and not a small advantage.
 
 H3 is \textbf{not confirmed as registered}. Pareto
 dominance over the subsampled teacher occurs only on
@@ -332,8 +321,7 @@ student's tier, the distilled student is the CRPS-optimal
 teacher-derived system in that regime. A side finding is that
 shrinking TabPFN from 8 members to 1 \emph{improved} RMSE on
 california$^\dagger$ (0.2521 against 0.2555) at a seventh of the
-latency, and ensemble shrinking is an underrated first
-lever.
+latency, which suggests testing ensemble shrinking first.
 
 \begin{figure}[htb]
 \centering
@@ -357,8 +345,7 @@ the in-sample run \emph{improves} CRPS by 0.029, consistent
 with the duplicate-memorization mechanism above. What leakage
 degrades is \emph{calibration}: OOF labeling keeps the student's
 central-interval coverage 0.5--5.1~p.p.\ closer to nominal.
-Therefore, OOF labeling is the student's calibration safeguard, not
-an accuracy booster. The evidence is this four-dataset ablation, in
+Therefore, OOF labeling protects the student's calibration and not its accuracy. The evidence is this four-dataset ablation, in
 the extended report, and the figure below does not compare OOF with
 in-sample. Figure~\ref{fig:destil-calibration} shows the hold-out
 reliability curves. The reading rule is that the \emph{slope}
@@ -398,7 +385,7 @@ second comparison uses the best teacher-free alternative chosen
 Gaussian (the point prediction plus a global Gaussian residual
 estimated on 10\% of the pool), the QRF and NGBoost. This oracle
 selection is overly favorable to the alternative, and against it the
-student wins on 12 of 20 ($p=0.25$). The student beats the better of the two default baselines on most datasets, not the best of the four alternatives chosen per dataset. The three upsets are diagnosable. On
+student wins on 12 of 20 ($p=0.25$). The student beats the better of the two default baselines on most datasets, not the best of the four alternatives chosen per dataset. The three losses can be diagnosed. On
 \texttt{wine\_quality}, which was flagged in advance by the design's registered
 eligibility criterion (the teacher is behind the baseline in RMSE there),
 the default QRF beats even the teacher. On california$^\dagger$ the QRF (CRPS 0.084) occupies
@@ -427,8 +414,7 @@ taken from the \emph{teacher's} OOF curves, with rows chosen for
 legibility, and it is not a statistic of the student. On
 \texttt{fps\_benchmark}, two configurations with the same point
 prediction (107--109~FPS) carry different minimum-performance
-guarantees at the 0.10 quantile (108 against 103~FPS), a distinction
-the mean cannot see. By construction, the expected cost at
+guarantees at the 0.10 quantile (108 against 103~FPS), a distinction that the mean does not show. By construction, the expected cost at
 $\tau=0.90$ is the pinball loss at that level: E3 brings
 no evidence independent of the CRPS, re-expressing the CRPS gain
 as a decision cost at $\tau=0.90$, in the unit of the target.
@@ -437,7 +423,7 @@ as a decision cost at $\tau=0.90$, in the unit of the target.
 \label{sec:destil-regra}
 
 The rule condenses four results of the chapter: the refuted point
-and heavy-tail hypotheses, the upsets in E1 and the serving
+and heavy-tail hypotheses, the losses in E1 and the serving
 frontier.
 
 \begin{quote}
@@ -461,7 +447,7 @@ student's latency, ensemble shrinking may settle the matter.}
 Two caveats limit the rule's status. First, its
 \emph{advantage gate}, the precondition that the teacher's relative
 advantage over the control exceed the median across the 20 datasets,
-was verified in its \emph{oracle} version, with the advantage measured on the hold-out CRPS: the half above the median (${\approx}13.6\%$) has positive retention on 10 of 10, and the four failures fall in the lower half. The OOF-measured version, the one a
+was verified in its \emph{oracle} version, with the advantage measured on the hold-out CRPS. The half above the median (${\approx}13.6\%$) has positive retention on 10 of 10, and the four failures fall in the lower half. The OOF-measured version, the one a
 practitioner would actually compute, was not evaluated. Second, the
 rule was derived on the same 20 datasets, and there is no
 out-of-sample test of the rule itself.
@@ -488,7 +474,7 @@ and the expected posterior mass is 0.70 positive and ${\sim}0.25$
 negative. Two of the four omitted CTR23 datasets overlap the study's
 central datasets (verdict unchanged without them, 16/22).
 
-\emph{In synthesis, the answer to RQ3 is the following: the foundation model's means add nothing to what a tuned GBDT learns from the labels. Part of what it knows about the shape of the predictive
+\emph{In synthesis, the answer to RQ3 is the following: the foundation model's means add nothing to what a tuned GBDT learns from the labels. Part of what the teacher knows about the shape of the predictive
 distribution (12--19\% at the median; mean re-tuned retention
 $-0.02$, pulled by the negatives) can be carried into a student
 serving at ${\sim}10^2$~\us/row, under preconditions measurable in

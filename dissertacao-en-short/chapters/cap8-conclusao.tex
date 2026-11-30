@@ -23,36 +23,30 @@ and regression are descriptive. With TabFM, a consistent leader
 emerges without the statistical tie being rejected. TabFM has the best mean rank in all three tasks (2.7/1.0/1.2; multiclass over the
 two datasets where it operates) and is the best model on 13 of 18
 datasets. This lead is supported by consistency and paired effect
-size, not by the underpowered post-hoc test nor by the Bayesian
-instrument, which does not separate TabFM from XGBoost
+size, not by the underpowered post-hoc test or by the Bayesian instrument, which does not separate TabFM from XGBoost
 and CatBoost. TabFM costs about five orders of magnitude more in serving latency on the reference dataset (43{,}262 against XGBoost's
 0.33~\us/row). At the instance level, the pre-registered
 complementarity analysis finds median label agreement of 0.950/0.936
 with XGBoost, and none of its three mechanistic hypotheses is
 confirmed.
 
-\textbf{RQ2. Which decision artifact holds up?} Not a learned router. What the data support is a flowchart of constraints verifiable a priori, which is a synthesis of the studies and not an evaluated policy. Under
+\textbf{RQ2. Which decision artifact holds up?} The data do not support a learned router. They support a flowchart of constraints verifiable a priori, which is a synthesis of the studies and not an evaluated policy. Under
 leave-one-dataset-out (LODO), meta-feature routing scores below the
 trivial majority rule (0.11 against 0.44 with 11 models; 0.72 against
 0.78 with 14). ``Foundation model first'' has zero median regret on
 the primary metric in a descriptive evaluation over the 17 datasets
-where the FMs operate. That row is an intra-family oracle,
-and the executable always-TabFM policy keeps mean 0.080 and
-median 0.000. By the mean, this policy is above the LODO tree's 0.051,
-although that tree fails as a predictor. When the decision weighs
-latency, the answer changes early, and in the registered analysis E2
-the recommendation flips with 10--20\% of the weight on latency, by median regret under rank normalization on the 0.1 grid (on a finer grid, 20--35\% under the alternative min--max normalizations, the rank one flipping earliest).
+where the FMs operate. That figure is an intra-family oracle, and the executable always-TabFM policy keeps a mean regret of 0.080 and a median of 0.000. Its mean is worse than the LODO tree's 0.051, although that tree fails as a predictor. When the decision weighs
+latency, the answer changes early. In the registered analysis E2, the recommendation flips with 10--20\% of the weight on latency, by median regret under rank normalization on the 0.1 grid. On a finer grid, the alternative min--max normalizations flip at 20--35\%, and the rank normalization flips earliest.
 Therefore, the flowchart's first question is the
 latency budget.
 
-\textbf{RQ3. What does distillation transfer?} Part of the
-shape of the predictive distribution, not the mean, with TabPFN-2.5
+\textbf{RQ3. What does distillation transfer?} Distillation transfers part of the shape of the predictive distribution and not the mean, with TabPFN-2.5
 as the single teacher and in regression only. The point student beats its control on 4 of 20 datasets (H1
 refuted), and the distributional student retains 12--19\% of the
 teacher's CRPS advantage at the median. Its median CRPS gain is
 2.8\%, shrinking to 1.4\% with both arms re-tuned, positive on 16 of
 20 datasets ($p\approx0.019$ under the sequential correction). H2 is not confirmed as a conjunction (coverage within
-$\pm5$~p.p.\ on 10 of 20), H3 is not confirmed as registered. The student serves at 99--169~\us/row in the measured frontier cases. The
+$\pm5$~p.p.\ on 10 of 20), and H3 is not confirmed as registered. The student serves at 99--169~\us/row in the measured frontier cases. The
 verifiable conditions condense into a decision rule: run the log
 transformation as a diagnostic, test a strong native distributional model such as the QRF,
 and distill only the advantage that remains, as measured by an OOF
@@ -87,8 +81,7 @@ verified only in the oracle version.
 Table~\ref{tab:conc-perfis} condenses the results into usage
 profiles. Most conditions are verifiable before any training, and
 the rare-class and teacher-advantage rows call for one cheap,
-declared measurement first. Several recommendations are deliberately
-a model worse on the primary metric. This trade is defensible because it was measured: among the core's non-leading models, giving up the top typically
+declared measurement first. Several recommendations deliberately point to a model that is worse on the primary metric. This trade is defensible because it was measured: among the core's non-leading models, giving up the top typically
 costs less than one percentage point of AUC.
 
 \begin{table}[htb]

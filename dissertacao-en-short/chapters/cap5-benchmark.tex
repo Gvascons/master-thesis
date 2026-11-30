@@ -25,7 +25,7 @@ TabNet, STab, RealMLP, TabM) and one foundation model, TabPFN. The
 \emph{full 14-model grid} adds the three models of the extension: the
 TabFM foundation model \citep{tabfm2026,kong2026} and two
 Kolmogorov--Arnold networks, KAN \citep{kan2024} and TabKAN
-\citep{tabkan2025}. The cut follows order of entry into the study,
+\citep{tabkan2025}. The cut follows the order of entry into the study,
 not publication year, so a foundation model belongs to the
 core. Section~\ref{sec:cap5-ato1} establishes the statistical tie on the
 core, and the cost axes (Section~\ref{sec:cap5-ato2}) and the conditional
@@ -41,8 +41,7 @@ is never observed by any selection stage. Tuning budgets are fixed per
 family (100 Optuna trials for GBDTs, 25 for deep models) and
 were set to attenuate the wall-clock disparity of a
 deep-model trial, but the measured disparity exceeded the ${\sim}4\times$
-design premise. Therefore, the residual bias favors deep learning in
-search time, and deep learning still does not win. The foundation
+design premise. Therefore, the residual bias in search time favors deep learning, which does not win even so. The foundation
 models enter zero-shot, because that entry is the paradigm claim under
 test, with inference settings fixed a priori and never tuned to
 the benchmark data (context capped at 50{,}000 rows, 8-member ensemble).
@@ -160,13 +159,10 @@ The critical difference diagram and $\eta^2$ operate on aggregated
 ranks, and Figure~\ref{fig:cap5-heatmap} shows, dataset by dataset, where
 the differences are. It confirms the small margins at the top of the
 binary datasets and makes the two structurally empty cells visible. It
-also shows the few datasets where one model opens a clear advantage,
+also shows the few datasets where one model has a clear advantage,
 such as CatBoost on \texttt{amazon\_\allowbreak employee}, of high
 categorical cardinality, where the attention models are at the bottom. The one-hot encoding and the 50-category-per-column cap
-are candidate explanations, not tested causes. Hold-out
-values on a single partition illustrate and carry no
-significance by themselves. The inference pairs the datasets, with one
-hold-out value per dataset, and the folds feed only the variability
+are candidate explanations, not tested causes. Hold-out values on a single partition are illustrative and carry no significance by themselves. The statistical tests are paired by dataset, with one hold-out value per dataset, and the folds feed only the variability
 table of the extended report. While the top ties, the bottom does not.
 TabNet \citep{arik2021} is consistently the worst model of the core
 generation, with average ranks of 11.8, 11.7 and 11.4 (binary,
@@ -182,7 +178,7 @@ and on them the models differ radically. Median training
 time varies about $300\times$ among the actually trained models. LightGBM and XGBoost fit the final model in ${\sim}0.7$~s,
 SAINT and STab in ${\sim}200$~s, and the difference multiplies by the
 number of tuning trials and folds. The foundation models invert this
-axis. Being zero-shot, TabFM's ``training'' costs 0.18~s
+axis. Since both are zero-shot, TabFM's ``training'' costs 0.18~s
 and TabPFN's 1.35~s, with zero tuning cost. The total tuning cost
 (across-dataset medians, excluding \texttt{adult}) runs from
 104~s (LightGBM) to 646~s (CatBoost) for the GBDTs and from 1{,}117~s
@@ -250,9 +246,7 @@ $\times$ training cost, the 11-model core resolves into the Pareto
 frontier \{LightGBM, XGBoost, TabPFN\}, with medians of 0.66~s, 0.69~s
 and 1.35~s over the 18 datasets (17 for TabPFN). This frontier narrows
 to \{XGBoost, TabPFN\} on the latency axis, and \textbf{all classical deep
-learning is dominated} in both planes. The composition depends on
-the accuracy summary, and on mean AUC instead of rank the training
-frontier gains CatBoost and the latency frontier swaps TabPFN for
+learning is dominated} in both planes. The composition depends on the accuracy summary: with mean AUC instead of rank, the training frontier gains CatBoost and the latency frontier swaps TabPFN for
 CatBoost. On the full grid's training
 panel the frontier reduces to TabFM itself, which combines the best
 rank with the lowest median training time. This double reading is the
@@ -285,7 +279,7 @@ is a descriptive reading, since no test has useful power on $N{=}3$
 datasets. In addition, within the core and across the three tasks,
 TabPFN combines the best average rank with the best worst rank over
 the 17 datasets where it operates. In classification alone, XGBoost's
-worst case is equal or better.
+worst case is equal to or better than TabPFN's.
 
 \begin{figure}[htbp]
 \centering
@@ -328,8 +322,7 @@ XGBoost's 2.8). This is subsampling \emph{within} each dataset, and
 does not confine the foundation models' advantage to small datasets
 (Section~\ref{sec:cap5-ato5}). Third, the sweep covers 6 of the 14
 models and 5 of the 18 datasets, so it qualifies the size axis but
-does not reorder it. The reversals do not restore a single winning family. They make the right answer conditional, on conditions verifiable a priori, which is exactly what a decision framework
-can encode.
+does not reorder it. The reversals do not restore a single winning family. Instead, the right answer becomes conditional on constraints verifiable a priori, which a decision framework can encode.
 
 \section{The 2026 generation shifts the top}
 \label{sec:cap5-ato4}
@@ -352,7 +345,7 @@ runners-up. On \texttt{covertype} the protocol subsamples the 581
 thousand rows to 100{,}000, a cap fixed before the foundation
 models entered and identical for all models. TabFM's win holds in
 that regime, and what the tuned models would reach
-on the full base was not measured. The per-model primary metric on every dataset is in
+on the full dataset was not measured. The per-model primary metric on every dataset is in
 Appendix~\ref{app:suplementares}.
 
 \begin{table}[htb]
@@ -391,7 +384,7 @@ post-hoc nor the Bayesian test separates it}. With $k{=}14$ and
 $N{=}10$ the Nemenyi critical difference is 6.27, nearly half the
 axis, and the instrument has no power to separate TabFM from the leading group (Figure~\ref{fig:cap5-cd14}). The lead rests on
 consistency (13 wins in 18) and on the paired effect
-size ($d=0.68$ against XGBoost), not on the frequentist post-hoc nor on the Bayesian instrument. The pairwise Wilcoxon tests with Holm correction reject none of the pairs. Against XGBoost, the Benavoli
+size ($d=0.68$ against XGBoost), not on the frequentist post-hoc or the Bayesian instrument. The pairwise Wilcoxon tests with Holm correction reject none of the pairs. Against XGBoost, the Benavoli
 convention puts 0.67 of the posterior probability on TabFM's
 superiority and 0.33 on equivalence (expected posterior mass of
 equivalence $E[\theta]=0.40$), and against CatBoost the modal region is
@@ -408,8 +401,7 @@ One of the five regression datasets is the binarized-target
 (Table~\ref{tab:datasets}). Without it the
 leaders do not change (TabFM 1.25, TabPFN 3.25), and only XGBoost
 ($5.0{\to}5.5$) and RealMLP (4.75) swap positions mid-grid. TabFM is evaluated at the pinned v1.0.1 version, whose technical
-report \citep{kong2026} remains without peer review, and the results are
-about that version.
+report \citep{kong2026} remains without peer review, and the results refer to that version.
 
 \begin{figure}[htbp]
 \centering
@@ -424,9 +416,7 @@ of the lead rests on consistency across datasets and on effect sizes.}
 \end{figure}
 
 The tie of Section~\ref{sec:cap5-ato1} is therefore correctly read as
-a description of the previous generation. What overtook the GBDTs, in
-average rank and without statistical separation, was not a model
-trained on the task but a pre-trained model used without tuning. The
+a description of the previous generation. The GBDTs were overtaken, in average rank and without statistical separation, by a pre-trained model used without tuning, and not by a model trained on the task. The
 association with pre-training describes what is measured, not a tested
 mechanism. However, the accuracy leader is the
 grid's slowest model at inference, with 43{,}262~\us/row on
@@ -437,9 +427,7 @@ the dataset, and more in larger contexts
 full context, in the frontier measurement of
 Chapter~\ref{chap:destilacao}). The decision question
 changes from ``which family wins?'' to ``does
-the foundation model's latency fit the use case?''. The tie did not
-make the multi-criteria framework obsolete, and the shift made it more
-necessary and pointed to its single obstacle.
+the foundation model's latency fit the use case?''. The multi-criteria framework remains necessary after the shift, and inference latency becomes its main obstacle.
 
 The same extension provides an independent test of the
 Kolmogorov--Arnold family, with a negative result. KAN (ranks 11.0/12.0/9.8 in binary/multiclass/regression on the full grid, Table~\ref{tab:cap5-ranks}) and TabKAN
@@ -506,8 +494,7 @@ of XGBoost's margin on the 10 binary datasets.}
 The first result is the scale of the agreement (H-C1,
 confirmed): median label agreement of 0.950 between XGBoost
 and TabPFN and 0.936 between XGBoost and TabFM, above the
-pre-registered criterion of 0.85. The dispute is therefore restricted to a small set of 0.6 to 15.5\% discordant instances per
-dataset. Within this set, the outcome is asymmetric and strongly
+pre-registered criterion of 0.85. The dispute is therefore restricted to a small set of discordant instances, from 0.6 to 15.5\% per dataset. Within this set, the outcome is asymmetric and strongly
 heterogeneous (Figure~\ref{fig:cap5-complementaridade}a). McNemar
 rejects the tie at 1\% in 14 of the 24 pairs, and the median
 balance is $+6.6$ net wins per 1{,}000 instances for TabFM ($+2.8$ for
@@ -536,8 +523,7 @@ either. H-C2 (gains concentrate where XGBoost's margin is low) holds
 on 5/10 binary datasets for TabPFN and 7/10 for TabFM, with
 non-significant signs. However, in XGBoost's most uncertain quintile
 the TabFM median is $+19.5$ per thousand against ${\sim}0$ in the
-other quintiles (Figure~\ref{fig:cap5-complementaridade}b), with
-enormous dispersion. H-C3 (disproportionate gain on the minority
+other quintiles (Figure~\ref{fig:cap5-complementaridade}b), with large dispersion. H-C3 (disproportionate gain on the minority
 class) stands at 6/10 and 8/10, with a marginal and not conclusive $p = 0.055$ for TabFM. The extreme case is
 \texttt{amazon\_\allowbreak employee}, at 16.3:1 imbalance, where
 TabFM's balance is $+266$ per 1{,}000 minority instances against $-10$
