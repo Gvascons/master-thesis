@@ -36,7 +36,7 @@ Evaluated Decision Framework}}
   Germano Crispim Vasconcelos (advisor)\\
   \small Centro de Informática, Universidade Federal de Pernambuco\\
   \small \texttt{gcv@cin.ufpe.br}}
-\date{Trabalho Individual em Inteligência Computacional 1 --- November 2026}
+\date{Trabalho Individual em Inteligência Computacional 1, November 2026}
 
 \begin{document}
 \maketitle
@@ -44,17 +44,17 @@ Evaluated Decision Framework}}
 \begin{abstract}
 The maxim ``on tabular data, gradient boosting always wins'' was formed
 before the 2024--2026 generation of tabular deep learning and of tabular
-foundation models. We re-test it in a neutral, uniform-protocol benchmark:
+foundation models. This work re-tests it in a neutral, uniform-protocol benchmark:
 14 models $\times$ 18 OpenML datasets (250 of 252 cells; two structural
 exclusions), with a pool-level model-selection/evaluation split, Bayesian tuning under declared
 per-family budgets (asymmetric by design), a fixed untouched hold-out, and both
 frequentist and Bayesian statistical inference. The answer has two
 movements. \textbf{(1)} Restricted to the study's 11-model core slate (the models predating the
-2026 benchmark extension), top-end accuracy is a statistical tie --- 8 of the 10 non-leader models practically
+2026 benchmark extension), top-end accuracy is a statistical tie: 8 of the 10 non-leader models are practically
 equivalent to the leader under a region of practical equivalence (ROPE) of
 $\pm$0.01 AUC, with the threshold sensitivity reported (2/8/10 equivalents
 at 0.005/0.01/0.02, under the declared criterion $E[\theta]>0.5$;
-3 of 10, the GBDTs, at the strict 0.95 cut) --- and rank variance is
+3 of 10, the GBDTs, at the strict 0.95 cut). In the same slate, rank variance is
 dominated by the model$\times$dataset interaction bundled with noise
 (0.69, vs.\ 0.20
 family and 0.11 model-within-family): the winner depends on the
@@ -65,18 +65,18 @@ structure. \textbf{(2)} The 2026 generation shifts the top: TabFM (Google,
 on all three task types (2.7 binary; 1.0 multiclass, over its two eligible
 datasets; 1.2 regression) and is the single best model on 13 of 18
 (operating on 17)
-datasets --- a lead consistent across datasets that the low-powered
-tests do not confirm as a statistical separation --- at an inference-latency cost about five orders of magnitude
+datasets (a lead consistent across datasets that the low-powered
+tests do not confirm as a statistical separation), at an inference-latency cost about five orders of magnitude
 above GBDTs (43,262 vs.\ 0.33~\us/row on \texttt{adult}). Two
 complementary results: the first independent test of the
 Kolmogorov--Arnold family against the full GBDT/DL/foundation-model slate
-in a multi-criteria benchmark --- as far as our dated verification reaches
---- is unfavorable (KAN and TabKAN in the bottom third on all three
+in a multi-criteria benchmark, as far as the dated verification of this
+work reaches, is unfavorable (KAN and TabKAN in the bottom third on all three
 tasks); and the decision framework
-derived from the benchmark is assessed --- the learned router by
-leave-one-dataset-out (a negative result); the fixed policies,
-descriptively ---
-meta-feature routing does \emph{not} generalize (hit rate 0.11 vs.\ a 0.44
+derived from the benchmark is assessed (the learned router by
+leave-one-dataset-out, a negative result; the fixed policies,
+descriptively).
+Meta-feature routing does \emph{not} generalize (hit rate 0.11 vs.\ a 0.44
 baseline in the 11-model study), while the policy ``foundation model first, deviate on
 constraints'' achieves median normalized regret 0.000 with 14 models. The
 tie did not make the multi-criteria framework obsolete; the shift of
@@ -91,10 +91,10 @@ gradient-boosted decision trees (GBDTs) win more often than not
 \citep{grinsztajn2022,mcelfresh2023}. That consensus, however, predates two
 developments: the 2024--2026 generation of tabular deep learning (DL)
 \citep{realmlp2024,tabm2025} and tabular foundation models with in-context
-learning --- TabPFN \citep{hollmann2025,priorlabs2025} and, in June 2026,
+learning, namely TabPFN \citep{hollmann2025,priorlabs2025} and, in June 2026,
 Google's TabFM \citep{tabfm2026}, released with weights and, since late
 September 2026, described in an official technical report
-\citep{kong2026} --- still without peer review at the time of writing
+\citep{kong2026}, still without peer review at the time of writing
 (November 2026).
 
 This work re-tests the maxim under a neutral, uniform protocol, asking
@@ -102,14 +102,14 @@ three questions: (i) does the accuracy tie reported by the recent
 literature survive a rigorous protocol and adequate statistical
 instruments? (ii) what changes when the 2026 generation enters the
 comparison? (iii) what practical decision artifact can a multi-criteria
-benchmark support --- and which one can it \emph{not} support?
+benchmark support, and which one can it \emph{not} support?
 
 \paragraph{Contributions.}
 \begin{enumerate}
   \item A benchmark of \textbf{14 models $\times$ 18 datasets} (250/252
-    cells) under a single protocol --- selection separated from
+    cells) under a single protocol (selection separated from
     measurement, declared
-    per-family tuning budgets, untouched hold-out --- with frequentist inference
+    per-family tuning budgets, untouched hold-out), with frequentist inference
     (Friedman/Iman--Davenport, corrected post-hoc) and Bayesian inference
     (signed-rank with ROPE), including ROPE sensitivity analysis and
     per-family variance decomposition.
@@ -117,19 +117,19 @@ benchmark support --- and which one can it \emph{not} support?
     11-model core slate (and its anatomy: the model$\times$dataset
     interaction dominates rank variance) and the \textbf{shift of the
     top} by the 2026
-    generation --- consistent, not confirmed as statistical
-    separation --- with the cost inversion quantified (4--5 orders of
+    generation (consistent, not confirmed as statistical
+    separation), with the cost inversion quantified (4--5 orders of
     magnitude in serving latency).
-  \item The first \textbf{independent test} --- to our dated verification
-    --- of the Kolmogorov--Arnold family (KAN \citep{kan2024}, TabKAN
+  \item The first \textbf{independent test}, as far as the dated verification of
+    this work reaches, of the Kolmogorov--Arnold family (KAN \citep{kan2024}, TabKAN
     \citep{tabkan2025}) against the full GBDT/DL/foundation-model slate in
     a multi-criteria tabular benchmark: a negative result, with the
-    original papers' claims not holding under a uniform protocol ---
-    consistent with the cost-parity critique \citep{kancritical2024},
+    original papers' claims not holding under a uniform protocol. The
+    result is consistent with the cost-parity critique \citep{kancritical2024},
     and contrary to the KAN-favorable result of \citet{poeta2024},
     obtained without GBDT baselines and under short training.
-  \item A \textbf{decision framework assessed} --- the learned
-    router by leave-one-dataset-out (a negative result); the fixed
+  \item A \textbf{decision framework assessed}, with the learned
+    router assessed by leave-one-dataset-out (a negative result) and the fixed
     policies compared descriptively:
     negative for learned meta-feature routing, positive for the fixed
     policy ``FM first, deviate on constraints'' (median regret 0.000 @14
@@ -140,24 +140,24 @@ benchmark support --- and which one can it \emph{not} support?
 
 \paragraph{Tabular benchmarks.} \citet{grinsztajn2022} and
 \citet{mcelfresh2023} established the modern GBDT-vs.-DL comparison
-protocol and reported GBDT advantage or parity --- both before the second
-generation of foundation models. Our design follows that tradition
+protocol and reported GBDT advantage or parity, both before the second
+generation of foundation models. The design of this study follows that tradition
 (uniform protocol with declared tuning budgets, many datasets,
 per-dataset paired tests) and extends it
 with the Bayesian practical-equivalence layer \citep{benavoli2017} and
 with end-to-end measured cost axes.
 
-\paragraph{Models.} We cover three families: GBDTs (XGBoost
+\paragraph{Models.} Three families are covered: GBDTs (XGBoost
 \citep{chen2016}, LightGBM \citep{ke2017}, CatBoost
 \citep{prokhorenkova2018}); classical and recent tabular DL (MLP,
 FT-Transformer \citep{gorishniy2021}, SAINT \citep{somepalli2021}, TabNet
 \citep{arik2021}, STab \citep{stab-ref}, RealMLP \citep{realmlp2024}, TabM
 \citep{tabm2025}, and the Kolmogorov--Arnold family: KAN \citep{kan2024}
-and TabKAN \citep{tabkan2025}); and in-context-learning foundation models --- pre-trained networks that
+and TabKAN \citep{tabkan2025}); and in-context-learning foundation models, pre-trained networks that
 condition on the training set as a prompt at prediction time, with no
-gradient updates on the target task --- TabPFN v2.5
-\citep{hollmann2025,priorlabs2025} and TabFM \citep{tabfm2026}. For the
-Kolmogorov--Arnold family, two independent evaluations predate ours --- a
+gradient updates on the target task (TabPFN v2.5
+\citep{hollmann2025,priorlabs2025} and TabFM \citep{tabfm2026}). For the
+Kolmogorov--Arnold family, two independent evaluations predate this study: a
 KAN-vs-MLP tabular benchmark \citep{poeta2024} and a parameter/FLOP-fair
 comparison \citep{kancritical2024}; neither includes a GBDT or
 foundation-model slate, and neither measures cost axes.
@@ -166,17 +166,17 @@ foundation-model slate, and neither measures cost axes.
 official libraries (3 GBDTs, TabPFN, TabFM, RealMLP, TabM); one from the
 consolidated community implementation (TabNet); one is a vendored backbone
 with documented adaptations (KAN via the MIT-licensed
-\texttt{efficient-kan}, with LayerNorm and grid $[-2,2]$); and five are our own implementations from
+\texttt{efficient-kan}, with LayerNorm and grid $[-2,2]$); and five are this study's own implementations from
 the papers (MLP, FT-Transformer, SAINT, STab, TabKAN), each sanity-checked
 against published values (e.g., TabKAN reproduces AUC ${\sim}0.91$ in the
-paper's scenario, vs.\ ${\sim}0.90$ reported) --- protocol deviations
+paper's scenario, vs.\ ${\sim}0.90$ reported), with protocol deviations
 documented in the repository.
 % docs/memo-novos-modelos-kan-tabkan-tabfm.md
 
 \section{Methodology}
 
-\paragraph{Datasets.} 18 OpenML datasets \citep{vanschoren2014} --- 10
-binary classification, 3 multiclass, 5 regression --- with 1k to 581k rows
+\paragraph{Datasets.} 18 OpenML datasets \citep{vanschoren2014} (10
+binary classification, 3 multiclass, 5 regression), with 1k to 581k rows
 (100k cap per dataset), covering severe imbalance, high categorical
 cardinality, and high dimensionality. A labeling error discovered during
 the study (the ``diamonds'' configuration key pointed to the OpenML id of
@@ -222,7 +222,7 @@ year\_prediction         & regression & 515{,}000 & 90 & -- & numerical \\
 2026-10-19; canonical record in the repository):
 ($\dagger$)~\texttt{california\_\allowbreak housing} (OpenML 44090) is the
 \emph{binarized-target} variant from the tabular-benchmark
-classification suite --- all 14 models compete on the same task (RMSE
+classification suite. All 14 models compete on the same task (RMSE
 on a $\{0,1\}$ target is the root Brier score) and within-dataset
 ranks remain valid, but the target is degenerate for distributional
 readings; dropping it leaves the regression leaders unchanged (TabFM
@@ -235,7 +235,7 @@ all artifacts by a dated rectification.
 \paragraph{Protocol.} Hyperparameters are selected by a single inner
 cross-validation (3 folds) over the full training pool, then re-evaluated
 on 5 outer folds with the selected configuration held fixed (not classical
-nested CV --- the search is not repeated inside each outer fold, so
+nested CV: the search is not repeated inside each outer fold, so
 outer-fold estimates are optimistic as generalization estimates and serve
 only stability analyses; every headline number comes from the fixed
 hold-out, which no selection stage ever observes). Early stopping for the
@@ -253,16 +253,16 @@ per-trial cost asymmetry (the design-time assumption was a DL trial
 costing roughly 4$\times$ a GBDT trial; measured, the per-trial cost
 runs an order of magnitude above, and total search wall-clock
 1.1--140$\times$ by model pair, a residual bias
-that favors DL --- which still does not win; one declared exception
---- on \texttt{adult}, eleven legacy Phase-1 runs are kept as a
+that favors DL, which still does not win; one declared exception:
+on \texttt{adult}, eleven legacy Phase-1 runs are kept as a
 validation anchor; the seven DL runs among them predate the budget
 reduction and kept 100 trials (a 4$\times$ budget in DL's favor on that
 dataset), so it is excluded from tuning-cost aggregates), and the foundation
-models' zero-shot entry is itself the paradigm claim under test --- their
-inference-time settings are fixed a priori and never fitted to our data:
-the 50k-row context cap is TabPFN's native limit, which we mirror on
+models' zero-shot entry is itself the paradigm claim under test. Their
+inference-time settings are fixed a priori and never fitted to the data of
+this study: the 50k-row context cap is TabPFN's native limit, which is mirrored on
 TabFM (whose library default is uncapped), and the 8-member inference
-ensemble is likewise our fixed choice (the TabFM library default is 32).
+ensemble is likewise a fixed choice of this study (the TabFM library default is 32).
 % src/models/tabfm_model.py (DEFAULT_MAX_ROWS, n_estimators), tabpfn_model.py
 The two
 missing cells (250/252) are structural exclusions: the \texttt{helena}
@@ -275,7 +275,7 @@ and paired Wilcoxon with Holm correction \citep{demsar2006}; Bayesian
 signed-rank test with a ROPE (region of practical equivalence) of
 $\pm$0.01 AUC \citep{benavoli2017}, with sensitivity reported at
 $\{0.005,\,0.01,\,0.02\}$; per-family rank-variance decomposition
-($\eta^2$: the between-family share of total rank variance --- with the
+($\eta^2$: the between-family share of total rank variance; with the
 Act~I slate's unbalanced families (3 GBDTs, 7 DL, 1 FM) this share is
 mechanically conservative). Power limitations are stated wherever binding: with $N{=}5$
 regression datasets, the minimum Wilcoxon p-value is 0.0625 (combinatorial
@@ -285,7 +285,7 @@ floor); multiclass ($N{=}3$) is treated as descriptive.
 \paragraph{Cost axes.} Training time, tuning cost, and inference latency
 (\us/row, median of 5 passes over the full \texttt{adult} hold-out,
 identical batch protocol for all 14 models; each model runs on its natural
-device --- GBDTs on CPU, deep and foundation models on GPU --- so the
+device, with GBDTs on CPU and deep and foundation models on GPU, so the
 ratios describe the amortized batch-serving regime on one declared machine,
 not single-row online latency, whose gaps are smaller). Hardware: RTX 5080
 (16~GB) + 32~GB RAM.
@@ -293,36 +293,36 @@ not single-row online latency, whose gaps are smaller). Hardware: RTX 5080
 
 \section{Results}
 
-\subsection{Act I --- the tie of the generation up to 2025}
+\subsection{Act I: the tie of the generation up to 2025}
 
 Restricted to the 11-model core slate, binary classification
 exhibits a statistically indistinguishable top. The omnibus rejects global
 equality (Friedman $\chi^2 = 31.3$, $p = 5.2\times10^{-4}$;
 Iman--Davenport $F = 4.1$, $p = 1.1\times10^{-4}$), but the post-hoc does
 not separate the leading pack (Fig.~\ref{fig:cd}; the diagram shows all
-14 models --- Act~I statistics are computed on the 11-model restriction,
+14 models, while Act~I statistics are computed on the 11-model restriction,
 whose relative order the figure preserves, except for one statistically
 inseparable adjacent trio, RealMLP/SAINT/FT-Transformer, within 0.1--0.3
 rank points, which reorders between the two grids). Two finer instruments support
 the tie reading: the Bayesian signed-rank with a ROPE of $\pm$0.01 AUC
 puts the expected posterior mass in the ROPE above 0.5 for
 \textbf{8 of the 10} non-leader models vs.\ the rank
-leader (TabPFN) --- the criterion we use, declared: $E[\theta]>0.5$
+leader (TabPFN). The declared criterion used here is $E[\theta]>0.5$
 (one of the eight, the MLP, sits exactly at the bar, 0.508); under the
 Benavoli convention (fraction of posterior samples where the region is
 most probable) the count at the 0.5 cut is the same, but only
-\textbf{3 of 10} --- XGBoost 0.999, LightGBM 0.992, CatBoost 0.957 ---
+\textbf{3 of 10} (XGBoost 0.999, LightGBM 0.992, CatBoost 0.957)
 reach the conventional 0.95 cut, and no model reaches 0.95 practical
 \emph{superiority} over the leader. The threshold sensitivity
 ($0.005/0.01/0.02 \to 2/8/10$ equivalents on $E[\theta]>0.5$; $0/3/5$
-at the strict cut) shows the tie is strongest for the GBDTs ---
+at the strict cut) shows the tie is strongest for the GBDTs:
 reading expected posterior mass above 0.5, XGBoost (0.65) clears
 the 0.5 bar even at the tightest radius (0.005), with CatBoost
 borderline (0.54). Variance
 decomposition closes the structural argument, in three parts, not two:
 family 0.20, model-within-family 0.11, model$\times$dataset
 interaction bundled with noise (inseparable at one observation per
-cell) \textbf{0.69} --- family explains 64.5\% of what model
+cell) \textbf{0.69}. Family explains 64.5\% of what model
 identity explains, and both are small against the interaction term;
 ``GBDT vs.\ DL'' is a weak abstraction because the winner depends on
 the dataset. The
@@ -333,17 +333,17 @@ consistently the generation's worst.
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/cd_diagram_binary.pdf}
-\caption{Critical-distance (Nemenyi) diagram --- binary classification,
+\caption{Critical-distance (Nemenyi) diagram: binary classification,
 all 14 models ($N{=}10$ datasets, CD $=$ 6.27). Axis: mean rank, lower is
 better; models closer than the CD bar are not statistically separable,
 and each horizontal bar at the bottom connects one statistically
-inseparable group --- their width is the visual form of the wide-CD
+inseparable group. The width of these bars is the visual form of the wide-CD
 caution stated in \S\ref{sec:act4}. Act~I statistics in the text
 restrict to the 11-model core slate.}
 \label{fig:cd}
 \end{figure}
 
-\subsection{Act II --- the cost axes}
+\subsection{Act II: the cost axes}
 
 Models that tie in accuracy differ radically in cost. Median training time
 varies ${\sim}300\times$ (LightGBM/XGBoost ${\sim}0.7$~s; SAINT/STab
@@ -352,17 +352,17 @@ on \texttt{adult}: XGBoost 0.33~\us/row; the fast tier includes the three
 GBDTs, the MLP-like DL models and the KANs (CatBoost 1.4; RealMLP 1.5;
 LightGBM 1.9; TabKAN 2.3; MLP 2.4; KAN 3.1; TabM 3.5); attention costs
 tens of \us{} (TabNet 17; FT-Transformer 29; SAINT 45); and the extreme
-belongs to the heavy-inference paradigms --- TabPFN 7,416, STab 8,645 and
+belongs to the heavy-inference paradigms: TabPFN 7,416, STab 8,645 and
 TabFM 43,262~\us/row (STab's cost comes from Bayesian inference averaging
 over 64 stochastic forward passes; the foundation models' from carrying
-the training set as context). On mean rank $\times$ cost --- rank being the paper's primary comparison
-instrument --- the 11-model core slate resolves to a Pareto frontier of
+the training set as context). On mean rank $\times$ cost (rank being the paper's primary comparison
+instrument), the 11-model core slate resolves to a Pareto frontier of
 \{TabPFN, XGBoost, LightGBM\} on the training-cost axis (with training
 medians over all 18 datasets; under the figure's binary-only medians,
 XGBoost dominates LightGBM and the frontier is \{XGBoost, TabPFN\}),
 narrowing to
 \{XGBoost, TabPFN\} on the latency axis (on mean AUC instead of rank,
-CatBoost also joins the frontier --- and, on the latency axis, TabPFN
+CatBoost also joins the frontier and, on the latency axis, TabPFN
 drops out of it); all classical deep learning is
 dominated throughout. Fig.~\ref{fig:pareto} shows the full 14-model
 picture, where the 2026 TabFM takes over the frontier outright.
@@ -374,7 +374,7 @@ picture, where the 2026 TabFM takes over the frontier outright.
 \caption{Mean binary rank $\times$ median training time over the binary
 datasets (log scale; the rank axis is inverted so up-left is better), all
 14 models. The starred point is Pareto-optimal over the full slate
-(TabFM --- simultaneously the cheapest fit and the best rank); the
+(TabFM, simultaneously the cheapest fit and the best rank); the
 \{TabPFN, XGBoost, LightGBM\} frontier quoted in the text is the
 restriction to the 11-model core slate under all-dataset training
 medians (under this figure's binary-only medians it is \{XGBoost,
@@ -383,7 +383,7 @@ reported in the text.}
 \label{fig:pareto}
 \end{figure}
 
-\subsection{Act III --- conditional reversals and the size axis}
+\subsection{Act III: conditional reversals and the size axis}
 
 The best family depends on problem structure: in multiclass ($N{=}3$,
 descriptive) the newer DL models (STab/TabM) take the classical
@@ -395,11 +395,11 @@ the core slate (17 datasets for TabPFN, which sits out \texttt{helena}). Learnin
 datasets $\times$ 3 seeds, from 500 samples to the full pool;
 Fig.~\ref{fig:curves}) give the size axis its shape: the
 GBDT$\leftrightarrow$DL leadership crossover is real and
-dataset-specific --- on 3 of 5 (2 of 4 setting aside
+dataset-specific. On 3 of 5 (2 of 4 setting aside
 \texttt{year\_\allowbreak prediction}, whose DL curves reflect the
 unstandardized target), DL overtakes and does not give the lead
-back; on \texttt{adult}, the GBDT takes the lead at $n \approx 4{,}000$ ---
-and TabPFN has the best regime-averaged metric on all five swept datasets
+back; on \texttt{adult}, the GBDT takes the lead at $n \approx 4{,}000$.
+In addition, TabPFN has the best regime-averaged metric on all five swept datasets
 for $n \leq 4{,}000$, quantifying the small-$n$ strength of the zero-shot
 paradigm (a within-dataset subsampling result; it does not confine the
 FM edge to small datasets) (the smallest measured slice has $n_{\text{train}}{=}450$
@@ -418,29 +418,29 @@ on all five panels.}
 \label{fig:curves}
 \end{figure}
 
-\subsection{Act IV --- the shift of the top (2026 generation)}
+\subsection{Act IV: the shift of the top (2026 generation)}
 \label{sec:act4}
 
 Expanding to 14 models reorganizes the narrative (Table~\ref{tab:ranks},
-Fig.~\ref{fig:ranks}). TabFM leads the mean rank on all three tasks ---
+Fig.~\ref{fig:ranks}). TabFM leads the mean rank on all three tasks:
 2.7 binary, 1.0 multiclass (a perfect score over its two eligible
-datasets; \texttt{helena} is structurally excluded), 1.2 regression ---
-and is the single best model on \textbf{13 of 18 datasets},
+datasets; \texttt{helena} is structurally excluded), 1.2 regression.
+In addition, it is the single best model on \textbf{13 of 18 datasets},
 participating in 17. The Act~I
 tie is correctly re-scoped as a portrait of the previous generation: it
 was not tuned DL that caught up with GBDTs; it was pre-training that
 overtook both. The statistical caution remains stated: with $k{=}14$ and
-$N{=}10$, the Nemenyi CD is wide --- TabFM's separation rests on
+$N{=}10$, the Nemenyi CD is wide. TabFM's separation rests on
 cross-dataset consistency (13 wins of 18) and on paired effect sizes
 ($d=0.68$ vs.\ XGBoost), not on the post-hoc \emph{nor} on the
 Bayesian instrument: against XGBoost the Benavoli convention puts 0.67
 posterior probability on TabFM superiority, and against CatBoost the
-modal region is equivalence --- consistency, without decisive
+modal region is equivalence. The result is consistency, without decisive
 statistical separation.
 
 \begin{table}[t]
 \centering
-\caption{Mean rank per task --- 2026 generation vs.\ reference ($k{=}14$
+\caption{Mean rank per task: 2026 generation vs.\ reference ($k{=}14$
 models; binary $N{=}10$, multiclass $N{=}3$, regression $N{=}5$).
 TabFM and TabPFN multiclass ranks average over the 2 datasets excluding
 \texttt{helena} (structural exclusion). Source:
@@ -464,7 +464,7 @@ TabKAN             & 11.4         & 13.3          & 11.8 \\
 \includegraphics[width=0.9\linewidth]{figures/average_ranks.pdf}
 \caption{Mean ranks per task. The binary and regression panels cover all
 14 models; the multiclass panel shows the 12 models evaluated on all three
-multiclass datasets, ranked within that subset --- hence not directly
+multiclass datasets, ranked within that subset, hence not directly
 comparable to the 14-model ranks of Table~\ref{tab:ranks}, where the
 foundation models (excluded on \texttt{helena}) are ranked. The 2026 generation (TabFM)
 separates from the pack in the binary and regression panels; the KANs
@@ -474,7 +474,7 @@ occupy the bottom third throughout.}
 
 The counterweight is stark, and it is the program's anchor finding: the
 accuracy leader is the worst model in latency (43,262~\us/row under the
-standard protocol --- $131{,}097\times$ XGBoost --- and more at larger
+standard protocol, $131{,}097\times$ XGBoost, and more at larger
 contexts, up to ${\sim}394$~ms/row on the largest regression dataset). The
 decision question has changed from ``which family?'' to ``\emph{does the
 foundation model's latency fit the use case?}''.
@@ -482,17 +482,17 @@ foundation model's latency fit the use case?}''.
 In the same movement, the independent test of the KANs produces the
 valuable negative result: KAN (11.0/12.0/9.8) and TabKAN (11.4/13.3/11.8)
 occupy the bottom third on all three tasks, with TabKAN behind even TabNet
-in multiclass and regression --- under a uniform protocol, the original
+in multiclass and regression. Under a uniform protocol, the original
 paper's claims \citep{tabkan2025} do not hold (a compatible
 explanation, not tested here, is
 an under-tuned baseline in the original comparisons), consistent
 with the skeptical literature
-\citep{kancritical2024}. As far as our dated verification reaches, this is
+\citep{kancritical2024}. As far as the dated verification of this work reaches, this is
 the family's first test against the full GBDT/DL/foundation-model slate in
 a multi-criteria tabular benchmark; the earlier independent evaluations
 \citep{poeta2024,kancritical2024} compare KANs against MLPs only. The
 engineering counterpart deserves record: both live in the fast latency
-tier (2.3--3.1~\us/row) --- the problem is performance, not cost.
+tier (2.3--3.1~\us/row). The problem is performance, not cost.
 
 \section{The Decision Framework, Assessed (Router Out of Sample;
 Policies Descriptively)}
@@ -502,18 +502,18 @@ Policies Descriptively)}
 The meta-learning literature, going back to the algorithm-selection
 problem \citep{rice1976}, suggests predicting the winning algorithm from
 dataset meta-features (size, dimensionality, imbalance, categorical
-share). We test this with leave-one-dataset-out (LODO) validation: a
+share). This is tested with leave-one-dataset-out (LODO) validation: a
 depth-2 tree trained on the remaining 17 datasets predicts the winning
 family of the held-out one. Result: \textbf{hit rate 0.11 against a 0.44
 majority-class baseline} (11-model study; at 14 models the picture
-persists --- 0.72 vs.\ a 0.78 majority baseline). The result does not
+persists: 0.72 vs.\ a 0.78 majority baseline). The result does not
 hinge on the router class: in a robustness check registered on
 Oct~14, 2026, a depth-3 tree, $k$NN ($k{=}3$ on standardized
 meta-features) and multinomial logistic regression under the same LODO
-protocol also fail to beat the majority baseline in either grid ---
-0 of 8 cells (\texttt{results/\allowbreak aggregated/\allowbreak lodo\_\allowbreak routers.\allowbreak csv}). With
+protocol also fail to beat the majority baseline in either grid
+(0 of 8 cells; \texttt{results/\allowbreak aggregated/\allowbreak lodo\_\allowbreak routers.\allowbreak csv}). With
 $N{=}18$, the
-routing is not learnable under LODO across router classes --- and stating
+routing is not learnable under LODO across router classes, and stating
 this under an explicit protocol shields the framework from the
 overclaiming critique that reaches part of the algorithm-recommendation
 literature. The tree remains
@@ -525,7 +525,7 @@ models \citep{herre2026}.
 
 \subsection{Positive result: the ``FM first'' policy}
 
-As the alternative, we evaluate fixed policies by normalized regret (0 =
+As the alternative, fixed policies are evaluated by normalized regret (0 =
 the recommended family contains the dataset's best model; 1 = it contains
 only the worst; Table~\ref{tab:regret}):
 
@@ -555,11 +555,11 @@ Already in the $\leq$2025 generation, ``use the foundation model by
 default'' was the best fixed policy. With the 2026 generation, its median
 regret drops to \textbf{zero}: in half or more of the datasets, the FM
 family contains the best model. One qualification is mandatory: the
-``Always-FM'' row takes the \emph{better} of the two FMs per dataset
---- an intra-family oracle, not an executable policy. The executable
+``Always-FM'' row takes the \emph{better} of the two FMs per dataset,
+that is, an intra-family oracle, not an executable policy. The executable
 single-model policies: always-TabFM has mean regret 0.080, median
 0.000 and worst case 1.000 (\texttt{telco}, where TabFM ranks last of
-14 --- a last place that a 2026-11-23 measurement, re-evaluating all 14
+14, a last place that a 2026-11-23 measurement, re-evaluating all 14
 models with the \texttt{TotalCharges} column
 numeric, traces largely to a preprocessing idiosyncrasy: TabFM jumps
 from last (0.8233) to the best AUC on that dataset (0.8515; runner-up
@@ -567,7 +567,7 @@ LightGBM at 0.8505)); always-TabPFN
 has mean 0.261. The median zero survives in the executable policy; the
 mean and the worst case belong to it, not to the oracle. The question
 ``which family wins?''
-dissolves --- and with it the value of any performance router. (The
+dissolves, and with it the value of any performance router. (The
 tree's median regret also reaches 0.000 at 14 models, precisely because
 it then learns to predict the FM family almost everywhere, collapsing
 into the fixed policy while keeping a hit rate below the majority
@@ -576,21 +576,20 @@ mode.)
 
 \subsection{The resulting framework: decision by constraints}
 
-What remains --- and what the framework's flowchart
-(Fig.~\ref{fig:flowchart}) encodes --- is decision by constraints
+What remains, and what the framework's flowchart
+(Fig.~\ref{fig:flowchart}) encodes, is decision by constraints
 verifiable a priori: (1) \textbf{serving
-latency/cost} --- if the budget is microseconds, the FM family is excluded
-in native form (recovering part of its advantage by distillation ---
-with a student that serves at about a hundred microseconds per row, in
-distributional regression --- is the
-object of our second
-activity, AI-2); (2) \textbf{architectural limits} ($>$10 classes, context
+latency/cost}: if the budget is microseconds, the FM family is excluded
+in native form (recovering part of its advantage by distillation is the
+object of the second
+activity, AI-2, with a student that serves at about a hundred
+microseconds per row, in distributional regression); (2) \textbf{architectural limits} ($>$10 classes, context
 limit); (3) \textbf{auditable, attribution-explainable models
 required} $\to$ GBDTs; (4)
 \textbf{no active constraint} $\to$ foundation model, with TabPFN as the
 mature option and TabFM as the frontier. The three studies are
-consistent with these four questions capturing the essential --- the
-flowchart itself is their synthesis, not an evaluated policy: the
+consistent with these four questions capturing the essential (the
+flowchart itself is their synthesis, not an evaluated policy): the
 constraints are the
 decision's real informative content.
 
@@ -601,7 +600,7 @@ decision's real informative content.
 the three studies (the learned router assessed under LODO,
 negatively; the fixed policies, descriptively). Each
 question is a constraint verifiable before any training; only when none
-is active does the regret-optimal default --- foundation model first ---
+is active does the regret-optimal default, foundation model first,
 apply. Generated by \texttt{scripts/\allowbreak figures\_\allowbreak ai1\_\allowbreak display.\allowbreak py}.}
 \label{fig:flowchart}
 \end{figure}
@@ -609,7 +608,7 @@ apply. Generated by \texttt{scripts/\allowbreak figures\_\allowbreak ai1\_\allow
 \section{Limitations}
 
 \begin{itemize}
-  \item Foundation-model pre-training is outside our protocol, and the
+  \item Foundation-model pre-training is outside the protocol of this study, and the
     risk is heterogeneous (correction dated 2026-11-23): the
     \emph{default classification checkpoint} of TabPFN v2.5 is
     fine-tuned on 43 real datasets, a list that includes
@@ -631,7 +630,7 @@ apply. Generated by \texttt{scripts/\allowbreak figures\_\allowbreak ai1\_\allow
   \item TabFM is evaluated at the commit-pinned v1.0.1 library release
   (July 2026; weights checkpoint \texttt{tabfm-1.0.0-pytorch}); its
     official technical report appeared only in late September 2026
-    \citep{kong2026} and remains unreviewed --- the results are about
+    \citep{kong2026} and remains unreviewed. The results are about
     that version and this is declared.
   \item Latency ratios describe the amortized batch-serving regime on one
     declared machine, with each model on its natural device; single-row
@@ -641,12 +640,12 @@ apply. Generated by \texttt{scripts/\allowbreak figures\_\allowbreak ai1\_\allow
     latency proxies, identical crossover) keeps FM-first
     median-optimal only while ${\geq}90\%$ of the weight is on
     performance: shifting 10--20\% of the weight to latency (by the
-    median; rank normalization --- alternative min--max
+    median, under rank normalization; alternative min--max
     normalizations move the crossover to 20--35\%) hands the lead to
     the cheaper families.
     % results/aggregated/lodo_weighted_regret.csv
   \item TabICLv2, which predates the roster's closing, was not
-    considered in the expansion that closed it --- a limitation of
+    considered in the expansion that closed it, which is a limitation of
     the roster, not an effect of dating.
   \item A dated identity audit (2026-10-19) of all OpenML ids found two
     inherited errors in the regression slate, both declared in
@@ -654,24 +653,24 @@ apply. Generated by \texttt{scripts/\allowbreak figures\_\allowbreak ai1\_\allow
     (label renamed; results valid), and \texttt{california\_\allowbreak housing} is
     the binarized-target benchmark variant (within-dataset comparisons
     remain valid; regression leaders unchanged without it).
-  \item The model frontier changes on a cadence of months --- the
+  \item The model frontier changes on a cadence of months. The
     framework is dated by construction and versioned with the benchmark
     that supports it.
 \end{itemize}
 
 \section{Conclusion}
 
-The rule ``boosting always wins'' is not false --- it expired. It held as
+The rule ``boosting always wins'' is not false: it expired. It held as
 a portrait of the generation up to 2025, where the top ties and the
 model$\times$dataset interaction dominates rank variance; in 2026, a
-pre-trained model shifted the top --- a consistent lead, not a
-confirmed statistical separation --- and
+pre-trained model shifted the top (a consistent lead, not a
+confirmed statistical separation) and
 inverted the cost axis: the best model in accuracy is the worst in
 latency, by about five orders of magnitude (131{,}000$\times$) on
 the reference dataset. The multi-criteria framework emerges
-from the LODO assessment with a clearer role --- not predicting the winner
-(infeasible), but encoding the constraints that actually decide --- and
-the policy ``FM first, deviate on constraints'' has median regret zero.
+from the LODO assessment with a clearer role: not predicting the winner
+(infeasible), but encoding the constraints that actually decide. In
+addition, the policy ``FM first, deviate on constraints'' has median regret zero.
 The only obstacle to the optimal policy is serving cost; reducing it by
 distillation is the object of the companion activity (AI-2). Code,
 configurations, seeds, per-experiment artifacts, and the public
