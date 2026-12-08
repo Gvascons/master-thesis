@@ -226,3 +226,14 @@ os dois critérios: 8/10 equivalentes a E[theta]>0,5 (igual no corte 0,5
 da convenção baycomp); 3/10 a P>=0,95 (os três GBDTs); nenhuma
 superioridade a P>=0,95. Todo texto que cite a análise deve declarar a
 grandeza e o corte.
+
+## Retificação de 08/12/2026
+
+Três trechos deste documento não conferem com os artefatos nem com a dissertação. O texto acima fica como registro.
+
+1. **Seção 3.7, decomposição de variância.** "η²=0.20 nos dados binários → 80% da variância é intra-família" está errado. A identidade do modelo explica η² = 0,31 dos ranks. Desse total, 0,20 é diferença entre famílias e 0,11 é diferença entre modelos da mesma família; o resíduo (modelo × dataset e ruído) é 0,69. A leitura correta está na dissertação (versão curta, cap. 4).
+2. **Orçamento de 25 tentativas.** A frase "TPE captura o grosso do landscape nesse orçamento (Akiba et al. 2019)" apoia no artigo do Optuna uma suficiência que a dissertação trata como premissa deste trabalho, não como afirmação da literatura (versão curta, cap. 3). Akiba et al. (2019) ficam como referência do Optuna, não da suficiência de 25 tentativas. O mesmo vale para o comentário de `configs/experiment.yaml` (n_optuna_trials_dl).
+3. **Outras atribuições.**
+   - O teto de 100 mil amostras segue a prática de truncamento de Grinsztajn et al. (2022), não de Gorishniy et al. (2021) nem de McElfresh et al. (2023). O mesmo vale para o comentário de `configs/experiment.yaml` (max_dataset_samples).
+   - A log-loss não é a "única" regra própria que escala para K classes: o Brier multiclasse e o escore esférico também são. Ela é a escolhida.
+   - As conclusões de regressão se apoiam em ranks e tamanhos de efeito, não na análise bayesiana.

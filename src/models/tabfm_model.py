@@ -13,7 +13,8 @@ between the two foundation models:
     subsampling, same threshold as `tabpfn_max_samples`);
   * hard architectural limit of 10 classes — `helena` (100 classes) is out,
     as it already is for TabPFN;
-  * library-default inference ensemble (n_estimators=32);
+  * inference ensemble of 8 members (n_estimators=8, as in TabPFN; the
+    library default is 32);
   * chunked prediction to bound GPU memory.
 Weights run in bfloat16 (the release's compute default; ~3-7 GB VRAM).
 """
@@ -42,8 +43,8 @@ class TabFMModel(BaseModel):
                 f"TabFM supports at most {self.MAX_CLASSES} classes, got {n_classes}"
             )
         self.max_samples = kwargs.pop("max_samples", self.DEFAULT_MAX_ROWS)
-        # 8, not the lib default of 32: the pilot measured identical quality
-        # (adult AUC 0.9322 vs 0.9321) at 1/4 the inference cost, and 8 also
+        # 8, not the lib default of 32: a pilot (not versioned) measured identical
+        # quality (adult AUC 0.9322 vs 0.9321) at 1/4 the inference cost, and 8 also
         # matches this benchmark's TabPFN ensemble policy.
         self.n_estimators = kwargs.pop("n_estimators", 8)
         self._proba_cache = None

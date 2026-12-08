@@ -8,6 +8,8 @@ n_optuna_trials: 100    # Default: 100 TPE trials for GBDTs (fast per trial)
 n_optuna_trials_dl: 25  # DL/FM models: 25 TPE trials (expensive per trial)
                         # 25 trials with TPE captures most of the optimization
                         # landscape (Akiba et al. 2019); consistent with
+                        # [Retificação 08/12/2026: a suficiência de 25 trials é premissa
+                        #  deste trabalho, não afirmação de Akiba et al.; ver docs/metodologia-estatistica.md]
                         # Gioia (UFPE 2025) and standard practice for costly models.
                         # The 11 already-completed Phase-1 experiments (100
                         # trials) serve as a validation anchor.
@@ -20,6 +22,8 @@ tabpfn_n_ensemble_configs: 4    # Number of subsampling ensembles
 
 # Dataset subsampling — cap very large datasets for computational feasibility
 # Standard practice: Gorishniy et al. (2021), McElfresh et al. (2024)
+# [Retificação 08/12/2026: o truncamento é a prática de Grinsztajn et al. (2022);
+#  ver docs/metodologia-estatistica.md]
 max_dataset_samples: 100000     # Stratified subsample before hold-out split
 
 # Training

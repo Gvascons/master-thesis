@@ -108,3 +108,11 @@ operacionais, sem efeito nos critérios:
    a vantagem NÃO decresce com o pool nesta população; descritivamente,
    as maiores vantagens do TabFM estão nos conjuntos grandes).
    Os negativos serão reportados com o mesmo estatuto dos positivos.
+
+## Retificação de 08/12/2026
+
+O texto acima fica como registro. Três pontos não conferem com a análise executada.
+
+- **Unidade das vitórias líquidas.** Onde se lê "por decil", a análise executada usa quintis: `pd.qcut(..., 5)` em `scripts/complementarity_report.py`, coluna `quintil_margem`.
+- **H-C4.** A frase "descritivamente, as maiores vantagens do TabFM estão nos conjuntos grandes" vai além do dado. Os Spearman entre tamanho do pool e vantagem são +0,14 (TabPFN) e +0,26 (TabFM), ambos não significativos. A leitura sustentada é a da dissertação: os dados não mostram a vantagem encolhendo com o tamanho, nem crescendo.
+- **Vocabulário dos vereditos.** O critério registrado diz "refutada", e a dissertação usa "refutada pelos critérios registrados". O "REFUTADA" acima está correto como rótulo do critério.

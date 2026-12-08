@@ -3,8 +3,8 @@
 
 Empirical coverage P(y <= q_tau(x)) vs nominal tau on the benchmark
 hold-out, for: teacher (TabPFN), distilled quantile student (soft), and the
-hard-label control — on the two strong-retention datasets
-(california_housing, year_prediction). Perfect calibration = diagonal.
+hard-label control — on california_housing and cpu_activity (cpu_activity
+replaced year_prediction; see DATASETS below). Perfect calibration = diagonal.
 Recomputes seed-0 students from the cached OOF targets (cheap) and the
 teacher's hold-out quantiles (GPU minutes).
 

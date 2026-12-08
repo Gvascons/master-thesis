@@ -4,10 +4,11 @@ A rigorous empirical comparison of gradient-boosted decision trees, deep learnin
 
 ## Research Questions
 
-1. **Performance**: Do deep learning and foundation models match or surpass GBDTs on standard tabular benchmarks?
-2. **Scaling**: At what dataset sizes or feature dimensionalities do DL/foundation models begin to outperform GBDTs?
-3. **Cost**: What is the performance-vs-compute trade-off across model families?
-4. **Behavior**: Do different model families learn different decision boundaries, and when does each family excel?
+The three research questions of the dissertation (`dissertacao-en-short/`, Chapter 1; this list replaced an earlier draft on 2026-12-08):
+
+1. **RQ1**: Does the accuracy tie among tabular model families survive a rigorous protocol (hold-out untouched by selection, Bayesian practical equivalence, cost axes) and the arrival of the 2026 generation of foundation models?
+2. **RQ2**: Which decision artifact can a benchmark with a realistic N of datasets actually support, a learned router or a constraint-based policy, and how does that answer change when the decision weighs accuracy against cost?
+3. **RQ3**: What does knowledge distillation transfer from a tabular foundation model in regression, at what serving cost, and under which conditions verifiable a priori?
 
 ## Models
 
@@ -45,7 +46,7 @@ Eighteen datasets sourced from OpenML, spanning binary classification, multiclas
 | bank_marketing | Binary | ~45,000 | 16 | Mixed |
 | amazon_employee | Binary | ~33,000 | 9 | Categorical |
 | higgs | Binary | ~98,000 | 28 | Numerical |
-| magictelescope | Binary | ~19,000 | 10 | Numerical |
+| magictelescope | Binary | ~13,000 | 10 | Numerical |
 | phoneme | Binary | ~5,400 | 5 | Numerical |
 | give_me_some_credit | Binary | ~150,000 | 10 | Numerical |
 | cardiovascular_disease | Binary | ~70,000 | 11 | Mixed |
@@ -95,6 +96,9 @@ For each (model, dataset) pair:
 
 ```
 .
+├── docs/                       # Methodology, pre-registrations, design documents and errata
+├── dissertacao-en-short/       # Dissertation (English, short version delivered)
+├── dissertacao/, dissertacao-en/  # Extended technical report (PT, EN)
 ├── configs/
 │   ├── datasets.yaml          # Dataset registry (OpenML IDs, task types, metadata)
 │   ├── models.yaml             # Hyperparameter search spaces per model
@@ -112,15 +116,19 @@ For each (model, dataset) pair:
 │   ├── 07-10_*.ipynb                # Learning curves, LODO, distillation analyses
 │   └── 00_presentation.ipynb        # Self-contained presentation deck
 ├── results/
-│   ├── raw/                    # Per-experiment JSON results (gitignored)
-│   ├── aggregated/             # Aggregated CSVs (gitignored)
+│   ├── raw/                    # Per-experiment JSON results (versioned)
+│   ├── aggregated/             # Aggregated CSVs (ignored by default; small analysis CSVs versioned with git add -f)
 │   ├── figures/                # Generated plots (gitignored)
-│   └── logs/                   # Run logs (gitignored)
+│   ├── logs/                   # Run logs (gitignored)
+│   ├── distillation/           # Distillation (RQ3) result CSVs (versioned)
+│   └── complementarity/        # Per-instance complementarity analysis
 ├── scripts/
 │   ├── download_data.py        # Download all datasets from OpenML
 │   ├── train.py                # Train/tune a single model+dataset
 │   ├── run_all.py              # Orchestrate the full pipeline
-│   └── evaluate.py             # Aggregate results and run statistical tests
+│   ├── evaluate.py             # Aggregate results and run statistical tests
+│   ├── distill.py              # Distillation harness (RQ3)
+│   └── lodo_validation.py      # Leave-one-dataset-out validation of the router (RQ2)
 ├── src/
 │   ├── data/
 │   │   ├── download.py         # OpenML download logic
@@ -164,16 +172,16 @@ For each (model, dataset) pair:
 ```bash
 # Clone the repository
 git clone <repository-url>
-cd Masters
+cd master-thesis
 
 # Install dependencies
 uv sync
 
 # Download all 18 datasets from OpenML
-python scripts/download_data.py
+uv run python scripts/download_data.py
 
 # (Optional) Download a single dataset
-python scripts/download_data.py --dataset wine_quality
+uv run python scripts/download_data.py --dataset wine_quality
 ```
 
 ## Running Experiments
@@ -181,27 +189,27 @@ python scripts/download_data.py --dataset wine_quality
 ### Single model on a single dataset
 
 ```bash
-python scripts/train.py --model xgboost --dataset wine_quality
-python scripts/train.py --model ft_transformer --dataset adult --gpu 0
+uv run python scripts/train.py --model xgboost --dataset wine_quality
+uv run python scripts/train.py --model ft_transformer --dataset adult --gpu 0
 ```
 
 ### Full experimental pipeline
 
 ```bash
 # Run all 14 models x 18 datasets (resumes from where it left off)
-python scripts/run_all.py --gpu 0
+uv run python scripts/run_all.py --gpu 0
 
 # Run a subset
-python scripts/run_all.py --models xgboost lightgbm --datasets adult wine_quality
+uv run python scripts/run_all.py --models xgboost lightgbm --datasets adult wine_quality
 
 # Force re-run (ignore existing results)
-python scripts/run_all.py --gpu 0 --force
+uv run python scripts/run_all.py --gpu 0 --force
 ```
 
 ### Aggregate results and statistical tests
 
 ```bash
-python scripts/evaluate.py
+uv run python scripts/evaluate.py
 ```
 
 This reads all JSON files from `results/raw/`, produces aggregated CSVs in `results/aggregated/`, runs all statistical tests, and generates critical difference diagrams in `results/figures/`.
@@ -241,7 +249,7 @@ All experiments are deterministic given the same seed, software versions, and ha
 | tabm | >= 0.0.3 | TabM (BatchEnsemble) implementation |
 | pytabkit | >= 1.7 | RealMLP-TD implementation |
 | einops | >= 0.7 | Tensor rearrangement (STab) |
-| tabpfn | >= 6.0 | TabPFN v2 foundation model |
+| tabpfn | >= 6.0 | TabPFN v2.5 foundation model |
 | optuna | >= 3.5 | Bayesian hyperparameter optimization |
 | scipy | >= 1.12 | Statistical tests |
 | statsmodels | >= 0.14 | Multiple-testing correction |

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""E2 (fase final, pré-registrado em docs/desenho-melhorias-finais.md):
+"""E2 (fase final, análise registrada em docs/desenho-melhorias-finais.md;
+registro, não pré-registro; retificação de 08/12/2026):
 regret multicritério ponderado das políticas fixas, @14 modelos.
 
 Score por modelo x dataset: S = w*r_acc + (1-w)*r_lat, com r_acc = rank

@@ -704,3 +704,12 @@ Textos atualizados em 17/11: cap. 7 (Limitações, bloco "Capacidade
 herdada" + menção metodológica + caveat de exchangeability), apêndice C
 (legenda R-TUNE), AI-2 (passagem de limitações). Nenhum veredito
 principal mudou — integração sem retificação.
+
+### Retificação datada (08/12/2026): quatro afirmações deste documento
+
+O texto acima fica como registro.
+
+1. **E4, "conserta a cobertura dos DOIS braços"** (seção do E4 e tabela de sensibilidade de 19/10). Pelo critério de a distância ao nominal diminuir, o passo conformal aproxima a cobertura em 5/5 conjuntos no braço destilado e em 3/5 no controle. Em california_housing o controle se afasta do nominal (PICP80 de 8,06 para 9,63 p.p. de distância), conforme `results/distillation/pilot_conformal.csv` e a dissertação.
+2. **E2, deslocamento da zona GBDT-ótima "na direção prevista pelo pré-registro".** A dissertação (versão curta, cap. 5) registra o contrário: o deslocamento corre na direção oposta à antecipada no registro.
+3. **E2 "pré-registrado".** O E2 é análise registrada antes da execução, não pré-registro no sentido estrito. É assim que a dissertação o classifica, e a docstring de `scripts/lodo_weighted_regret.py` foi ajustada.
+4. **Spearman adult × credit_g.** O valor é 0,7846, que arredonda para 0,78, como na dissertação, e não para 0,79.

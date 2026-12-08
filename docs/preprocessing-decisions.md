@@ -70,3 +70,7 @@ foundation-model family.
 {year_prediction, superconduct}. Run with
 `PYTORCH_ALLOC_CONF=expandable_segments:True` to reduce fragmentation. After
 this, coverage is 197/198 with one principled N/A (tabpfn × helena).
+
+## Correction (2026-12-08)
+
+Section 3 says the 10-class limit is "not a bug and not fixable". It is a native limit of the model, not an impossibility. TabPFN-2.5 offers an official `ManyClassClassifier` wrapper, which this benchmark did not use, and the exclusion of helena is a protocol decision (see the dissertation, short version, Chapter 3). The text above is kept as the record.

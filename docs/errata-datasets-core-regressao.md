@@ -106,3 +106,7 @@ diferentes dos de regressão contínua).
 3. Alvo com cardinalidade ≤ 10 em tarefa de regressão agora é alerta
    automático de auditoria (o wine_quality, notas 3-9, é a exceção
    legítima conhecida).
+
+## Retificação de 08/12/2026
+
+Na tabela de sensibilidade, a linha do E4 diz "conserta PICP nos 2 braços". Pelo critério de a distância ao nominal diminuir, o piloto conformal aproxima a cobertura em 5/5 no braço destilado e em 3/5 no controle. Em california_housing, o controle se afasta do nominal (`results/distillation/pilot_conformal.csv`). O texto acima fica como registro.
