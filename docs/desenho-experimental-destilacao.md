@@ -211,3 +211,15 @@ telco ao TotalCharges numérico
 `results/aggregated/telco_totalcharges_sensitivity.csv`; TabFM
 0,8233→0,8515) e redes de regressão com alvo padronizado
 (`scripts/dl_target_standardization.py`, HPs herdados — piso do efeito).
+
+## Retificação de 08/12/2026: política de subamostragem do professor
+
+O item 1 do adendo de execução de 18/07/2026 diz que o cap de 50 mil linhas
+segue "a MESMA política do wrapper do benchmark". A afirmação não confere
+com o código. Acima de 50 mil linhas, `fit_teacher` (`scripts/distill.py`)
+condiciona o professor de 8 membros a UMA subamostra aleatória de 50 mil.
+O wrapper do benchmark (`src/models/tabpfn_model.py`) faz a média de 4
+subamostras, cada uma com 8 membros. As duas políticas coincidem até 50 mil
+linhas e diferem acima disso. O código e os resultados não mudam; corrigem-se
+a docstring de `fit_teacher` e a descrição nas versões longas da
+dissertação. Esta nota retifica o registro sem reescrever o adendo original.

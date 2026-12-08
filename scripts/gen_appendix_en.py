@@ -96,10 +96,10 @@ PAIRS = [
      "Mean AUC-ROC on the binary task with a percentile-bootstrap 95\\% "
      "CI ($B{=}10\\,000$) over the datasets."),
     ("Custos consolidados por modelo", "Consolidated costs per model"),
-    ("Custos medianos por modelo: treino (s, 18 conjuntos), tuning (s, "
+    ("Custos medianos por modelo: treino (s, 18 conjuntos, 17 para os \\emph{foundation models}), tuning (s, "
      "excl.\\ \\texttt{adult} --- Seção~\\ref{sec:met-custo}) e latência "
      "(\\textmu s/linha, \\texttt{adult}).",
-     "Median costs per model: training (s, 18 datasets), tuning (s, "
+     "Median costs per model: training (s, 18 datasets, 17 for the foundation models), tuning (s, "
      "excl.\\ \\texttt{adult} --- Section~\\ref{sec:met-custo}), and "
      "latency (\\textmu s/row, \\texttt{adult})."),
     ("Variabilidade entre \\emph{folds}", "Across-fold variability"),

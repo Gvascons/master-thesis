@@ -161,8 +161,11 @@ def make_teacher(device, teacher="tabpfn"):
 
 
 def fit_teacher(model, X, y):
-    """Fit respecting the teacher's 50K context limit (same subsampling
-    policy as the benchmark's TabPFN wrapper, for comparability)."""
+    """Fit respecting the teacher's 50K context limit: above 50K rows, a
+    single random subsample of 50K conditions the 8-member teacher.
+    (Docstring corrected on 2026-12-08: the benchmark's TabPFN wrapper
+    averages 4 such subsamples, so the two policies differ above 50K;
+    the code is unchanged.)"""
     if len(y) > TEACHER_MAX_ROWS:
         rng = np.random.default_rng(SEED)
         idx = rng.choice(len(y), size=TEACHER_MAX_ROWS, replace=False)

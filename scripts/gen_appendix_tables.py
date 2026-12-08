@@ -298,7 +298,7 @@ def build_cost_table(df: pd.DataFrame) -> str:
     tune = no_adult.groupby("model")["tuning_time_s"].median()
     lines = [r"\begin{table}[htbp]", r"\centering", r"\small",
              r"\caption[Custos consolidados por modelo]{Custos medianos por "
-             r"modelo: treino (s, 18 conjuntos), tuning (s, excl.\ "
+             r"modelo: treino (s, 18 conjuntos, 17 para os \emph{foundation models}), tuning (s, excl.\ "
              r"\texttt{adult} --- Seção~\ref{sec:met-custo}) e latência "
              r"(\textmu s/linha, \texttt{adult}). Fonte: \texttt{test\_results.csv} "
              r"+ \texttt{latency\_adult.csv}.}",
