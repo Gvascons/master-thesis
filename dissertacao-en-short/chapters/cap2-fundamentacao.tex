@@ -75,9 +75,10 @@ Section~\ref{sec:fund-distribucional}), or several outputs at once.
 This property allows Chapter~\ref{chap:destilacao} to use an
 XGBoost as a 19-quantile student. The benchmark evaluates the three
 dominant implementations: XGBoost \citep{chen2016} (regularized
-objective), LightGBM \citep{ke2017} (leaf-wise growth with
-histograms) and CatBoost \citep{prokhorenkova2018} (ordered target
-statistics and ordered boosting). For a surprisingly high number of
+objective), LightGBM \citep{ke2017} (leaf-wise growth) and CatBoost
+\citep{prokhorenkova2018} (ordered target statistics and ordered
+boosting); in the versions used, both XGBoost and LightGBM split over
+histograms. For a surprisingly high number of
 datasets, light tuning of a GBDT matters more than the choice between
 neural networks and GBDTs \citep{mcelfresh2023}. In this
 dissertation, the GBDTs play the role of the null hypothesis against
@@ -93,7 +94,8 @@ On tables, the question was never expressiveness, but whether training finds, wi
 as good as the GBDTs'. One-hot encoding of categorical attributes grows quickly with cardinality, and the benchmark
 caps it at 50 categories per column
 (Chapter~\ref{chap:metodologia}). The standard alternative is learned
-embeddings, which the architectures below adopt in some form. Two
+embeddings, which the architectures below adopt in some form (in this
+benchmark, all deep models receive one-hot columns as continuous inputs). Two
 recent proposals show that much of the MLP's historical disadvantage
 was one of recipe. \textbf{RealMLP} \citep{realmlp2024}
 competes with tuned GBDTs through numeric embeddings, scheduling,
@@ -101,9 +103,7 @@ regularization and preprocessing, and \textbf{TabM} \citep{tabm2025}
 obtains the effect of an ensemble of MLPs at close to the cost of
 one, through sub-networks that share most of their weights.
 
-The second lineage imports attention \citep{vaswani2017}, treating the columns of a row as tokens of an
-encoder-only Transformer. \textbf{TabNet} \citep{arik2021} combines
-attention with sparse, learned attribute selection, and the \textbf{FT-Transformer} \citep{gorishniy2021} tokenizes each attribute, runs a standard Transformer and is the reference of the lineage. \textbf{SAINT} \citep{somepalli2021} adds attention \emph{between rows} of the batch, and \textbf{STab} \citep{stab-ref} uses
+The second lineage imports attention \citep{vaswani2017}. \textbf{TabNet} \citep{arik2021} selects attributes through sequential sparse masks, without self-attention between columns, and the \textbf{FT-Transformer} \citep{gorishniy2021} treats the columns of a row as tokens of a standard encoder-only Transformer and is the reference of the lineage. \textbf{SAINT} \citep{somepalli2021} adds attention \emph{between rows} of the batch, and \textbf{STab} \citep{stab-ref} uses
 local stochastic competition units and predicts by averaging 64
 stochastic passes, whose cost appears on the
 latency axis of Chapter~\ref{chap:benchmark}.
@@ -155,9 +155,10 @@ target's range from which arbitrary quantiles can be read, so it natively delive
 paradigm, with a hybrid architecture (attention between columns,
 compression of each row into tokens, an ICL Transformer) and separate
 checkpoints per task. In regression it decodes a single scalar, so it
-is an exclusively \emph{point} teacher. This asymmetry of output heads, and not any difference in average accuracy, makes TabPFN the teacher of Chapter~\ref{chap:destilacao}. Both
-models carry limits inherited from pre-training. TabFM admits at most
-10 classes and was pre-trained with contexts of up to 16{,}384 rows
+is an exclusively \emph{point} teacher. This asymmetry of output heads, and not any difference in average accuracy, makes TabPFN the teacher of Chapter~\ref{chap:destilacao}. They
+carry limits inherited from pre-training: both TabFM and TabPFN-2.5 admit at
+most 10 classes, and TabFM was pre-trained with contexts of up to
+16{,}384 rows
 \citep{kong2026} (larger tables depend on length generalization or subsampling). The 100-class \texttt{helena} dataset exceeds the class
 limit of both models, which becomes two structural exclusions in
 the benchmark.
@@ -328,7 +329,7 @@ one row; (b)~the empirical coverage per level.}
 
 Two further tools complete the set. Split-conformal calibration adjusts the interval bounds by the empirical quantile of residuals on a held-out calibration set, guarantees marginal coverage under exchangeability \citep{vovk2005}, and has a
 quantile variant (CQR) \citep{romano2019}.
-Chapter~\ref{chap:destilacao} uses split-conformal calibration as a pilot. In addition, two classical models, which are the natural teacher-free baselines of Chapter~\ref{chap:destilacao}, produce predictive distributions without any teacher. \emph{Quantile regression forests} (QRF) keep
+Chapter~\ref{chap:destilacao} pilots a simplified per-quantile variant without the finite-sample correction, which does not inherit this guarantee exactly. In addition, two classical models, which are the natural teacher-free baselines of Chapter~\ref{chap:destilacao}, produce predictive distributions without any teacher. \emph{Quantile regression forests} (QRF) keep
 all training targets in each leaf and read quantiles from their
 weighted empirical distribution \citep{meinshausen2006}.
 \emph{NGBoost} boosts the parameters of a parametric distribution by
@@ -470,8 +471,9 @@ July and November 2026 (record in the extended technical report), and every ``no
 \label{sec:rel-benchmarks}
 
 \citet{grinsztajn2022} gave quantitative form to ``trees win on tables'' and attributed the advantage to the
-irregularity of tabular target functions and to uninformative
-attributes. \citet{mcelfresh2023}, on a larger grid, found that
+irregularity of tabular target functions, to uninformative
+attributes and to the lack of rotation invariance of tabular data,
+whose columns carry individual meaning. \citet{mcelfresh2023}, on a larger grid, found that
 networks win with non-trivial frequency and that meta-features
 partially predict when. Before both, \citet{gorishniy2021} had standardized the deep tabular protocol. TabArena
 \citep{tabarena2025} maintains a living benchmark, TALENT
@@ -591,7 +593,7 @@ XGBoost, but only for classification and point
 regression.\footnote{TabFMKD,
 \url{https://github.com/gegen07/TabFMKD} (last commit 2026-09-14;
 accessed 2026-11-23).}
-Contemporary with this work, and postdating the conclusion of the experiments reported here, \citet{jeong2026} extend distillation on the
+Contemporary with this work, and postdating its main distillation experiments (July 2026), \citet{jeong2026} extend distillation on the
 regression side to \textbf{point targets} only. They use
 squared-error transfer of the teacher's means, evaluated on RMSE,
 with stronger teachers (TabPFN~v3 and TabICLv2) and a different

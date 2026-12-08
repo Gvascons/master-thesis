@@ -35,7 +35,9 @@ architecture trained by pinball loss on the true labels. The arms
 differ in the training target and, with it, the loss, while
 architecture, features and hyperparameters are shared. A point
 student (single output, trained on the teacher's means) answers H1,
-and a true-label quantile MLP enters the decision rule's analysis. All students inherit the benchmark's tuned hyperparameters, and on
+and a true-label quantile MLP enters the decision rule's analysis. All students inherit the benchmark's tuned hyperparameters (a
+deviation, recorded in a dated addendum, from the pre-registered
+Optuna tuning of each student on the distillation targets), and on
 the fifteen CTR23 datasets, outside the benchmark's grid,
 an XGBoost is first tuned on the true labels under the benchmark
 protocol, and both arms inherit its hyperparameters. The re-tuning
@@ -73,7 +75,8 @@ H1--H3 on the five central datasets before any execution. The
 confirmatory sign test and the extension's eligibility rule (CTR23
 suite datasets with 3 to 100 thousand rows) were fixed at an interim
 reading of the results on 15 datasets (11 positive retentions,
-$p=0.059$), and the population was then completed to 20. A design
+$p=0.059$), and the population was then completed to 20 (the
+pre-registration had anticipated 8 to 10 extension datasets). A design
 with an interim reading inflates the type~I error. In this case, the procedure, treated as a
 two-stage sequential design (nominal 5\% level at each stage),
 has a global type~I error of 0.0283. This is below
@@ -101,13 +104,13 @@ records in the extended report.}
 \toprule
 Code & What it claims & Before reading? & Verdict \\
 \midrule
-H1 (point) & point student retains $\geq$50\% of the RMSE gap on
-$\geq$3/5 & yes & refuted (0/5 central datasets reach 50\%
+H1 (point) & point student retains $\geq$50\% of the RMSE gap over
+the GBDT on $\geq$3/5, at $\leq$10~\us/row & yes & refuted (0/5 central datasets reach 50\%
 retention; descriptively, it beats the control on 4/20) \\
 \addlinespace[2pt]
 H2 (distribution) & distilled beats the control in CRPS, with
-coverage within $\pm$5~p.p. & yes & not confirmed as a conjunction:
-CRPS clause sustained (16/20); coverage clause not met (10/20) \\
+PICP80 and PICP90 within $\pm$5~p.p. & yes & not confirmed as a
+conjunction: CRPS clause sustained (16/20); coverage clause not met (10/20) \\
 \addlinespace[2pt]
 H3 (Pareto) & there is a latency band where the distilled student
 dominates the compressed teacher & yes & not confirmed as
@@ -283,8 +286,9 @@ Without the 2 overlapping (5 splits) & 16/22 & -- & 0.026 & -- \\
 \end{table}
 
 \textbf{Coverage: the H2 clause that fails.} The distilled student's
-central-interval coverage lands within $\pm5$~p.p.\ of nominal on
-only 10 of 20 datasets (2/5 central), so H2 is not confirmed
+central-interval coverage (PICP80) lands within $\pm5$~p.p.\ of nominal on
+only 10 of 20 datasets (2/5 central; PICP90, measured on the central
+five only, also 2/5), so H2 is not confirmed
 as a conjunction: the CRPS clause holds (16/20) and the coverage
 clause does not. Section~\ref{sec:destil-oof} shows what protects calibration.
 
@@ -341,7 +345,7 @@ student and the controls, with TabFM (full context,
 An ablation relabeling the pool \emph{in-sample} at identical
 context (the teacher sees the rows it labels) moves CRPS by at most
 ${\sim}0.003$ on three of four datasets. On \texttt{wine\_quality}
-the in-sample run \emph{improves} CRPS by 0.029, consistent
+the in-sample run \emph{improves} CRPS by 0.028, consistent
 with the duplicate-memorization mechanism above. What leakage
 degrades is \emph{calibration}: OOF labeling keeps the student's
 central-interval coverage 0.5--5.1~p.p.\ closer to nominal.
@@ -357,8 +361,10 @@ crossings affect a median 96\% of hold-out rows, and re-sorting the
 or tying CRPS on 20 of 20 datasets in both arms. A
 split-conformal pilot (5 datasets) brings coverage closer to nominal
 on 5/5 datasets for the distilled arm and 3/5 for the control,
-leaving CRPS essentially unchanged. Distillation and
-conformalization are complementary.
+leaving CRPS essentially unchanged. In the distilled arm, the
+teacher's labels cover the calibration split, which weakens
+exchangeability. Within the pilot, distillation and conformalization
+are complementary.
 
 \begin{figure}[htb]
 \centering
@@ -367,8 +373,9 @@ conformalization are complementary.
 hold-out: empirical coverage $P(y \le q_\tau)$ against nominal
 $\tau$, for teacher, distilled student and control, on the
 binarized-target california$^\dagger$ (a Bernoulli calibration) and
-on \texttt{cpu\_activity}, where the three systems are well
-calibrated.}
+on \texttt{cpu\_activity}, where the three curves stay near the
+diagonal, though the control's 80\% interval covers only 0.72,
+outside H2's $\pm$5~p.p.\ band.}
 \label{fig:destil-calibration}
 \end{figure}
 

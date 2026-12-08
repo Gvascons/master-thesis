@@ -44,7 +44,8 @@ deep-model trial, but the measured disparity exceeded the ${\sim}4\times$
 design premise. Therefore, the residual bias in search time favors deep learning, which does not win even so. The foundation
 models enter zero-shot, because that entry is the paradigm claim under
 test, with inference settings fixed a priori and never tuned to
-the benchmark data (context capped at 50{,}000 rows, 8-member ensemble).
+the benchmark data (context capped at 50{,}000 rows, 8-member ensembles,
+Section~\ref{sec:met-modelos}).
 Secondary metrics, per-fold variability and the disaggregated tables
 are in the extended technical report and the project repository.
 
@@ -115,7 +116,8 @@ instrument declares practical equivalence under the criteria above.
 The maxim ``boosting always wins'' \citep{grinsztajn2022}, already
 qualified by \citet{mcelfresh2023}, finds in this generation no
 accuracy margin to support it. The tie is measured in binary
-classification, where $N{=}10$ gives the instruments useful power. In
+classification, where $N{=}10$ gives the omnibus and the Bayesian
+instruments useful power. In
 regression, $N{=}5$ puts a combinatorial floor of 0.0625 on the
 two-sided paired Wilcoxon p-value, and no comparison can cross 5\% there,
 by arithmetic and not by absence of effect. In
@@ -207,7 +209,8 @@ belongs to the structurally inference-heavy paradigms: TabPFN
 carry the training set as context on every prediction. The measured
 factors over XGBoost on \texttt{adult} are $22{,}473\times$ for TabPFN
 and $131{,}097\times$ for TabFM, four to five orders of
-magnitude. Across datasets the TabFM/XGBoost ratio runs from
+magnitude. Across the three datasets measured (\texttt{adult} and two
+controls), the TabFM/XGBoost ratio runs from
 $3{,}079\times$ (\texttt{credit\_g}) to
 $247{,}402\times$ (\texttt{cardiovascular\_\allowbreak disease}), so no
 single factor should be quoted without its dataset. Single-row online
@@ -294,8 +297,9 @@ datasets.}
 \centering
 \includegraphics[width=\linewidth]{images/learning_curves_diss_en.pdf}
 \caption[Learning curves: 6 models, 5 datasets]{Learning curves of
-6 models on 5 datasets, from 500 samples to the full pool (3 seeds;
-bands: $\pm$1 standard deviation). Each panel names its metric and
+6 models on 5 datasets, from 500 samples to the full pool (TabPFN
+stops at 32{,}000 on \texttt{higgs}, \texttt{jannis} and
+\texttt{year\_prediction}; 3 seeds; bands: $\pm$1 standard deviation). Each panel names its metric and
 direction.}
 \label{fig:cap5-curvas}
 \end{figure}
@@ -307,7 +311,7 @@ $\times$ 5 datasets $\times$ 3 seeds, from 500 samples to the full
 pool) describe that axis. First, the GBDT$\leftrightarrow$DL crossover exists but is
 dataset-specific. DL overtakes GBDT on 3 of 5 swept datasets and does
 not give the lead back. This happens via TabM on \texttt{higgs} and \texttt{jannis}, and via
-RealMLP alone on \texttt{year\_prediction}, by ${\sim}0.8\%$ of RMSE from $n{=}1{,}000$ on, a
+RealMLP alone on \texttt{year\_prediction}, by 0.4--1.4\% of RMSE from $n{=}1{,}000$ on (0.8\% on the full pool), a
 margin not visible at the figure's scale. The other DL curves on that
 panel reflect the unstandardized target declared in
 Section~\ref{sec:met-limitacoes}, and without
@@ -384,7 +388,7 @@ post-hoc nor the Bayesian test separates it}. With $k{=}14$ and
 $N{=}10$ the Nemenyi critical difference is 6.27, nearly half the
 axis, and the instrument has no power to separate TabFM from the leading group (Figure~\ref{fig:cap5-cd14}). The lead rests on
 consistency (13 wins in 18) and on the paired effect
-size ($d=0.68$ against XGBoost), not on the frequentist post-hoc or the Bayesian instrument. The pairwise Wilcoxon tests with Holm correction reject none of the pairs. Against XGBoost, the Benavoli
+size ($d=0.68$ against XGBoost), not on the frequentist post-hoc or the Bayesian instrument. The pairwise Wilcoxon tests with Holm correction reject none of the pairs, and none could ($N{=}10$ floors the two-sided p-value at $2/2^{10}$, which Holm over 91 pairs lifts to 0.178). Against XGBoost, the Benavoli
 convention puts 0.67 of the posterior probability on TabFM's
 superiority and 0.33 on equivalence (expected posterior mass of
 equivalence $E[\theta]=0.40$), and against CatBoost the modal region is
@@ -435,8 +439,8 @@ Kolmogorov--Arnold family, with a negative result. KAN (ranks 11.0/12.0/9.8 in b
 TabKAN behind even TabNet in multiclass and regression. The
 original papers' claims \citep{kan2024,tabkan2025} do not reproduce in
 the reimplementations of this work, under this protocol. TabKAN was
-reimplemented in this work (AdamW with mini-batches in place of the original
-L-BFGS) and KAN had its normalization and grid range adapted. Thus,
+reimplemented, KAN had its normalization and grid range adapted, and
+both were trained with AdamW and mini-batches instead of L-BFGS. Thus,
 a weak result confounds the method with its implementation. A
 compatible explanation, not tested here, is that the original
 comparisons used undertuned baselines, which is consistent
@@ -516,10 +520,10 @@ the discordant instances on
 models' aggregate win is not uniform dominance, but a sum
 of large local wins and real local defeats.
 
-The three pre-registered mechanistic hypotheses were \textbf{not
-confirmed under the
-dated criteria}, and none of the tests rejects in the opposite direction
-either. H-C2 (gains concentrate where XGBoost's margin is low) holds
+The three pre-registered mechanistic hypotheses were \textbf{refuted
+under the registered criteria} (no significant majority for H-C2 and
+H-C3; $\rho \geq 0$ for H-C4), and none of the tests rejects in the
+opposite direction either. H-C2 (gains concentrate where XGBoost's margin is low) holds
 on 5/10 binary datasets for TabPFN and 7/10 for TabFM, with
 non-significant signs. However, in XGBoost's most uncertain quintile
 the TabFM median is $+19.5$ per thousand against ${\sim}0$ in the
@@ -530,8 +534,8 @@ TabFM's balance is $+266$ per 1{,}000 minority instances against $-10$
 on the majority, but this does not generalize to the
 population. H-C4 states that the advantage shrinks with pool size, as
 pre-training on tables of up to 16{,}384 rows would suggest, although
-inference accepts contexts of up to 50{,}000. It is not confirmed, and
-the descriptive sign is \emph{contrary} in the aggregate. The Spearman
+inference accepts contexts of up to 50{,}000. It is refuted ($\rho \geq 0$),
+and the descriptive sign is \emph{contrary} in the aggregate. The Spearman
 correlation between pool size and the FM's
 primary-metric advantage over XGBoost (17 cells) is $+0.14$ (TabPFN)
 and $+0.26$ (TabFM), non-significant. Restricted to the 10 binary
@@ -610,7 +614,7 @@ zero-shot. This lead rests on consistency and on effect size
 instance level, the difference comes from a small set of discordant
 instances that TabFM wins on some datasets and loses on others (on
 \texttt{telco}, under the preprocessing caveat), and the three
-pre-registered mechanistic explanations were not confirmed. In cost,
+pre-registered mechanistic explanations were refuted. In cost,
 the tie never existed: the accuracy leader serves at 43{,}262~\us/row
 on \texttt{adult} against XGBoost's 0.33. These conclusions hold
 within four limits, declared where they apply: few datasets per task

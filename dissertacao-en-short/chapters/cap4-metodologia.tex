@@ -137,13 +137,17 @@ generation. Five models were implemented in this work: MLP and FT-Transformer as
 normalization before each KAN layer and a grid range of $[-2, 2]$),
 since standardized inputs fall mostly outside the original
 $[-1, 1]$ grid of \citet{kan2024}. Therefore, a weak result from a
-reimplemented model confounds method and implementation. Sanity
-checks mitigate this risk: the TabKAN reimplementation reaches
-ROC-AUC 0.914--0.915 on \texttt{adult}, compatible with the
-approximately 0.90 reported by its authors \citep{tabkan2025}. Every
-protocol deviation is declared, and TabKAN, for instance, is trained
+reimplemented model confounds method and implementation. A sanity
+check mitigates this risk: the TabKAN reimplementation reaches
+ROC-AUC 0.914 on \texttt{adult}, compatible with the
+approximately 0.90 reported by its authors \citep{tabkan2025}. The
+protocol deviations are declared here. KAN and TabKAN are trained
 with AdamW and mini-batches instead of full-batch L-BFGS, for
-uniformity with the other networks.
+uniformity with the other networks, and KAN runs without grid
+refinement. SAINT is trained in its supervised variant, without the
+contrastive pre-training of \citet{somepalli2021}. STab averages 8
+stochastic passes during the hyperparameter search and 64 in
+evaluation.
 
 \begin{table}[htb]
 \centering
@@ -187,11 +191,18 @@ conditioning the pre-trained model on the training set by in-context
 learning (Section~\ref{sec:fund-fm}). This asymmetry is deliberate
 (the zero-shot regime is the claim under test), and their inference
 parameters are fixed policies that were not tuned to the benchmark
-data. The inference ensemble has 8 members in total, TabPFN's
-default, mirrored in TabFM for comparability and cost, although
-TabFM's library default is 32 \citep{tabfm2026}. Each member is
-conditioned on a context capped at 50{,}000 rows, a cap enforced in TabPFN by an external subsampling of the pool (4
-distinct subsamples) and in TabFM by the library itself. TabPFN is
+data. Each model runs an 8-member inference ensemble, the default of
+the TabPFN-2.5 library, mirrored in TabFM for comparability and cost,
+although TabFM's library default is 32 \citep{tabfm2026}. Each member is
+conditioned on a context capped at 50{,}000 rows. In TabFM the library
+itself subsamples the pool per member. In TabPFN, when the training
+split exceeds 50{,}000 rows, 4 subsamples of 50{,}000 are drawn and
+each conditions an 8-member ensemble, so the prediction averages 32
+members. This happens in 6 datasets (\texttt{covertype},
+\texttt{give\_\allowbreak me\_\allowbreak some\_\allowbreak credit},
+\texttt{higgs}, \texttt{jannis} and \texttt{year\_\allowbreak prediction}
+in all fits, \texttt{cardiovascular\_\allowbreak disease} only in the
+final fit). TabPFN is
 used at version 2.5 and TabFM at release v1.0.1, pinned by commit,
 with the \texttt{tabfm-1.0.0-pytorch} weights, running on the
 PyTorch backend in bf16 \citep{tabfm2026}. The \texttt{helena}
@@ -260,8 +271,10 @@ design premise estimated a deep-learning trial at about 4$\times$ a
 GBDT trial and assumed that 25 TPE trials would cover most of the
 performance landscape. This premise is of this work and not a claim from the literature. The realized disparity was larger: the
 median cost per deep-learning trial was more than an order of
-magnitude above the GBDTs' (about 57$\times$ by the ratio of
-medians), and total search time was 1.1--140$\times$ above,
+magnitude above the GBDTs' (about 57$\times$ comparing the median
+model of each family, 89.7~s against 1.6~s, and about 26$\times$
+comparing medians over all model$\times$dataset cells, \texttt{adult}
+excluded), and total search time was 1.1--140$\times$ above,
 depending on the model pair. The residual bias favors deep learning
 in search time, and deep learning nonetheless does not win in
 accuracy. The correct reading is ``asymmetric budgets by design,
@@ -301,7 +314,9 @@ indices for its native treatment \citep{prokhorenkova2018}, and the
 foundation models receive ordinal encoding, their internal
 normalization being part of the models. The deep models receive
 standardized numeric columns and one-hot categoricals with a
-\textbf{cap of 50 categories per column}. This cap avoids
+\textbf{cap of 50 categories per column}, all as continuous inputs, so
+the native categorical embeddings of FT-Transformer and TabM are not
+used. This cap avoids
 dimensional explosion: without it,
 \texttt{amazon\_\allowbreak employee} would reach roughly 11{,}000 to
 14{,}000 columns in the training splits (15{,}626 on the full
@@ -406,7 +421,8 @@ dataset (\texttt{credit\_g} and \texttt{cardiovascular\_\allowbreak
 disease}) checks the stability of the rankings across datasets
 (Section~\ref{sec:met-limitacoes}). All experiments run on a single
 machine, with an NVIDIA RTX 5080 GPU (16~GB of VRAM) and 32~GB of
-RAM, and the GBDTs serve on the CPU. This machine is declared
+RAM, and the GBDTs serve on the CPU using all threads; the CPU model
+and core count were not recorded. This machine is declared
 because it delimits the regime studied and because cost is only
 interpretable with the machine explicit. Reproducibility rests on
 fixed seeds, a SHA-256 hash of each dataset recorded per experiment
@@ -416,7 +432,8 @@ dependencies and public raw results.
 
 Two complementary experiments feed RQ1. \textbf{Learning curves}
 re-train six representative models on growing slices of the pool
-(from 500 samples to the available total; 3 seeds; 5 datasets).
+(from 500 samples to the available total, or to 32{,}000 for TabPFN
+where the next size exceeds its 50{,}000-row context; 3 seeds; 5 datasets).
 Hyperparameters are fixed at the full-dataset values with the same
 hold-out, isolating the effect of sample size at fixed
 capacity. \textbf{Instance-level complementarity} compares the
@@ -435,8 +452,8 @@ The known weaknesses of the design are declared before any result.
 \begin{enumerate}
   \item \textbf{Not nested.} Tuning runs once on the pool, and the external folds reuse its data. Their metrics are optimistic and feed no reported result (Section~\ref{sec:met-protocolo}).
   \item \textbf{Unequal tuning budget.} GBDTs receive 100 trials and
-    deep learning 25 (100 for the 7 legacy deep models on \texttt{adult}), and the realized cost disparity (about 57$\times$
-    per trial) is measured and disclosed, not equalized.
+    deep learning 25 (100 for the 7 legacy deep models on \texttt{adult}), and the realized cost disparity (26--57$\times$
+    per trial, depending on the median taken) is measured and disclosed, not equalized.
   \item \textbf{A single hold-out partition.} On \texttt{adult}
     (9{,}769 test rows) the bootstrap 95\% CI of the hold-out AUC
     has a half-width of $\pm$0.005, and on \texttt{credit\_g} (200
@@ -507,9 +524,12 @@ The known weaknesses of the design are declared before any result.
     \texttt{cardiovascular\_\allowbreak disease} finds stable
     latency rankings (Spearman 0.78--0.95) and the expected context
     dependence of the foundation models (TabPFN: 840~\us/row on the
-    smallest, 45{,}578 on the largest). The numbers do not transfer
+    smallest, 45{,}578 on the largest, where its training split
+    exceeds 50{,}000 rows and 4 subsampled ensembles of 8 members are
+    averaged). The numbers do not transfer
     to single-row serving or other hardware. The orders of magnitude between families are expected to transfer, but
-    hardware sensitivity was not measured.
+    hardware sensitivity was not measured, and the CPU on which the
+    GBDTs serve was not recorded.
   \item \textbf{Learning curves with fixed hyperparameters.}
     Reusing the full-dataset hyperparameters on all slices isolates
     the size effect at fixed capacity, but it may disfavor

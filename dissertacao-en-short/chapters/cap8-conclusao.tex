@@ -27,8 +27,8 @@ size, not by the underpowered post-hoc test or by the Bayesian instrument, which
 and CatBoost. TabFM costs about five orders of magnitude more in serving latency on the reference dataset (43{,}262 against XGBoost's
 0.33~\us/row). At the instance level, the pre-registered
 complementarity analysis finds median label agreement of 0.950/0.936
-with XGBoost, and none of its three mechanistic hypotheses is
-confirmed.
+with XGBoost, and its three mechanistic hypotheses are refuted under
+the registered criteria.
 
 \textbf{RQ2. Which decision artifact holds up?} The data do not support a learned router. They support a flowchart of constraints verifiable a priori, which is a synthesis of the studies and not an evaluated policy. Under
 leave-one-dataset-out (LODO), meta-feature routing scores below the
@@ -176,7 +176,9 @@ closing and were not considered (a limitation of the roster). TabPFN-3.5, a late
 \textbf{Construct.} E2's 10--20\% band is a property of its rank normalization and of its 0.1 grid, and min--max alternatives move it to 20--35\% on a finer grid, in the same direction. Latency enters through one regime, measured on a
 reference dataset (\texttt{adult}). Rankings are stable across
 datasets (Spearman 0.78--0.95) and E2's crossover is identical under
-the three proxies. However, hardware sensitivity is unmeasured.
+the three proxies. However, hardware sensitivity is unmeasured, the
+CPU model was not recorded, and cost is measured in time only, with no
+measurement of energy or monetary cost.
 
 \textbf{Distillation.} One teacher was used (TabPFN-2.5, whose
 default regressor checkpoint is purely synthetic), in regression
@@ -185,7 +187,10 @@ checked as a distribution on a single binarized-target dataset. Two
 of the four omitted CTR23 datasets overlap the study's central
 datasets (17/24 with all four, $p=0.032$; 16/22 without the two,
 $p=0.026$). The decision rule has no out-of-sample test. Both
-foundation models carry non-commercial licenses.
+foundation models carry non-commercial licenses, and TabPFN-2.5's
+license further forbids using its outputs to train or distill a model
+competitive with it; the distilled student is reported as a research
+result, and any deployment would require reviewing those terms.
 
 \textbf{Multiplicity.} No correction is applied across experiments.
 Under Holm over the three main sign tests, all stand (adjusted

@@ -23,7 +23,9 @@ datasets and evaluated on the eighteenth. That is the test the tree fails. The f
 \includegraphics[width=\linewidth]{images/decision_matrix.png}
 \caption[Multi-criteria decision matrix of the 14 models]{Multi-criteria
 decision matrix of the 14 models (rows, ordered by performance) on
-six criteria (columns): performance (C1, mean normalized regret),
+six criteria (columns): performance (C1, normalized regret averaged
+within binary classification and within regression, then over the two
+tasks; multiclass does not enter),
 training cost (C6), tuning cost (C8), inference latency (C7),
 robustness (C10, worst rank across folds) and interpretability (C9).
 The numbering inherits the study's criteria catalog; only these six enter. The stars are thirds of the 14-model ranking on
@@ -54,9 +56,9 @@ It is 0 when the recommended family contains the dataset's best model and 1 when
 \section{The negative result: meta-feature routing does not generalize}
 \label{sec:resultado-negativo}
 
-The meta-learning literature, going back to the algorithm selection problem \citep{rice1976}, suggests predicting the winning algorithm from a dataset's meta-features (size, dimensionality, imbalance and fraction of categorical attributes). This work tested that suggestion under LODO, training a depth-2 decision tree on 17 datasets to predict the winning family of the excluded dataset and repeating the procedure for each of the 18. In the
+The meta-learning literature, going back to the algorithm selection problem \citep{rice1976}, suggests predicting the winning algorithm from a dataset's meta-features (size, dimensionality, imbalance and fraction of categorical attributes). This work tested that suggestion under LODO, training a depth-2 decision tree on 17 datasets to predict the winning family of the excluded dataset and repeating the procedure for each of the 18. The tree receives seven inputs: the base-10 logarithms of the number of rows (of the full dataset, before the 100{,}000-sample cap) and of attributes, the class imbalance ratio, the fraction of categorical attributes and three task indicators. In the
 11-model study, the tree reaches a \textbf{hit rate of 0.11 against
-0.44 for the majority-class baseline}, and in the 14-model study it reaches 0.72 against the baseline's 0.78. The result also does not
+0.44 for the majority-class baseline}, and in the 14-model study it reaches 0.72 against the baseline's 0.78. Both rates are over the 18 datasets and count as a miss the FM recommendation for \texttt{helena}, where no FM runs; without \texttt{helena} the tree stays below the baseline (0.76 against 0.82 at 14 models). The result also does not
 depend on the router class. Under the same protocol, a depth-3 tree, $k$NN ($k{=}3$, standardized meta-features) and multinomial logistic regression also fail to beat the baseline in either grid (0 of 8 cells, including the depth-2 tree replica as a sanity check).
 
 The most likely cause is the sample size. Each LODO round trains on
@@ -212,7 +214,7 @@ trained. If any answer is yes, the indicated family is the one the constraint st
     Section~\ref{sec:regret-ponderado}). The distilled student of
     Chapter~\ref{chap:destilacao} serves at ${\sim}10^2$~\us/row
     and fits only budgets of that order.
-  \item \textbf{Architectural limits.} More than 10 classes is an objective structural exclusion (TabFM's limit; \texttt{helena}, with 100, also exceeds TabPFN's). Exceeding the context limit in rows is not an exclusion: the foundation
+  \item \textbf{Architectural limits.} More than 10 classes is an objective structural exclusion (the limit of both TabFM and TabPFN-2.5, which \texttt{helena}, with 100, exceeds). Exceeding the context limit in rows is not an exclusion: the foundation
     model then runs on a subsampled context, as in this benchmark.
   \item \textbf{Auditable explanations required.} When the domain's
     regulation demands auditable, attribution-explainable models, the
