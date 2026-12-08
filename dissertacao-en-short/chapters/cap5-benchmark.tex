@@ -473,8 +473,8 @@ final models were refitted under the benchmark's exact protocol (same
 hyperparameters, split and seed), behind a sanity gate requiring
 $|\Delta| \le 10^{-3}$ between the recomputed and the recorded primary
 metric. All 52 gate cells passed (the $3{\times}17$ cells of the three models on the 17 shared datasets plus XGBoost on \texttt{helena}),
-42 with $\Delta = 0$ exactly, and the
-rest fall between $10^{-7}$ and $6 \times 10^{-6}$, with a single case
+42 with $\Delta = 0$ exactly, nine of the other ten between
+$2 \times 10^{-7}$ and $6 \times 10^{-6}$, and one
 at $4.8 \times 10^{-4}$. The per-pair instrument is McNemar's exact
 test \citep{mcnemar1947} on the discordant instances, together with
 the agreement rate and the win balance per quintile of XGBoost's

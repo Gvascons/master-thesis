@@ -54,7 +54,8 @@ categorical high-cardinality case
 (\texttt{amazon\_\allowbreak employee}), since the treatment of
 categoricals historically separates the families
 \citep{grinsztajn2022, mcelfresh2023}. Finally, they present
-realistic imbalance, from 1:1 to about 16:1 in classification.
+realistic imbalance, from 1:1 to about 16:1 in binary classification
+(103:1 between covertype's extreme classes).
 Figure~\ref{fig:dataset-landscape} places the 18 datasets on the
 size~$\times$~dimensionality plane, with both axes on a logarithmic
 scale and colors by task type.
@@ -96,7 +97,7 @@ magictelescope          & binary & 44125 & 13{,}000  & 10 & 2 & numeric \\
 phoneme                 & binary & 1489  & 5{,}400   & 5  & 2 & numeric \\
 telco\_customer\_churn  & binary & 42178 & 7{,}000   & 19 & 2 & mixed \\
 \midrule
-covertype               & multiclass & 1596  & 581{,}000 & 54 & 7   & numeric \\
+covertype               & multiclass & 1596  & 581{,}000 & 54 & 7   & mixed \\
 helena                  & multiclass & 41169 & 65{,}000  & 27 & 100 & numeric \\
 jannis                  & multiclass & 41168 & 84{,}000  & 54 & 4   & numeric \\
 \midrule
@@ -114,7 +115,7 @@ Two notes concern dataset identity. ($\dagger$)~The
 tabular-benchmark variant of \citet{grinsztajn2022} with the
 \textbf{target binarized at the median}, not the original
 regression. All models compete on the same task. The RMSE on a
-$\{0,1\}$ target is the square root of the Brier score, and the
+$\{0,1\}$ target is the square root of the Brier score of the unclipped predictions, and the
 internal ranks remain valid. However, the dataset is degenerate for
 distributional readings, and every main result involving it in
 Chapter~\ref{chap:destilacao} carries a sensitivity analysis with it
@@ -140,7 +141,7 @@ $[-1, 1]$ grid of \citet{kan2024}. Therefore, a weak result from a
 reimplemented model confounds method and implementation. A sanity
 check mitigates this risk: the TabKAN reimplementation reaches
 ROC-AUC 0.914 on \texttt{adult}, compatible with the
-approximately 0.90 reported by its authors \citep{tabkan2025}. The
+0.905 its authors report for the same ChebyKAN variant \citep{tabkan2025}. The
 protocol deviations are declared here. KAN and TabKAN are trained
 with AdamW and mini-batches instead of full-batch L-BFGS, for
 uniformity with the other networks, and KAN runs without grid
@@ -251,8 +252,8 @@ preserves the pairing of the rank comparisons.
 cross-validation.} Hyperparameter selection uses \emph{internal}
 cross-validation (3 folds) on the full pool, executed \textbf{once}
 per (model, dataset) pair. The 5 external folds then re-evaluate the
-model with the hyperparameters already fixed, and the networks'
-early stopping uses the fold under evaluation itself. This design is
+model with the hyperparameters already fixed, and early stopping,
+in the networks and the GBDTs alike, uses the fold under evaluation itself. This design is
 \textbf{not} classical nested cross-validation, in which the search
 would repeat inside each external fold. The consequence is declared
 precisely: the external-fold metrics are optimistic as
@@ -295,7 +296,9 @@ early stopping (50 rounds on a validation set). The networks share
 one regime: at most 200 epochs, early stopping with patience 20 on
 the validation loss, batch size 256, AdamW and restoration of the
 best state, so that training schedule is not confounded with
-architecture. RealMLP alone keeps its package's schedule (256
+architecture. Exceptions: TabNet keeps its package's Adam with a step
+schedule and stops on the evaluation metric, STab adds a warm-up and
+ReduceLROnPlateau, and RealMLP keeps its package's schedule (256
 epochs), whose tuned defaults are part of the model's claim. Each
 trial receives a seed derived deterministically from the global seed
 42, so any cell of the matrix is reproducible in isolation. Each

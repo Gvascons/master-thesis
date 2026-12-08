@@ -36,8 +36,9 @@ differ in the training target and, with it, the loss, while
 architecture, features and hyperparameters are shared. A point
 student (single output, trained on the teacher's means) answers H1,
 and a true-label quantile MLP enters the decision rule's analysis. All students inherit the benchmark's tuned hyperparameters (a
-deviation, recorded in a dated addendum, from the pre-registered
-Optuna tuning of each student on the distillation targets), and on
+deviation from the pre-registered per-student Optuna tuning, recorded in a
+dated addendum with two others: a hard/soft mixed target run only at
+$\lambda{=}0.8$ and the MUNGE transfer set not run), and on
 the fifteen CTR23 datasets, outside the benchmark's grid,
 an XGBoost is first tuned on the true labels under the benchmark
 protocol, and both arms inherit its hyperparameters. The re-tuning
@@ -150,8 +151,8 @@ half the teacher's RMSE advantage, is refuted already on the five
 central datasets (0/5 reach the pre-registered 50\% retention). The
 natural objection, that the teacher was not strong enough, was
 tested directly by replicating the \emph{point} experiment with
-TabFM as teacher on the five central datasets, and the negative
-holds on all five. The size of TabFM's reference advantage, almost
+TabFM as teacher on the five central datasets, and none reaches
+50\% retention (at most 0.11). The size of TabFM's reference advantage, almost
 $6\times$ TabPFN's (0.028 against 0.005 RMSE), is measured only on
 \texttt{california\_\allowbreak housing}$^\dagger$, a single,
 binarized-target dataset. A pool-size sweep (caps
@@ -317,7 +318,7 @@ dominance over the subsampled teacher occurs only on
 pre-registered ${\lesssim}100$~\us/row band. Within the band the
 student is merely \emph{non-dominated} (no teacher configuration
 operates below 245~\us), and only on california$^\dagger$, where its
-CRPS is 15.5\% worse than the teacher's cheapest configuration.
+CRPS is 15.6\% worse than the teacher's cheapest configuration.
 Without the binarized dataset the band is not met at all, and on
 \texttt{kin8nm} the hypothesis is refuted. What stands is the
 latency reading: where no cheap teacher configuration reaches the

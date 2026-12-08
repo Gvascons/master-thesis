@@ -25,7 +25,7 @@ for binary classification (higher is better), log-loss for multiclass
 and RMSE for regression (lower is better). The RMSE is on the scale in
 which the source suite ships each target
 (\texttt{california\_\allowbreak housing} has a binarized target, so
-its RMSE is the square root of the Brier score;
+its RMSE is the square root of the Brier score of the unclipped predictions;
 \texttt{online\_news} has a log-shares target), so no RMSE is
 aggregated across datasets. The two cells marked ``--''
 (\texttt{helena} $\times$ TabPFN/TabFM) are the study's structural
@@ -143,7 +143,8 @@ the hyperparameters searched and their ranges, as defined in the
 project's configuration file. Optimization uses Optuna with the TPE
 sampler and MedianPruner on the internal 3-fold cross-validation, with
 \textbf{100 trials} for the GBDTs and \textbf{25 trials} for the
-deep-learning models. The two foundation models, TabPFN and TabFM, are
+deep-learning models (100 for the 7 legacy ones on \texttt{adult},
+Section~\ref{sec:met-protocolo}). The two foundation models, TabPFN and TabFM, are
 applied zero-shot and have no search space. Conventions:
 $[a,\ b]$ is a closed interval sampled uniformly, integer when the
 limits are written without a decimal point and float otherwise; ``(log)''
