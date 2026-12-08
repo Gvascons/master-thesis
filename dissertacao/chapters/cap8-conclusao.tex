@@ -62,7 +62,7 @@ o deslocamento mora: XGBoost e \emph{foundation models} concordam em
 ${\ge}93{,}6\%$ das instâncias (mediana), a franja disputada é
 convertida de forma fortemente heterogênea entre conjuntos, e as
 explicações fáceis (margem baixa, classe minoritária, poucos dados)
-não foram confirmadas sob os critérios pré-registrados.
+foram refutadas pelos critérios registrados.
 
 \textbf{QP2} --- \emph{que artefato de decisão um benchmark com $N$
 realista de conjuntos consegue de fato sustentar, um roteador
@@ -85,7 +85,9 @@ arquiteturais, explicações auditáveis), com a política
 ``\emph{foundation model} primeiro''
 como \emph{default} de \emph{regret} mediano zero na métrica
 primária (avaliação descritiva sobre os 17 conjuntos em que os FMs
-operam).
+operam; esse número é de um oráculo intrafamília, e a política
+executável sempre-TabFM mantém a mediana zero com \emph{regret}
+médio de 0,080).
 Quando a decisão pondera acurácia e custo, a resposta muda cedo: a
 recomendação deixa de ser o \emph{foundation model} entre $w{=}0{,}9$
 e $w{=}0{,}8$ de peso na acurácia, na normalização por postos adotada
@@ -97,8 +99,8 @@ mais cedo muda a resposta.
 um foundation model tabular em regressão, a que custo de serviço, e sob
 quais condições verificáveis a priori?} Transfere parte da forma da
 distribuição preditiva, não a média --- com o TabPFN-2.5 como único
-professor distribucional. A maior parte do que o professor
-sabe sobre a média, um GBDT ajustado aprende sozinho dos rótulos
+professor distribucional. As médias do professor nada acrescentam, nos tamanhos de
+\emph{pool} realistas, ao que um GBDT ajustado aprende dos rótulos
 brutos: o aluno treinado nas médias do professor supera o controle em
 4 de 20 conjuntos com o TabPFN, e a réplica com o TabFM como
 professor, nos cinco conjuntos centrais, mantém o negativo. O
@@ -163,10 +165,10 @@ positivos, conforme o contrato de conduta do estudo
     de sanidade), estabelece que XGBoost e \emph{foundation models}
     concordam em ${\ge}93{,}6\%$ das instâncias (mediana), que a
     vantagem do FM é fortemente heterogênea entre conjuntos (McNemar
-    exato por par) e, como negativos informativos, não confirma as
-    explicações de margem baixa, classe minoritária e vantagem restrita
-    a poucos dados (esta última com sinal descritivo contrário no
-    agregado).
+    exato por par) e, como negativos informativos, refuta pelos
+    critérios registrados as explicações de margem baixa, classe
+    minoritária e vantagem restrita a poucos dados (esta última com
+    sinal descritivo contrário no agregado).
   \end{enumerate}
   \item \textbf{O teste independente da família Kolmogorov--Arnold.}
   \begin{enumerate}
@@ -196,8 +198,8 @@ positivos, conforme o contrato de conduta do estudo
   \item \textbf{Arcabouço de decisão avaliado por \emph{regret}
     (evidência~$+$~regra; Capítulo~\ref{chap:framework}).} A política
     fixa ``\emph{foundation model} primeiro'' é regret-ótima na métrica
-    primária (avaliação descritiva: \emph{regret} mediano 0,000 na
-    geração 2026,
+    primária (avaliação descritiva de um oráculo intrafamília:
+    \emph{regret} mediano 0,000 na geração 2026,
     preservado na política executável sempre-TabFM --- média 0,080,
     pior caso 1,000 no \texttt{telco}, este último em grande parte
     artefato do pré-processamento medido no
@@ -355,10 +357,11 @@ e~\ref{chap:destilacao}, na ordem em que as perguntas devem ser feitas
     madura e o TabFM como fronteira, nas versões e com as ressalvas de
     maturidade declaradas no Capítulo~\ref{chap:benchmark}.
   \item \textbf{Verifique os limites arquiteturais cedo.} Mais de 10
-    classes exclui o TabFM; 100 classes excluem ambos os
-    \emph{foundation models} (o caso \texttt{helena}); estouro de
-    contexto é restrição objetiva --- são exclusões estruturais, não
-    detalhes (Seção~\ref{sec:arcabouco-resultante}).
+    classes excluem os dois \emph{foundation models}, cujo limite é 10
+    (o caso \texttt{helena}, com 100) --- é exclusão estrutural, não
+    detalhe (Seção~\ref{sec:arcabouco-resultante}). Passar do limite
+    de contexto em linhas não é exclusão: o \emph{foundation model}
+    roda então sobre um contexto subamostrado, como neste benchmark.
   \item \textbf{Em regressão com incerteza: rode a transformação
     como diagnóstico antes de
     destilar.} Em alvos de escala de preço, uma transformação
@@ -463,7 +466,7 @@ Medido em um conjunto (\texttt{amazon\_employee}): acurácias
 0,943--0,949 indistinguíveis;
 recall da minoritária 0,032 $\to$ 0,298 no limiar 0,5
 (Seção~\ref{sec:cap5-ato5}). Contrapesos: a hipótese de ganho
-concentrado na classe rara não se confirmou; o
+concentrado na classe rara foi refutada pelos critérios registrados; o
 melhor AUC do conjunto é de um GBDT (CatBoost 0,887,
 Tabela~\ref{tab:app-binaria}) --- vantagem de
 limiar fixo, em um conjunto &
@@ -504,8 +507,8 @@ aprendido &
 Concordância $\geq$0,936; TabFM converte a franja no \texttt{jannis}
 ($+59{,}6$/mil) e a perde no \texttt{telco}; roteador LODO abaixo do
 trivial (Seções~\ref{sec:cap5-ato5}, \ref{sec:resultado-negativo}) &
-A promessa de ``um vencedor universal''; a vantagem não encolhe com o
-tamanho \\
+A promessa de ``um vencedor universal''; os dados não mostram a
+vantagem encolhendo com o tamanho, nem crescendo \\
 \addlinespace[2.5pt]
 Latência de microssegundos por linha exigida &
 GBDT nativo (a destilação, a ${\sim}10^2$~\us/linha, só cabe em
@@ -529,7 +532,7 @@ medida; portão 3 do fluxograma
 Rank do topo, sob a mesma contabilidade ROPE; sem destilação (o
 aluno, embora GBDT, aprende rótulos de um professor opaco) \\
 \addlinespace[2.5pt]
-Limite arquitetural ($>$10 classes; contexto estourado) &
+Limite arquitetural ($>$10 classes) &
 GBDT ou DL recente conforme a tarefa &
 \texttt{helena} (100 classes) exclui os dois FMs; melhor não-FM na multiclasse
 (descritivo): STab/TabM 3,67 vs.\ XGBoost 6,0, $N{=}3$
@@ -639,12 +642,7 @@ correções não removem: a possibilidade de erros análogos ainda não
 descobertos; a mitigação é estrutural (\emph{hashes} de dados,
 configurações versionadas, números rastreáveis a artefatos).
 
-\textbf{Dependência da normalização no E2.} A faixa de inversão
-(10--20\% por postos na grade de 0,1; 15--20\% na grade fina de
-0,05) move-se para 20--35\% sob normalizações
-min--max (logarítmica, linear) --- a direção é a mesma, e o número
-citado é o da normalização adotada no desenho registrado
-(Seção~\ref{sec:regret-ponderado}).
+
 
 \textbf{Multiplicidade entre experimentos.} Nenhuma correção é
 aplicada \emph{entre} experimentos, e o desenho não define uma
@@ -657,11 +655,22 @@ mantêm --- e numa família que os incluísse, o $p$ ajustado da
 manchete seria 0,057
 (Seção~\ref{sec:destil-limitacoes}).
 
+\textbf{Outros limites declarados do benchmark.} Os orçamentos
+de ajuste são desiguais por desenho (100 tentativas para os GBDTs,
+25 para o \emph{deep learning}); as redes de regressão treinam com
+o alvo não padronizado, e a padronização melhora 17 de 25 células
+(\texttt{dl\_\allowbreak target\_\allowbreak standardization.csv});
+no \texttt{telco\_\allowbreak customer\_\allowbreak churn}, uma
+idiossincrasia de pré-processamento penaliza só o TabFM; e os
+critérios bayesianos de equivalência foram fixados depois de
+iniciada a análise. Os quatro estão detalhados nas
+Seções~\ref{sec:met-protocolo} e~\ref{sec:met-limitacoes}.
+
 \textbf{Subcobertura do aluno destilado puro.} A cláusula
 pré-registrada de cobertura (PICP80 a $\pm5$~p.p.\ do nominal) é
 cumprida em só 10 dos 20 conjuntos --- a resposta à QP3 é
-qualificada por isso: o ganho de calibração é comparativo, e o
-fechamento da cobertura vem do passo conformal, pilotado em 5
+qualificada por isso: o ganho de calibração é comparativo, e um passo conformal
+aproximou a cobertura do nominal num piloto de 5
 conjuntos (Apêndice~\ref{sec:app-pilot-conformal}).
 
 \subsection{Validade externa}
@@ -670,7 +679,9 @@ conjuntos (Apêndice~\ref{sec:app-pilot-conformal}).
 conjuntos por tarefa, o poder dos testes é baixo por construção: em
 regressão, o menor p-valor bilateral do Wilcoxon é 0,0625
 (significância a 5\% é matematicamente impossível, antes de qualquer
-correção) e a multiclasse ($N{=}3$) é tratada como descritiva em todo
+correção); na classificação binária, o Holm sobre 55 ou 91 pares eleva
+o menor p ajustado do Wilcoxon a 0,107 ou 0,178, de modo que também ali
+nenhum par pode rejeitar; e a multiclasse ($N{=}3$) é tratada como descritiva em todo
 o texto. As mitigações declaradas (equivalências sustentadas pela
 camada bayesiana, nenhuma conclusão apoiada em significância onde não há
 poder) limitam o dano, mas não o eliminam: as conclusões por tarefa
@@ -696,8 +707,8 @@ um trabalho futuro (Seção~\ref{sec:conc-futuros}).
 \textbf{Regime delimitado.} Dezoito conjuntos OpenML (mais os quinze da
 extensão CTR23 na destilação), teto de 100~mil amostras e uma única GPU
 de 16~GB delimitam o regime estudado a dados tabulares de pequeno e
-médio porte em hardware de porte comum. O TabICLv2, anterior ao
-fechamento do elenco, não foi considerado na ampliação que o fechou
+médio porte em hardware de porte comum. O TabPFN-3 e o TabICLv2, anteriores ao
+fechamento do elenco, não foram considerados na ampliação que o fechou
 --- uma limitação do elenco, não efeito de datação
 (Seção~\ref{sec:rel-benchmarks}). Quatro conjuntos elegíveis
 da CTR23 ficaram fora da população de destilação; a sensibilidade
@@ -728,13 +739,21 @@ de rejeitar a 5\%, degradação declarada com a mesma proeminência do
 resultado (Capítulo~\ref{chap:destilacao}).
 
 \textbf{Licença dos professores.} Os pesos do TabPFN-2.5 e do TabFM
-são não comerciais, e a licença do TabPFN veda ainda destilar das suas
-saídas um modelo ``competitivo''; o aluno destilado deste estudo opera
-em regime de pesquisa, e implantação comercial exigiria licenciamento
-próprio (Seção~\ref{sec:destil-limitacoes};
+são não comerciais, e a licença do TabPFN-2.5 veda ainda usar as suas
+saídas para treinar ou destilar um modelo competitivo com ele; o aluno
+destilado deste estudo é reportado como resultado de pesquisa, e
+qualquer implantação exigiria rever esses termos (Seção~\ref{sec:destil-limitacoes};
 Apêndice~\ref{app:suplementares}).
 
 \subsection{Validade de construto}
+
+\textbf{Dependência da normalização no E2.} A faixa de inversão
+(10--20\% por postos na grade de 0,1; 15--20\% na grade fina de
+0,05) move-se para 20--35\% sob normalizações
+min--max (logarítmica, linear) --- a direção é a mesma, e o número
+citado é o da normalização adotada no desenho registrado
+(Seção~\ref{sec:regret-ponderado}).
+
 
 \textbf{O \emph{proxy} de latência do \texttt{adult}.} A latência entra
 nas análises (inclusive no score ponderado do E2) pela medição
@@ -748,7 +767,9 @@ modelos são estáveis entre conjuntos (Spearman 0{,}78--0{,}95) e o
 cruzamento do E2 é idêntico sob os três \emph{proxies}
 (Seções~\ref{sec:met-limitacoes} e~\ref{sec:regret-ponderado}). O que
 permanece não medido é a sensibilidade ao hardware: todos os números vêm
-de uma única máquina declarada.
+de uma única máquina declarada (GPU RTX 5080 e CPU Ryzen 7 9800X3D).
+O custo, além disso, é medido só em tempo, sem medição de energia
+nem de custo monetário.
 
 \textbf{O estimador de CRPS em grade.} A grade de 19 quantis
 superestima o CRPS exato em ${\sim}$4--5\% quase constantes, validado

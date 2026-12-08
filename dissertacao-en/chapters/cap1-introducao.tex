@@ -275,8 +275,9 @@ evidence that were missing. In order of presentation:
     datasets where it operates --- and best model on 13 of 18
     (operating on 17)
     datasets, zero-shot, without confirmation as a statistical
-    separation by the underpowered tests, at the price of four to
-    five orders of magnitude in latency on the reference dataset). It includes the first
+    separation by the underpowered tests, at the price of about five orders of magnitude more latency
+    than XGBoost on the reference dataset, 43{,}262 against
+    0.33~\us/row). It includes the first
     neutral TabPFN~$\times$~TabFM comparison under an identical
     protocol, as far as the dated checks reach
     (Chapter~\ref{chap:benchmark}).
@@ -296,10 +297,12 @@ evidence that were missing. In order of presentation:
     learned component under leave-one-dataset-out: meta-feature
     routing does not generalize (hit rate 0.11 against 0.44 for the
     trivial baseline in the 11-model study; 0.72 against 0.78 with
-    14); the fixed ``foundation model first'' policy is
-    regret-optimal on the primary metric in a descriptive
-    evaluation, with median regret of zero
-    in the 2026 generation; and experiment E2 locates the inversion
+    14); the fixed ``foundation model first'' policy, credited with the
+    better foundation model on each dataset (an intra-family
+    oracle), is regret-optimal on the primary metric in a
+    descriptive evaluation, with median regret of zero in the 2026
+    generation, a median the executable always-TabFM policy also
+    attains (mean 0.080); and experiment E2 locates the inversion
     point (shifting 10 to 20\% of the weight from accuracy to
     latency, by median regret under the rank normalization adopted,
     is enough to flip
@@ -320,8 +323,11 @@ evidence that were missing. In order of presentation:
     19\% of the teacher's distributional advantage, depending on how
     the students are tuned, positive on 16 of 20 datasets (sign
     test, $p\approx0.019$ under the two-stage design correction);
-    (c) the distilled student beats classical distributional
-    baselines on 17 of 20 datasets (experiment E1); (d) distilling,
+    (c) the distilled student beats the best of QRF and NGBoost,
+    both in default configuration, on 17 of 20 datasets (experiment
+    E1), but against the best of four teacher-free alternatives
+    chosen per dataset by an oracle the count is 12 of 20
+    ($p=0.25$); (d) distilling,
     compressing the context and shrinking the ensemble are measured
     on the same hold-outs, and out-of-fold labeling protects
     calibration, not accuracy; (e) these results condense into a
@@ -339,34 +345,28 @@ evidence that were missing. In order of presentation:
     empirical part.
 \end{enumerate}
 
-\section{Publications}
+\section{Technical reports}
 \label{sec:intro-producao}
 
-As of the submission of this dissertation, the research had produced
-two technical reports of the graduate program, corresponding to its
-individual-coursework requirements, both in English and available in
-the project's public repository:
+The research produced two technical reports, both in English and not
+yet peer reviewed, which are available in the project
+repository:\footnote{\url{https://github.com/Gvascons/master-thesis}.}
 
 \begin{itemize}
   \item \textbf{AI-1} --- \emph{Does ``GBDT Always Win''? A
     Multi-Criteria Benchmark of 14 Tabular Models --- From a
     Statistical Tie to the 2026 Shift --- and an Evaluated Decision
-    Framework} \citep{companion2026}: technical report of the
-    \emph{Trabalho Individual} (individual project) coursework
-    (\texttt{latex/ai1/} in the repository), condensing the material of
+    Framework} \citep{companion2026} (\texttt{latex/ai1/} in the
+    repository), condensing the material of
     Chapters~\ref{chap:benchmark} and~\ref{chap:framework}.
   \item \textbf{AI-2} --- \emph{Distilling Tabular Foundation Models
     Beyond Classification: Distributional Regression and the
     Distill/Compress/Shrink Pareto Frontier}
-    \citep{companion-ai2-2026}: technical report of the
-    \emph{Atividade de Orientação Individual} (individual supervised
-    research activity) (\texttt{latex/ai2/}), condensing the
-    material of Chapter~\ref{chap:destilacao}; a preprint derived
-    from it is being prepared for submission to arXiv.
+    \citep{companion-ai2-2026} (\texttt{latex/ai2/}), condensing the
+    material of Chapter~\ref{chap:destilacao}.
 \end{itemize}
 
-Both reports are graded coursework of the program and, as of this
-writing, have not been externally peer reviewed; their content corresponds, respectively,
+Their content corresponds, respectively,
 to Chapters~\ref{chap:benchmark} and~\ref{chap:framework} and to
 Chapter~\ref{chap:destilacao}; the dissertation additionally
 includes three

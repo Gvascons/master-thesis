@@ -38,9 +38,10 @@ The modern protocol for comparing gradient boosting and deep learning
 on tabular data was established by two works. \citet{grinsztajn2022}
 gave quantitative form to the saying ``trees win on tables'',
 identifying the inductive biases that explain the advantage: the
-irregularity of tabular target functions and the presence of
-uninformative attributes favor tree-based methods over neural
-networks. \citet{mcelfresh2023} nuanced the conclusion at a larger
+irregularity of tabular target functions, the presence of
+uninformative attributes and the lack of rotation invariance of
+tabular data, whose columns carry individual meaning, favor
+tree-based methods over neural networks. \citet{mcelfresh2023} nuanced the conclusion at a larger
 scale of datasets: networks win with non-trivial frequency, and
 dataset meta-features partially predict when that happens. Before
 both, \citet{gorishniy2021} had standardized the comparison protocols
@@ -108,10 +109,11 @@ model-combination AutoML systems such as AutoGluon
 \citep{erickson2020}, whose ensembling layer answers a different
 question from ours; and the roster was closed with the expansion of
 2026-07-13 (feasibility memo in \texttt{docs/}), which assessed KAN,
-TabKAN, and TabFM: TabPFN-3/3.5, later releases, are excluded by
-dating; TabICLv2,
-earlier, was not considered in that expansion --- its absence is a
-limitation of the roster, not an effect of dating.
+TabKAN, and TabFM: TabPFN-3.5, a later release, is excluded by
+dating; TabPFN-3 and TabICLv2 \citep{tabpfn3-2026,tabiclv2-2026},
+which predate the roster's closing, were not considered in that
+expansion --- their absence is a limitation of the roster, not an
+effect of dating.
 Chapter~\ref{chap:benchmark} executes this design.
 
 \section{Tabular foundation models and their evaluation}
@@ -172,7 +174,7 @@ intersection this work occupies.
 
 As far as we checked, there was no neutral TabPFN~$\times$~TabFM
 comparison under an identical protocol --- same partitions, same
-preprocessing, same context-subsampling policy. The demand is not
+preprocessing, same context cap. The demand is not
 bureaucratic: in a field where models receive monthly updates and
 published results mix versions, a comparison is only interpretable
 with pinned versions and mirrored policies (in our case, the same
@@ -214,7 +216,7 @@ investigation, but two scope limitations matter here --- there are
 no GBDT baselines and training uses only ten epochs --- so the
 study does not answer the question the practitioner asks (``does
 KAN compete with XGBoost?''). As for TabKAN, three limitations of
-the evidence matter here: six of the ten datasets have fewer than
+the evidence matter here: seven of the ten datasets have fewer than
 8{,}000 samples, there is no regression, and the XGBoost baseline
 used for comparison appears undertuned (an AUC of 0.726 on \texttt{credit\_g},
 when our own tuning obtains ${\approx}0.77$ on the same dataset ---
@@ -231,7 +233,8 @@ the last recorded search --- is the test of the Kolmogorov--Arnold
 family against the full GBDT/DL/foundation-model slate in a
 uniform-protocol multi-criteria benchmark: \citet{poeta2024} have
 no GBDTs, \citet{kancritical2024} have neither GBDTs nor foundation
-models, and neither measures cost axes. No large-scale neutral
+models, and neither measures serving latency (they account for
+training cost, FLOPs or parameters). No large-scale neutral
 tabular benchmark included KANs at the checked dates.
 Chapter~\ref{chap:benchmark} provides exactly that test, with
 sanity checks against the proponents' published values; the outcome
@@ -271,10 +274,11 @@ closed-form affine translator \citep{shallow2026}, activation
 alignment to operate with reduced contexts \citep{actalign2026},
 and the \emph{Fast} variant of TabPFN-3.5
 \citep{tabpfn35tr2026} --- all, as far as we
-checked, evaluated only on classification or point prediction: the
-TabPFN-3.5 report evaluates distributionally (on ScoringBench) only
-the full model, not the \emph{Fast} variant --- and distributional
-evaluation \emph{of the teacher} is still not distillation. This
+checked, evaluated only on classification or point prediction, with
+one exception: the TabPFN-3.5 report also scores the \emph{Fast}
+variant distributionally (CRPS, on ScoringBench), as a faster
+teacher and not as a distilled student. Distributional evaluation
+\emph{of the teacher} is still not distillation. This
 work's distributional gap is preserved.
 
 In the direction of amortization and transfer, MotherNet
@@ -359,11 +363,11 @@ multiple teachers (TabICLv2, TabPFNv2.6, LimiX, Orion-MSP) over 153
 datasets, retaining 96.5\% of the teacher's AUC (a specific
 configuration, not an average) with speedups of
 38--860$\times$. Two methodological contributions of Pocket FM
-matter directly to this dissertation: the demonstration that
-stratified \emph{out-of-fold} (OOF) labeling is necessary --- an
+matter directly to this dissertation: the adoption of stratified
+\emph{out-of-fold} (OOF) labeling, argued for because an
 in-context-learning teacher that scores its own training set
 produces nearly deterministic labels, collapsing the soft targets
---- and the analysis of when distillation works or fails (gains
+(the paper has no ablation without OOF), and the analysis of when distillation works or fails (gains
 concentrated at low dimensionality). The clinical sister paper
 \citep{pocketfmhealth2026} extends the analysis to 19 health
 datasets, adding calibration and fairness, and reports that
@@ -378,8 +382,10 @@ Several variants and related works surround this line. GEAR \citep{gear2026}
 adds a two-stage variant with synthetic expansion of the transfer
 set --- classification only; in the same family, \citet{dey2026}
 distill a TabPFN teacher into a compact feed-forward network
-(${\sim}6{,}000$ times smaller) for credit decisioning,
-evaluated on accuracy and AUC --- also classification only.
+(${\sim}6{,}000$ times smaller) in a business-decision simulation
+(loan approval), with a classification head and a point-regression
+head evaluated on five regression datasets --- no distributional
+target.
 TabDistill \citep{tabdistill2025} distills transformers into tiny
 MLPs in the few-shot classification regime (and occupies the name,
 which is why we do not use it). Another line distills foundation
@@ -397,11 +403,11 @@ distilled into a single network since \citet{korattikara2015}; the
 distribution of ensembles is distilled in classification
 \citep{malinin2020end2} and in regression via a Normal--Wishart
 parameterization \citep{malinin2020rpn}; uncertainty distillation
-for single-pass inference is active in vision \citep{shen2021};
-and a recent work distills the uncertainty of a deep ensemble in
-tabular regression evaluating CRPS and coverage
-\citep{park2025uncertainty}. All that lineage, however,
-presupposes a teacher with accessible weights or members, a
+for single-pass inference is active in vision \citep{shen2021}.
+Within the tabular world, a recent work distills the uncertainty of
+a deep ensemble in regression, evaluating CRPS and coverage
+\citep{park2025uncertainty}. All these lines, however,
+presuppose a teacher with accessible weights or members, a
 parametric (Gaussian, Dirichlet, Normal--Wishart) or sample-based
 representation, and a neural student. In the pre-TFM tabular
 world, distillation into boosted trees covers regression only at
@@ -432,8 +438,8 @@ level\footnote{TabFMKD,
 accessed 2026-11-23): OOF soft labels for classification and a
 convex teacher--label combination for point regression.}).
 
-Contemporary with this work (2026-10-01, when our experiments were
-already concluded), \citet{jeong2026} extend distillation, on the
+Contemporary with this work (2026-10-01, after its main
+distillation experiments, run in July 2026), \citet{jeong2026} extend distillation, on the
 regression side, to \textbf{point targets}: squared-error transfer
 of the teacher's means, evaluated on RMSE (their classification
 experiments use soft cross-entropy and AUC/log-loss), with stronger
@@ -536,8 +542,9 @@ Neutral TabPFN $\times$ TabFM comparison under an identical protocol &
 Ch.~\ref{chap:benchmark} \\
 \addlinespace
 KAN family on tabular &
-Narrow independent evaluations \citep{poeta2024,kancritical2024},
-without GBDT/TFM or cost axes &
+Independent evaluations against MLPs only, with training-cost or
+FLOP accounting but no GBDT/TFM baselines and no serving-latency
+axis \citep{poeta2024,kancritical2024} &
 Test against the full GBDT/DL/TFM slate under a uniform
 multi-criteria protocol &
 Ch.~\ref{chap:benchmark} \\
@@ -551,7 +558,7 @@ Ch.~\ref{chap:destilacao} \\
 \addlinespace
 TFM distillation &
 Classification \citep{pocketfm2026,pocketfmhealth2026,gear2026};
-contemporary point regression \citep{jeong2026}; closed commercial
+contemporary point regression \citep{jeong2026,dey2026}; closed commercial
 engine \citep{priorlabs2025} &
 \emph{Distributional} regression: quantile curves, CRPS, coverage;
 role of OOF in calibration; TabFM as a \emph{distributional} teacher

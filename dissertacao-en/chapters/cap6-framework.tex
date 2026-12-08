@@ -7,8 +7,9 @@ This chapter submits the decision framework, descriptive so far, to
 evaluation through three studies on the benchmark's own datasets
 (18; 17 wherever the FM family participates):
 a negative result, in which meta-feature routing does not generalize
-under leave-one-dataset-out validation; a positive result, in which
-the fixed policy ``foundation model first'' is regret-optimal on the
+under leave-one-dataset-out validation; a descriptive comparison of fixed policies, in which
+the fixed policy ``foundation model first'' (an intra-family oracle)
+is regret-optimal on the
 primary metric; and a registered analysis of weighted
 multi-criteria regret, which locates the latency weight at which that
 recommendation flips --- shifting 10--20\% of the weight from
@@ -37,7 +38,9 @@ chapter.
 \includegraphics[width=0.92\linewidth]{images/decision_matrix.png}
 \caption[Multi-criteria decision matrix of the 14 models]{Multi-criteria
 decision matrix of the 14 models (rows, ordered by performance) on
-six criteria (columns): performance (C1, mean normalized regret),
+six criteria (columns): performance (C1, normalized regret averaged
+within binary classification and within regression, then over the two
+tasks; multiclass does not enter),
 training cost (C6), tuning cost (C8), inference latency (C7),
 robustness (C10, worst rank across folds), and interpretability
 (C9; the C1--C10 numbering inherits the AI-1 criteria catalog ---
@@ -111,13 +114,21 @@ which a depth-2 decision tree --- the same illustrative model of
 Figure~\ref{fig:arvore-exemplo}, in
 Chapter~\ref{chap:fundamentacao} --- is trained on the other 17
 datasets to predict the winning family of the excluded one,
-repeating the procedure for each of the 18.
+repeating the procedure for each of the 18. The tree receives seven
+inputs: the base-10 logarithms of the number of rows (of the full
+dataset, before the 100{,}000-sample cap) and of attributes, the
+class imbalance ratio, the fraction of categorical attributes and
+three task indicators.
 
 The result contradicts the expectation created by the literature ---
 which is why we report it with the protocol in plain view. In the
 11-model study, the tree reaches a \textbf{hit rate of 0.11 against
 0.44 for the majority-class baseline}; in the 14-model study
-(including the 2026 generation), 0.72 against the baseline's 0.78.
+(including the 2026 extension), 0.72 against the baseline's 0.78.
+Both rates are over the 18 datasets and count as a miss the FM
+recommendation for \texttt{helena}, where no FM runs; without
+\texttt{helena} the tree stays below the baseline (0.76 against 0.82
+at 14 models).
 In neither configuration does the learned router beat the trivial
 rule ``always predict the family that wins most often''. The most
 likely cause is straightforward: with $N{=}18$ datasets,
@@ -152,16 +163,17 @@ The decision framework should not contain a winning-family predictor
 --- a conclusion corroborated by independent evidence
 \citep{herre2026}.
 
-\hdrshort{The positive result: the ``FM first'' policy}
-\section{The positive result: the ``FM first'' policy and its evolution}
-\sectionmark{The positive result: the ``FM first'' policy}
+\hdrshort{Fixed policies, descriptively}
+\section{Fixed policies, descriptively: the ``FM first'' policy and its evolution}
+\sectionmark{Fixed policies, descriptively}
 \label{sec:resultado-positivo}
 
 If learned routing does not work, the natural alternative is
 \emph{fixed policies}: always recommending the same family,
 whatever the dataset. To compare them, we measure what each policy
 leaves on the table. On a given dataset, let $m^{*}$ be the primary
-metric of the best of the 14 models, $m^{-}$ that of the worst, and
+metric of the best model in the study's grid (11 or 14 models,
+per study), $m^{-}$ that of the worst, and
 $m_{F}$ that of the best model of the family $F$ the policy
 recommends. The policy's \textbf{normalized regret} on that dataset
 is
@@ -221,10 +233,12 @@ Three readings emerge from the table. First, already in the original
 study's 11-model core, ``use the foundation model by default'' was
 the best fixed policy (mean regret 0.115; median 0.018). Second,
 with the 2026 generation, the policy's median regret drops to
-\textbf{zero}: on half or more of the datasets, the FM family
-contains the best model outright. The question ``which family
-wins?'' dissolves --- and with it the value of any performance
-router. Third, the apparent tie between the tree and the always-FM
+\textbf{zero}: the FM family contains the best model outright on
+14 of the 17 datasets (the
+exceptions are a GBDT on \texttt{amazon\_\allowbreak employee} and deep
+learning on \texttt{credit\_g} and \texttt{kin8nm};
+\texttt{lodo\_\allowbreak validation\_\allowbreak 14.csv}), which
+leaves little room for a performance router. Third, the apparent tie between the tree and the always-FM
 policy at the @14 median (both 0.000) deserves explanation, and the
 explanation undoes it: with 14 models, the tree learns to predict
 the FM family on nearly every dataset, collapsing into the fixed
@@ -258,7 +272,7 @@ datasets in which the family participates) --- no learned or fixed
 policy beats that ceiling, and the executable always-TabFM preserves
 the zero median (by the mean, its 0.080 sits above even the LODO
 tree's 0.051 --- a tree that nonetheless fails as a predictor,
-Section~\ref{sec:resultado-negativo}). The choice of \emph{family} by the primary metric no longer
+Section~\ref{sec:resultado-negativo}). The choice of \emph{family} by the primary metric thus rarely
 depends on the dataset --- the choice of \emph{model} within it
 still does (the model$\times$dataset interaction dominates the rank
 variance in Chapter~\ref{chap:benchmark}); the caveat is that this
@@ -270,7 +284,7 @@ next section confronts.
 \sectionmark{Weighted multi-criteria regret}
 \label{sec:regret-ponderado}
 
-The positive result of the previous section has a declared
+The descriptive result of the previous section has a declared
 limitation: the regret is computed on the primary metric, not on
 multi-criteria combinations weighted by user preferences. The
 limitation is not cosmetic. Chapter~\ref{chap:benchmark} showed that
@@ -436,10 +450,10 @@ the framework by quantifying the trade-off it already encoded
 qualitatively. The value found --- a crossover between $w{=}0.9$ and
 $w{=}0.8$ by the median --- does more than enrich: it explains
 \emph{why the flowchart's first question is latency}. If the
-recommendation only held with 99\% of the weight on accuracy, the
-latency question would be an edge detail; since it flips with
-10--20\% of the weight on latency (by the median), the question is
-the pivot of the decision. The flowchart of the next section is not a decorative
+recommendation flipped only with 99\% of the weight on latency,
+latency would be a minor detail; since it flips with 10--20\% of the
+weight on latency (by the median), the question is the pivot of the
+decision. The flowchart of the next section is not a decorative
 heuristic wrapped around a single policy --- it is the encoding of the
 frontier that Figure~\ref{fig:lodo-weighted} measures. Put another
 way: before E2, we knew latency \emph{mattered} (the matrix of
@@ -465,8 +479,9 @@ $\pm 0.1$ ($w \leq 0.7$ with the small dataset's proxy, $w \leq 0.5$
 with the large one's); the shift tracks the change in the
 intermediate latency ranks --- on the thousand-row dataset the DL
 models rise in per-row cost (e.g., RealMLP 37.1 against
-0.93~\us) ---, not the FMs' context dependence, as they occupy the
-last latency ranks under any proxy; it is the opposite direction to
+0.93~\us) ---, not the FMs' context dependence, as TabFM is the
+slowest model and TabPFN one of the three slowest under any proxy;
+it is the opposite direction to
 the one anticipated in the record. The flip of the recommendation with 10--20\% of the weight
 on latency (by the median) therefore does not depend on the dataset
 on which latency was measured. A second dependency is declared: the band is measured
@@ -502,7 +517,7 @@ flowchart in its final form, with the full study's 14 models.
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.88\linewidth]{images/decision_flowchart_14_en.pdf}
+\includegraphics[width=0.88\linewidth]{images/decision_flowchart_14_en_long.pdf}
 \caption[Decision flowchart]{Decision flowchart, 14-model study: each
 decision box is a constraint verifiable \emph{a priori}.}
 \label{fig:flowchart-14}
@@ -510,8 +525,7 @@ decision box is a constraint verifiable \emph{a priori}.}
 
 The recommendation fits in four questions, asked in this order
 before training any model: must predictions come out in microseconds
-per row? does the problem have more than 10 classes, or more rows
-than the foundation model accepts as context? does the domain demand
+per row? does the problem have more than 10 classes? does the domain demand
 auditable models, explainable by attribution? --- if any answer is yes, the
 indicated family is the one the constraint leaves standing; if none
 is, the default is the foundation model, compared against a tuned
@@ -532,11 +546,12 @@ checks them:
     budget --- distilling TabPFN's predictive distribution in
     regression, with the student serving at about a hundred microseconds
     per row --- with a positive result delimited to that framing.
-  \item \textbf{Architectural limits.} More than 10 classes (TabFM's
-    limit; \texttt{helena}, with 100, also exceeds TabPFN's own
-    limit) or overflowing the context limit are objective structural
-    exclusions --- the \texttt{helena} case (100 classes) in the
-    benchmark itself.
+    \item \textbf{Architectural limits.} More than 10 classes is an
+    objective structural exclusion (the limit of both TabFM and
+    TabPFN-2.5, which \texttt{helena}, with 100 classes, exceeds in
+    the benchmark itself). Exceeding the context limit in rows is
+    not an exclusion: the foundation model then runs on a subsampled
+    context, as in this benchmark.
   \item \textbf{Auditable explanations required.} When the
     domain's regulation demands auditable, attribution-explainable
     models, the recommendation is the GBDTs --- the family whose

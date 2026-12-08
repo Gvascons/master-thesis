@@ -166,7 +166,7 @@ para 100~mil amostras \emph{antes de qualquer particionamento}
 (estratificadamente em classificação; amostra aleatória simples na
 regressão, caso do \texttt{year\_\allowbreak prediction}). A prática é
 adotada em benchmarks tabulares por viabilidade computacional
-\citep{mcelfresh2023} e, no nosso caso, é também uma
+\citep{grinsztajn2022} e, no nosso caso, é também uma
 delimitação honesta de escopo: com 14 modelos $\times$ 18 conjuntos sob
 o protocolo de ajuste e validação descrito adiante, em uma única GPU
 (Seção~\ref{sec:met-reprodutibilidade}), o regime estudado é o de dados
@@ -247,27 +247,39 @@ Três decisões de composição merecem justificativa explícita:
     \emph{efficient-kan} (licença MIT), copiado para o repositório com adaptações
     documentadas. Isso afeta a interpretação: um desempenho fraco de modelo
     reimplementado confunde a qualidade do método com a da implementação.
-    Mitigamos o risco com verificações de sanidade contra resultados
-    publicados --- por exemplo, a reimplementação do TabKAN atinge ROC-AUC
-    de 0,914--0,915 no conjunto \texttt{adult}, compatível com o valor de
-    aproximadamente 0,90 reportado pelos autores \citep{tabkan2025} --- e
-    com a declaração de todo desvio de protocolo (por exemplo, o TabKAN é
-    treinado com AdamW e mini-lotes, em lugar do L-BFGS \emph{full-batch}
-    original, por uniformidade com os demais modelos profundos).
+    Mitigamos o risco com uma verificação de sanidade contra resultados
+    publicados: a reimplementação do TabKAN atinge ROC-AUC
+    de 0,914 no conjunto \texttt{adult}, compatível com o valor de
+    aproximadamente 0,90 reportado pelos autores \citep{tabkan2025}. Os
+    desvios de protocolo ficam declarados aqui. KAN e TabKAN são
+    treinados com AdamW e mini-lotes, em lugar do L-BFGS \emph{full-batch}
+    original, por uniformidade com os demais modelos profundos, e o KAN
+    roda sem refinamento de grade. O SAINT é treinado na variante
+    supervisionada, sem o pré-treino contrastivo de \citet{somepalli2021}.
+    O STab faz a média de 8 passagens estocásticas durante a busca de
+    hiperparâmetros e de 64 na avaliação.
   \item \textbf{Por que os \emph{foundation models} entram
     \emph{zero-shot}.} TabPFN v2.5 e TabFM operam sem qualquer ajuste de
     hiperparâmetros: o ``treinamento'' consiste em condicionar o modelo
     pré-treinado ao conjunto de treino via aprendizado em contexto
     (Capítulo~\ref{chap:fundamentacao}). Essa assimetria é deliberada ---
     o regime \emph{zero-shot} é precisamente a alegação paradigmática sob
-    teste, e seus parâmetros de inferência (conjunto de 8 membros de
-    \emph{ensemble} --- o \emph{default} do TabPFN, espelhado no TabFM,
-    cujo \emph{default} de biblioteca é 32, para comparabilidade e custo;
-    teto de contexto de 50~mil amostras por membro nos dois modelos,
-    via \emph{ensemble} de subamostras --- externo, de 4 membros, no
-    TabPFN; interno à biblioteca no TabFM) são
+    teste, e seus parâmetros de inferência são
     políticas fixas, não quantidades ajustadas aos nossos
-    dados.
+    dados. Cada modelo roda um \emph{ensemble} de inferência de 8
+    membros, o \emph{default} da biblioteca do TabPFN-2.5, espelhado no
+    TabFM (cujo \emph{default} de biblioteca é 32) para comparabilidade
+    e custo. Cada membro é condicionado a um contexto de no máximo
+    50~mil linhas. No TabFM, a própria biblioteca subamostra o
+    \emph{pool} por membro. No TabPFN, quando o \emph{split} de treino
+    passa de 50~mil linhas, sorteiam-se 4 subamostras de 50~mil, e cada
+    uma condiciona um \emph{ensemble} de 8 membros, de modo que a
+    predição é a média de 32 membros. Isso ocorre em 6 conjuntos
+    (\texttt{covertype},
+    \texttt{give\_\allowbreak me\_\allowbreak some\_\allowbreak credit},
+    \texttt{higgs}, \texttt{jannis} e \texttt{year\_\allowbreak
+    prediction} em todos os ajustes; \texttt{cardiovascular\_\allowbreak
+    disease} só no ajuste final).
 \end{itemize}
 
 Ambos os \emph{foundation models} têm limites arquiteturais declarados, dos
@@ -345,8 +357,9 @@ reavaliação em 5
     otimistas como estimativa de generalização, porque a seleção
     observou esses mesmos dados; elas cumprem aqui apenas papéis
     internos (estabilidade entre \emph{folds},
-    Apêndice~\ref{app:tabelas}) e \textbf{nenhum resultado reportado
-    sai delas} --- todos provêm do \emph{hold-out} prévio, que nenhum
+    Apêndice~\ref{app:tabelas}, e o critério de robustez da matriz de
+    decisão, Capítulo~\ref{chap:framework}) e \textbf{nenhum número de desempenho
+    reportado sai delas} --- todos provêm do \emph{hold-out} prévio, que nenhum
     estágio de seleção jamais observa.
   \item \textbf{Estratificação em todas as partições de classificação.}
     \emph{Hold-out}, \emph{folds} externos, \emph{folds} internos e a
@@ -362,14 +375,16 @@ reavaliação em 5
     TPE (o
     amostrador \emph{Tree-structured Parzen Estimator} do Optuna
     \citep{akiba2019}) bastariam para a maior parte do \emph{landscape}
-    --- uma premissa de orçamento nossa, aferida \emph{a posteriori}
-    pelas configurações vencedoras
-    do Apêndice~\ref{app:hp-escolhidos}, não uma afirmação da
-    literatura. As medições realizadas mostraram
+    --- uma premissa de orçamento nossa, não uma afirmação da
+    literatura, e não verificada por nenhuma medida de convergência
+    da busca. As medições realizadas mostraram
     disparidade maior que a premissa (o custo mediano por \emph{trial}
     do aprendizado profundo ficou mais de uma ordem de grandeza acima
     do dos
-    GBDTs --- cerca de 57$\times$ pela razão de medianas ---, e o
+    GBDTs: cerca de 57$\times$ comparando a mediana por modelo de cada
+    família, 89,7~s contra 1,6~s, e cerca de 26$\times$ comparando
+    medianas sobre todas as células modelo$\times$conjunto, excluído o
+    \texttt{adult}; e o
     tempo total de busca, 1,1--140$\times$ acima, conforme o
     par de modelos --- faixa calculada sobre as medianas por
     modelo, excluído o \texttt{adult}); o viés residual favorece o aprendizado profundo em
@@ -398,9 +413,15 @@ reavaliação em 5
   \item \textbf{Regime de treinamento dos modelos profundos.} Máximo de 200
     épocas com parada antecipada (paciência 20, monitorando a perda de
     validação), lote de 256, otimizador AdamW e restauração do melhor
-    estado --- um regime único para toda a família, que evita que
+    estado --- um regime comum, que evita que
     diferenças de agenda de treinamento se confundam com diferenças de
-    arquitetura. Única exceção: o RealMLP mantém a agenda do pacote
+    arquitetura. Exceções: o TabNet mantém o otimizador do pacote
+    \texttt{pytorch-tabnet} (Adam), com agenda StepLR (passo 50,
+    fator 0,9) e parada antecipada pela métrica de avaliação (AUC na classificação
+    binária; \emph{log-loss} e RMSE nas demais tarefas)
+    (\texttt{src/\allowbreak models/\allowbreak tabnet\_\allowbreak model.\allowbreak py});
+    o STab acrescenta aquecimento linear e ReduceLROnPlateau ao AdamW;
+    e o RealMLP mantém a agenda do pacote
     \texttt{pytabkit} (256 épocas, paciência aditiva), porque os
     \emph{defaults} ajustados do pacote são o próprio objeto que o
     modelo alega testar.
@@ -430,7 +451,9 @@ clássica de vazamento:
     categóricas e aplica seu tratamento nativo
     \citep{prokhorenkova2018}.
   \item \textbf{Aprendizado profundo:} padronização das numéricas e
-    \emph{one-hot} das categóricas com teto de 50 categorias por coluna. O
+    \emph{one-hot} das categóricas com teto de 50 categorias por coluna,
+    tudo como entradas contínuas, de modo que os \emph{embeddings}
+    categóricos nativos do FT-Transformer e do TabM não são usados. O
     teto é necessário para evitar explosão dimensional: sem ele, o conjunto
     \texttt{amazon\_\allowbreak employee} atingiria da ordem de 11 a
     14~mil colunas nos \emph{splits} de treino
@@ -469,13 +492,14 @@ otimização).}
 \toprule
 Tarefa & Primária & Secundárias & Justificativa da primária \\
 \midrule
-Binária (10) & ROC-AUC ($\uparrow$) & KS, \emph{log-loss}, F1, acurácia &
+Binária (10) & ROC-AUC ($\uparrow$) &
+  \begin{tabular}[t]{@{}l@{}}KS, \emph{log-loss}, F1,\\acurácia de classificação\end{tabular} &
   \begin{tabular}[t]{@{}l@{}}independente de limiar e de prevalência\\
   (grade até 16:1); o que o limiar esconde\\
   fica com a Seção~\ref{sec:fund-metricas-clf}\end{tabular} \\
 \addlinespace
 Multiclasse (3) & \emph{log-loss} ($\downarrow$) &
-  \begin{tabular}[t]{@{}l@{}}F1-macro, F1-ponderado,\\AUC-OvR, acurácia\end{tabular} &
+  \begin{tabular}[t]{@{}l@{}}F1-macro, F1-ponderado,\\AUC-OvR, acurácia\\de classificação\end{tabular} &
   \begin{tabular}[t]{@{}l@{}}\emph{proper scoring rule} que escala a $K$\\
   classes sem agregação arbitrária (Brier\\
   multiclasse e escore esférico também são\\
@@ -489,7 +513,9 @@ Regressão (5) & RMSE ($\downarrow$) & MAE, $R^2$ &
 \end{tabular}
 \end{table}
 
-Quatro observações completam o quadro. Primeiro, a acurácia é enganosa sob
+Quatro observações completam o quadro. Primeiro, a acurácia de
+classificação (a métrica; no resto do texto, ``acurácia'' designa o
+desempenho preditivo na métrica primária de cada tarefa) é enganosa sob
 desbalanceamento --- um classificador trivial ``acerta'' 94\% em um conjunto
 16:1 --- e descarta toda a informação probabilística, que é precisamente um
 dos eixos que distinguem as famílias; por isso é reportada, mas nunca usada
@@ -557,12 +583,16 @@ reporta os dois critérios; o registro está em
     contíguos na ordem de \emph{ranks}, com todo par
     interno distando menos que o CD.
   \item \textbf{Wilcoxon signed-rank par a par com correção de Holm}
-    (método exato para $N \le 25$ sem empates), complementando o Nemenyi
+    (distribuição nula exata, que o \texttt{scipy} fixado usa até
+    $N = 50$ sem empates), complementando o Nemenyi
     com as \emph{magnitudes} das diferenças. \textbf{Limitação declarada:}
     com $N=5$ conjuntos de regressão, o menor p-valor bilateral atingível é
     $2 \cdot (1/2^5) = 0{,}0625$ --- rejeição a $\alpha = 0{,}05$ é
     matematicamente impossível, e após Holm todos os p-valores saturam em
-    1,0. Conclusões de regressão apoiam-se,
+    1,0. Na classificação binária ($N=10$), o menor p-valor bilateral é
+    $2/2^{10}$, e o Holm sobre 55 ou 91 pares eleva o menor p ajustado a
+    0,107 ou 0,178: também ali nenhum par pode rejeitar, e o teste
+    omnibus e o instrumento bayesiano é que têm poder útil. Conclusões de regressão apoiam-se,
     portanto, em \emph{ranks} e tamanhos de efeito, e são lidas como
     descritivas.
   \item \textbf{Tamanho de efeito:} $d$ de Cohen na variante pareada
@@ -640,12 +670,15 @@ completam o protocolo:
     latência fundamenta uma conclusão.
   \item \textbf{Curvas de aprendizado (QP1).} Seis modelos representativos
     retreinados em fatias crescentes da partição de desenvolvimento (de
-    500 amostras ao total disponível; 3 sementes; 5 conjuntos), com os
+    500 amostras ao total disponível, ou a 32~mil para o TabPFN quando o
+    tamanho seguinte excede seu contexto de 50~mil linhas; 3 sementes;
+    5 conjuntos), com os
     hiperparâmetros fixados nos valores selecionados para o conjunto
     completo e o mesmo \emph{hold-out} do benchmark --- isolando o efeito
     do tamanho amostral a capacidade fixa. A reutilização de hiperparâmetros é
-    declarada como limitação: reotimizar por tamanho deslocaria níveis
-    absolutos, não a direção dos cruzamentos.
+    declarada como limitação: ela pode desfavorecer modelos cuja
+    configuração ótima varia muito com $n$, e nenhuma reotimização
+    por tamanho foi executada.
   \item \textbf{Validação do arcabouço de decisão (LODO; QP2).} O
     recomendador de família por meta-características é avaliado por
     \emph{leave-one-dataset-out}, com métrica de \emph{regret} normalizado
@@ -667,7 +700,9 @@ completam o protocolo:
 \label{sec:met-reprodutibilidade}
 
 Todos os experimentos executam em uma única máquina: GPU NVIDIA RTX 5080
-(16~GB de VRAM) e 32~GB de RAM. O TabFM opera com \emph{backend} PyTorch em
+(16~GB de VRAM), 32~GB de RAM e CPU AMD Ryzen 7 9800X3D (8 núcleos,
+16 \emph{threads}), na qual os GBDTs servem usando todas as
+\emph{threads}. O TabFM opera com \emph{backend} PyTorch em
 precisão bf16, com a biblioteca fixada por \emph{commit} na
 \emph{release} v1.0.1 e pesos do \emph{checkpoint}
 \texttt{tabfm-1.0.0-pytorch} \citep{tabfm2026}; o
@@ -685,8 +720,12 @@ A reprodutibilidade apoia-se em seis mecanismos:
   \item \textbf{\emph{Hash} SHA-256 dos dados} registrado por experimento,
     contra alterações silenciosas dos conjuntos.
   \item \textbf{Configurações versionadas} (\texttt{configs/*.yaml}):
-    identificadores e versões OpenML, orçamentos, partições e métricas são
-    artefatos de configuração, não constantes no código.
+    identificadores e versões OpenML, orçamentos, partições e
+    métricas. Alguns parâmetros ali registrados (teto de contexto e
+    número de subamostras do TabPFN; paciência, épocas e lote das
+    redes; amostrador e \emph{pruner} da busca) não são lidos pelo
+    código: os valores efetivos são padrões fixados nos
+    \emph{wrappers} e no otimizador, iguais aos do YAML.
   \item \textbf{Dependências com versões fixadas}, incluindo o commit exato
     de pacotes de pesquisa instalados diretamente de repositório.
   \item \textbf{Resultados brutos, agregados e notebooks executados
@@ -867,10 +906,14 @@ conhecidas e as decisões tomadas diante delas.
     conjuntos (correlação de postos de Spearman 0{,}78--0{,}95) e que a dependência do contexto
     dos \emph{foundation models} tem o sentido esperado --- cresce
     com o contexto --- (TabPFN: 840
-    $\mu$s/linha no menor conjunto, 45.578 no maior). Os números não se
+    $\mu$s/linha no menor conjunto, 45.578 no maior, onde o \emph{split}
+    de treino passa de 50~mil linhas e se faz a média de 4
+    \emph{ensembles} de 8 membros sobre subamostras). Os números não se
     transferem para serviço \emph{online} de linha única nem para outro
     hardware; o que se transfere --- e é o que as conclusões usam --- são
-    as ordens de grandeza entre famílias.
+    as ordens de grandeza entre famílias, embora a sensibilidade ao
+    hardware não tenha sido medida; o custo, além disso, é medido só
+    em tempo, sem medição de energia nem de custo monetário.
   \item \textbf{Curvas de aprendizado com hiperparâmetros fixos.} A reutilização
     dos hiperparâmetros do conjunto completo em todas as fatias isola o
     efeito do tamanho a capacidade fixa, mas pode desfavorecer modelos cuja
@@ -883,6 +926,11 @@ conhecidas e as decisões tomadas diante delas.
     Capítulo~\ref{chap:destilacao} estende a validação de regressão a
     conjuntos adicionais da suíte OpenML-CTR23 \citep{fischer2023}
     precisamente para testar a sensibilidade a essa delimitação.
+    \item \textbf{Critérios de leitura bayesiana fixados depois de
+    iniciada a análise.} O raio da ROPE e os dois cortes de decisão
+    foram fixados depois de iniciada a análise dos resultados, sem
+    pré-registro, e ambos são reportados com varredura de sensibilidade
+    (Capítulo~\ref{chap:benchmark}).
   \item \textbf{Validade de construto.} Métricas primárias
     \emph{threshold-free} e um arcabouço multicritério explícito reduzem o
     risco de otimizar um \emph{proxy} inadequado, mas qualquer métrica

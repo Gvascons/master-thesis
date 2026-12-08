@@ -47,8 +47,8 @@ magnitude in serving latency (43{,}262 against XGBoost's
 says \emph{where} the shift lives: XGBoost and the foundation models
 agree on ${\ge}93.6\%$ of instances (median), the conversion of the
 disputed fringe varies strongly across datasets, and the
-easy explanations (low margin, minority class, little data) were not
-confirmed under the pre-registered criteria.
+easy explanations (low margin, minority class, little data) were
+refuted under the registered criteria.
 
 \textbf{RQ2} --- \emph{which decision artifact can a benchmark with a
 realistic $N$ of datasets actually support, a learned router or a
@@ -66,7 +66,10 @@ datasets, Section~\ref{sec:cap5-ato5}). What the data support is a
 framework of constraints verifiable before any training (latency,
 architectural limits, auditable explanations), with the ``foundation model
 first'' policy as the zero-median-regret default on the primary
-metric (a descriptive evaluation over the 17 datasets on which the FMs operate). When the decision weighs accuracy against cost, the answer
+metric (a descriptive evaluation over the 17 datasets on which the
+FMs operate; that figure is an intra-family oracle, and the
+executable always-TabFM policy keeps the zero median with a mean
+regret of 0.080). When the decision weighs accuracy against cost, the answer
 changes early: the recommendation stops being the foundation model
 between $w{=}0.9$ and $w{=}0.8$ of accuracy weight, under the rank
 normalization adopted (experiment E2,
@@ -78,9 +81,9 @@ answer earliest.
 a tabular foundation model in regression, at what serving cost, and
 under which conditions verifiable a priori?} It transfers part of the
 shape of the predictive distribution, not the mean --- with
-TabPFN-2.5 as the sole distributional teacher. Most of what
-the teacher knows about the mean, a tuned GBDT learns on its own from
-the raw labels: the student trained on the teacher's means beats the
+TabPFN-2.5 as the sole distributional teacher. The teacher's means
+give a tuned GBDT nothing beyond what it learns from the raw
+labels: the student trained on the teacher's means beats the
 control on 4 of 20 datasets with TabPFN, and the replication with
 TabFM as teacher, on the five central datasets, remains negative. The
 one trained on the quantile curves retains, at the median, 19\% of
@@ -144,8 +147,8 @@ same status as positive ones, per the study's conduct contract
     foundation models agree on ${\ge}93.6\%$ of instances (median),
     that the FM's advantage is strongly heterogeneous across
     datasets (exact McNemar per pair) and, as informative negatives,
-    it does not confirm the explanations of low margin, minority
-    class, and advantage confined to little data (the last with a
+    it refutes, under the registered criteria, the explanations of
+    low margin, minority class, and advantage confined to little data (the last with a
     contrary descriptive sign in the aggregate).
   \end{enumerate}
   \item \textbf{The independent test of the Kolmogorov--Arnold
@@ -177,8 +180,8 @@ same status as positive ones, per the study's conduct contract
   \item \textbf{Decision framework evaluated by regret
     (evidence~$+$~rule; Chapter~\ref{chap:framework}).} The fixed
     policy ``foundation model first'' is regret-optimal on the
-    primary metric (a descriptive evaluation: median regret 0.000 in
-    the 2026 generation,
+    primary metric (a descriptive evaluation of an intra-family
+    oracle: median regret 0.000 in the 2026 generation,
     preserved in the executable always-TabFM policy --- mean 0.080,
     worst case 1.000 on \texttt{telco}, the latter largely an
     artifact of the preprocessing measured in
@@ -335,11 +338,12 @@ asked --- each item traces to the result that supports it.
     mature option and TabFM as the frontier, at the versions and
     with the maturity caveats declared in
     Chapter~\ref{chap:benchmark}.
-  \item \textbf{Check the architectural limits early.} More than 10
-    classes excludes TabFM; 100 classes exclude both foundation
-    models (the \texttt{helena} case); context overflow is an
-    objective restriction --- these are structural exclusions, not
-    details (Section~\ref{sec:arcabouco-resultante}).
+    \item \textbf{Check the architectural limits early.} More than 10
+    classes excludes both foundation models (the \texttt{helena}
+    case, with 100); this is a structural exclusion, not a detail
+    (Section~\ref{sec:arcabouco-resultante}). Context overflow is
+    not an exclusion: the foundation model runs on a subsampled
+    context, as in this benchmark.
   \item \textbf{In regression with uncertainty: run the
     transformation as a diagnostic before
     distilling.} On price-scale targets, a one-line logarithmic
@@ -446,7 +450,7 @@ Measured on one dataset (\texttt{amazon\_employee}): accuracies
 0.943--0.949
 indistinguishable; minority recall 0.032 $\to$ 0.298 at threshold
 0.5 (Section~\ref{sec:cap5-ato5}). Counterweights: the
-rare-class-gain hypothesis was not confirmed; the dataset's best AUC
+rare-class-gain hypothesis was refuted; the dataset's best AUC
 belongs to a GBDT (CatBoost 0.887, Table~\ref{tab:app-binaria}) ---
 a fixed-threshold advantage, on one dataset &
 Precision (0.706 $\to$ 0.621) and latency; the advantage is
@@ -484,8 +488,8 @@ Agreement $\geq$0.936; TabFM converts the fringe on \texttt{jannis}
 ($+59.6$/thousand) and loses it on \texttt{telco}; the LODO router
 below the trivial rule (Sections~\ref{sec:cap5-ato5},
 \ref{sec:resultado-negativo}) &
-The promise of ``a universal winner''; the advantage does not
-shrink with size \\
+The promise of ``a universal winner''; the data do not show the
+advantage shrinking with size, nor growing \\
 \addlinespace[2.5pt]
 Microseconds-per-row latency required &
 Native GBDT (distillation, at ${\sim}10^2$~\us/row, fits only
@@ -508,7 +512,7 @@ declared, not measured; gate 3 of the flowchart
 The top rank, under the same ROPE accounting; no distillation (the
 student, though a GBDT, learns labels from an opaque teacher) \\
 \addlinespace[2.5pt]
-Architectural limit ($>$10 classes; context overflow) &
+Architectural limit ($>$10 classes) &
 GBDT or recent DL depending on the task &
 \texttt{helena} (100 classes) excludes both FMs; descriptive
 best non-FM in multiclass: STab/TabM 3.67 vs.\ XGBoost 6.0, $N{=}3$
@@ -621,12 +625,7 @@ corrections do not remove: the possibility of analogous errors not
 yet discovered; the mitigation is structural (data hashes,
 versioned configurations, numbers traceable to artifacts).
 
-\textbf{Normalization dependence in E2.} The flip band (10--20\% by
-ranks on the 0.1 grid; 15--20\% on the fine 0.05 grid) moves to
-20--35\% under min--max normalizations (logarithmic,
-linear) --- the direction is the same, and the quoted number is
-that of the normalization adopted in the registered design
-(Section~\ref{sec:regret-ponderado}).
+
 
 \textbf{Multiplicity across experiments.} No correction is applied
 \emph{across} experiments, and the design defines no family for
@@ -639,11 +638,22 @@ in a family that included them, the headline's adjusted $p$ would
 be 0.057
 (Section~\ref{sec:destil-limitacoes}).
 
+\textbf{Other declared limits of the benchmark.} Tuning budgets
+are unequal by design (100 trials for GBDTs, 25 for deep
+learning); the regression networks train on an unstandardized
+target, which standardization improves in 17 of 25 cells
+(\texttt{dl\_\allowbreak target\_\allowbreak standardization.csv});
+on \texttt{telco\_\allowbreak customer\_\allowbreak churn}, a
+preprocessing idiosyncrasy penalizes only TabFM; and the Bayesian
+equivalence criteria were fixed after the analysis began. All four
+are detailed in Sections~\ref{sec:met-protocolo}
+and~\ref{sec:met-limitacoes}.
+
 \textbf{Undercoverage of the pure distilled student.} The
 pre-registered coverage clause (PICP80 within $\pm5$~p.p.\ of
 nominal) is met on only 10 of the 20 datasets --- the answer to RQ3
-is qualified by this: the calibration gain is comparative, and the
-closing of coverage comes from the conformal step, piloted on five
+is qualified by this: the calibration gain is comparative, and a conformal step brought
+coverage close to nominal in a pilot on five
 datasets (Appendix~\ref{sec:app-pilot-conformal}).
 
 \subsection{External validity}
@@ -679,9 +689,9 @@ review \citep{tabfm2026}. The conclusions about the model are about
 fifteen of the CTR23 extension in the distillation), a
 100{,}000-sample cap and a single 16~GB GPU delimit the regime
 studied to small-and-medium tabular data on commonly sized
-hardware. TabICLv2, which predates the roster's closing, was not
-considered in the expansion that closed it --- a limitation of the
-roster, not an effect of dating
+hardware. TabPFN-3 and TabICLv2, which predate the roster's
+closing, were not considered in the expansion that closed it --- a
+limitation of the roster, not an effect of dating
 (Section~\ref{sec:rel-benchmarks}). Four eligible CTR23 datasets stayed outside the
 distillation population; the sensitivity with them, measured on
 five data splits, keeps the verdict (17/24, $p=0.032$; conservative
@@ -711,10 +721,10 @@ rejecting at 5\%, a degradation declared with the same prominence
 as the result (Chapter~\ref{chap:destilacao}).
 
 \textbf{Teacher licenses.} The weights of TabPFN-2.5 and TabFM are
-non-commercial, and TabPFN's license further forbids distilling
-from its outputs a ``competitive'' model; this study's distilled
-student operates in a research regime, and commercial deployment
-would require its own licensing
+non-commercial, and TabPFN-2.5's license further forbids using its
+outputs to train or distill a model competitive with it; the
+distilled student is reported as a research result, and any
+deployment would require reviewing those terms
 (Section~\ref{sec:destil-limitacoes};
 Appendix~\ref{app:suplementares}).
 
@@ -733,7 +743,15 @@ E2's crossover is identical under the three proxies
 (Sections~\ref{sec:met-limitacoes}
 and~\ref{sec:regret-ponderado}). What remains unmeasured is
 hardware sensitivity: all numbers come from a single declared
-machine.
+machine (RTX 5080 GPU and Ryzen 7 9800X3D CPU). Cost is measured in
+time only, with no measurement of energy or monetary cost.
+
+\textbf{Normalization dependence in E2.} The flip band (10--20\% by
+ranks on the 0.1 grid; 15--20\% on the fine 0.05 grid) moves to
+20--35\% under min--max normalizations (logarithmic,
+linear) --- the direction is the same, and the quoted number is
+that of the normalization adopted in the registered design
+(Section~\ref{sec:regret-ponderado}).
 
 \textbf{The grid CRPS estimator.} The 19-quantile grid
 overestimates the exact CRPS by a nearly constant ${\sim}$4--5\%,

@@ -171,7 +171,7 @@ are subsampled to 100{,}000 samples \emph{before any partitioning}
 (stratified in classification; simple random sampling in regression,
 the case of \texttt{year\_\allowbreak prediction}). The practice is
 adopted in tabular benchmarks for computational feasibility
-\citep{mcelfresh2023} and, in our case, it is also an honest scope
+\citep{grinsztajn2022} and, in our case, it is also an honest scope
 delimitation: with 14 models $\times$ 18 datasets under the tuning
 and validation protocol described below, on a single GPU
 (Section~\ref{sec:met-reprodutibilidade}), the regime studied is that
@@ -256,13 +256,17 @@ Three composition decisions deserve explicit justification:
     documented adaptations. This affects interpretation: a weak
     performance by a reimplemented model confounds the quality of
     the method with that of the implementation. We mitigate the risk
-    with sanity checks against published results --- for example,
-    the TabKAN reimplementation reaches a ROC-AUC of 0.914--0.915 on
-    \texttt{adult}, compatible with the value of approximately 0.90
-    reported by the authors \citep{tabkan2025} --- and by declaring
-    every protocol deviation (for example, TabKAN is trained with
-    AdamW and mini-batches, instead of the original full-batch
-    L-BFGS, for uniformity with the other deep models).
+    with a sanity check against published results (the TabKAN
+    reimplementation reaches a ROC-AUC of 0.914 on \texttt{adult},
+    compatible with the value of approximately 0.90 reported by the
+    authors \citep{tabkan2025}) and by declaring the protocol
+    deviations here. KAN and TabKAN are trained with AdamW and
+    mini-batches, instead of the original full-batch L-BFGS, for
+    uniformity with the other deep models, and KAN runs without
+    grid refinement. SAINT is trained in its supervised variant,
+    without the contrastive pre-training of \citet{somepalli2021}.
+    STab averages 8 stochastic passes during the hyperparameter
+    search and 64 in evaluation.
   \item \textbf{Why the foundation models enter zero-shot.} TabPFN
     v2.5 and TabFM operate without any hyperparameter tuning:
     ``training'' consists of conditioning the pre-trained model on
@@ -270,12 +274,21 @@ Three composition decisions deserve explicit justification:
     (Chapter~\ref{chap:fundamentacao}). This asymmetry is deliberate
     --- the zero-shot regime is precisely the paradigmatic claim
     under test, and its inference parameters are fixed policies, not
-    quantities tuned to our data: an 8-member inference ensemble
-    (TabPFN's default, mirrored in TabFM for comparability and cost,
-    although TabFM's library default is 32) and a 50{,}000-sample
-    context cap per member in both models, enforced by an external
-    ensemble of 4 subsamples in TabPFN and internally by the library
-    in TabFM.
+    quantities tuned to our data: each model runs an 8-member
+    inference ensemble (the default of the TabPFN-2.5 library,
+    mirrored in TabFM for comparability and cost, although TabFM's
+    library default is 32), and each member is conditioned on a
+    context capped at 50{,}000 rows. In TabFM the library itself
+    subsamples the pool per member. In TabPFN, when the training
+    split exceeds 50{,}000 rows, 4 subsamples of 50{,}000 are drawn
+    and each conditions an 8-member ensemble, so the prediction
+    averages 32 members. This happens in 6 datasets
+    (\texttt{covertype},
+    \texttt{give\_\allowbreak me\_\allowbreak some\_\allowbreak credit},
+    \texttt{higgs}, \texttt{jannis} and
+    \texttt{year\_\allowbreak prediction} in all fits,
+    \texttt{cardiovascular\_\allowbreak disease} only in the final
+    fit).
 \end{itemize}
 
 Both foundation models have declared architectural limits, from which
@@ -355,8 +368,10 @@ external folds with the hyperparameters fixed.}
     stating precisely: the external-fold metrics are optimistic as
     generalization estimates, because selection observed those same
     data; here they play only internal roles (stability across
-    folds, Appendix~\ref{app:tabelas}) and \textbf{no reported
-    result comes from them} --- all come from the prior hold-out,
+    folds, Appendix~\ref{app:tabelas}, and the robustness criterion
+    of the decision matrix, Chapter~\ref{chap:framework}) and
+    \textbf{no reported performance number comes from them} --- all
+    come from the prior hold-out,
     which no selection stage ever observes.
   \item \textbf{Stratification in every classification partition.}
     Hold-out, external folds, internal folds, and the 90/10
@@ -371,13 +386,14 @@ external folds with the hyperparameters fixed.}
     disparity: the design premise estimated a deep-learning trial at
     about 4$\times$ a GBDT trial, and assumed that 25 TPE trials
     would suffice for most of the landscape ---
-    our own budget premise, assessed \emph{a posteriori} through the
-    winning configurations of
-    Appendix~\ref{app:hp-escolhidos}, not a claim from the
-    literature. The realized measurements showed a larger disparity
+    our own budget premise, not a claim from the literature, and
+    not verified by any convergence measurement of the search. The realized measurements showed a larger disparity
     than the premise (the median cost per deep-learning trial was more
-    than an order of magnitude above the GBDTs' --- about 57$\times$
-    by the ratio of medians --- and the total search time
+    than an order of magnitude above the GBDTs': about 57$\times$
+    comparing the median model of each family, 89.7~s against
+    1.6~s, and about 26$\times$ comparing medians over all
+    model$\times$dataset cells, \texttt{adult} excluded; and the
+    total search time
     1.1--140$\times$ above, depending on the model pair --- a range
     computed over per-model medians, excluding \texttt{adult}); the
     residual bias favors deep learning in search time ---
@@ -406,10 +422,16 @@ external folds with the hyperparameters fixed.}
   \item \textbf{Training regime of the deep models.} At most 200
     epochs with early stopping (patience 20, monitoring the
     validation loss), batch size 256, AdamW optimizer, and
-    restoration of the best state --- a single regime for the whole
-    family, which prevents differences of training schedule from
-    being confounded with differences of architecture. Single
-    exception: RealMLP keeps the schedule of the \texttt{pytabkit}
+    restoration of the best state --- a common regime, which
+    prevents differences of training schedule from being
+    confounded with differences of architecture. Exceptions:
+    TabNet keeps the optimizer of the \texttt{pytorch-tabnet}
+    package (Adam), with a StepLR schedule (step 50, factor 0.9)
+    and early stopping on the evaluation metric (AUC in binary
+    classification; log-loss and RMSE in the other tasks)
+    (\texttt{src/\allowbreak models/\allowbreak tabnet\_\allowbreak model.\allowbreak py});
+    STab adds a linear warm-up and ReduceLROnPlateau to AdamW; and
+    RealMLP keeps the schedule of the \texttt{pytabkit}
     package (256 epochs, additive patience), because the package's
     tuned defaults are themselves the object of the model's claim.
   \item \textbf{Isolation and operational robustness.} Each
@@ -440,7 +462,9 @@ eliminating that classical leakage path:
     \citep{prokhorenkova2018}.
   \item \textbf{Deep learning:} standardization of the numeric
     columns and one-hot encoding of the categoricals with a cap of
-    50 categories per column. The cap is necessary to avoid
+    50 categories per column, all as continuous inputs, so the
+    native categorical embeddings of FT-Transformer and TabM are not
+    used. The cap is necessary to avoid
     dimensional explosion: without it, the
     \texttt{amazon\_\allowbreak employee} dataset would reach
     roughly 11{,}000 to 14{,}000 columns in the training splits
@@ -478,13 +502,13 @@ indicate the optimization direction).}
 \toprule
 Task & Primary & Secondary & Rationale for the primary \\
 \midrule
-Binary (10) & ROC-AUC ($\uparrow$) & KS, log-loss, F1, accuracy &
+Binary (10) & ROC-AUC ($\uparrow$) & \begin{tabular}[t]{@{}l@{}}KS, log-loss, F1,\\classification accuracy\end{tabular} &
   \begin{tabular}[t]{@{}l@{}}independent of threshold and prevalence\\
   (grid up to 16:1); what the threshold hides\\
   is left to Section~\ref{sec:fund-metricas-clf}\end{tabular} \\
 \addlinespace
 Multiclass (3) & log-loss ($\downarrow$) &
-  \begin{tabular}[t]{@{}l@{}}macro-F1, weighted F1,\\OvR-AUC, accuracy\end{tabular} &
+  \begin{tabular}[t]{@{}l@{}}macro-F1, weighted F1,\\OvR-AUC,\\classification accuracy\end{tabular} &
   \begin{tabular}[t]{@{}l@{}}proper scoring rule that scales to $K$\\
   classes without arbitrary aggregation\\
   (multiclass Brier and the spherical score\\
@@ -499,7 +523,9 @@ Regression (5) & RMSE ($\downarrow$) & MAE, $R^2$ &
 \end{tabular}
 \end{table}
 
-Four observations complete the picture. First, accuracy is
+Four observations complete the picture. First, classification
+accuracy (the metric; elsewhere in this text, ``accuracy'' means
+predictive performance on each task's primary metric) is
 misleading under imbalance --- a trivial classifier ``gets'' 94\% on
 a 16:1 dataset --- and discards all probabilistic information, which
 is precisely one of the axes that distinguish the families; it is
@@ -573,14 +599,18 @@ Chapter~\ref{chap:benchmark} reports both criteria; the record is in
     contiguous intervals in rank order, with every internal pair
     less than the CD apart.
   \item \textbf{Pairwise Wilcoxon signed-rank with Holm correction}
-    (exact method for $N \le 25$ without ties), complementing the
+    (exact null distribution, which the pinned \texttt{scipy} uses
+    up to $N = 50$ without ties), complementing the
     Nemenyi with the \emph{magnitudes} of the differences.
     \textbf{Declared limitation:} with $N=5$ regression datasets,
     the smallest attainable two-sided p-value is
     $2 \cdot (1/2^5) = 0.0625$ --- rejection at $\alpha = 0.05$ is
     mathematically impossible, and after Holm all p-values saturate
     at 1.0. Regression conclusions therefore rest on ranks and
-    effect sizes, and are read as descriptive.
+    effect sizes, and are read as descriptive. In binary
+    classification ($N=10$) the floor is $2/2^{10}$, which Holm over
+    the 91 pairs of the 14 models lifts to 0.178, so no binary pair
+    can reject after correction either.
   \item \textbf{Effect size:} Cohen's $d$ in the paired variant
     ($d_z$), the correct form for the repeated-measures design (the
     same datasets evaluate all models).
@@ -657,12 +687,15 @@ complementary analyses complete the protocol:
     conclusion.
   \item \textbf{Learning curves (RQ1).} Six representative models
     re-trained on growing slices of the development partition (from
-    500 samples to the available total; 3 seeds; 5 datasets), with
+    500 samples to the available total, or to 32{,}000 for TabPFN
+    where the next size exceeds its 50{,}000-row context; 3 seeds;
+    5 datasets), with
     hyperparameters fixed at the values selected for the full
     dataset and the same hold-out as the benchmark --- isolating the
     effect of sample size at fixed capacity. The hyperparameter
-    reuse is declared as a limitation: re-optimizing per size would
-    shift absolute levels, not the direction of the crossovers.
+    reuse is declared as a limitation: it may disfavor models whose
+    optimal configuration varies strongly with $n$, and no
+    re-optimization per size was run.
   \item \textbf{Evaluation of the decision framework (LODO; RQ2).}
     The family recommender from meta-features is evaluated by
     leave-one-dataset-out, with a normalized regret metric against
@@ -684,7 +717,8 @@ complementary analyses complete the protocol:
 \label{sec:met-reprodutibilidade}
 
 All experiments run on a single machine: an NVIDIA RTX 5080 GPU
-(16~GB of VRAM) and 32~GB of RAM. TabFM runs on the PyTorch backend
+(16~GB of VRAM), 32~GB of RAM and an AMD Ryzen 7 9800X3D CPU
+(8 cores, 16 threads), on which the GBDTs serve using all threads. TabFM runs on the PyTorch backend
 in bf16 precision, with the library pinned by commit at release
 v1.0.1 and the weights of the \texttt{tabfm-1.0.0-pytorch}
 checkpoint \citep{tabfm2026}; the hardware is declared because it
@@ -702,7 +736,11 @@ Reproducibility rests on six mechanisms:
     against silent changes of the datasets.
   \item \textbf{Versioned configurations} (\texttt{configs/*.yaml}):
     OpenML identifiers and versions, budgets, partitions, and
-    metrics are configuration artifacts, not constants in the code.
+    metrics. Some parameters recorded there (TabPFN's context cap
+    and number of subsamples, the networks' patience, epochs and
+    batch size, the search's sampler and pruner) are not read by
+    the code: the effective values are defaults fixed in the
+    wrappers and in the tuner, equal to those of the YAML.
   \item \textbf{Dependencies with pinned versions}, including the
     exact commit of research packages installed directly from
     repositories.
@@ -887,10 +925,14 @@ known limitations and the decisions taken in response to them.
     and that the foundation models' context dependence has the
     expected sense --- it grows with the context --- (TabPFN: 840
     $\mu$s/row on the smallest
-    dataset, 45{,}578 on the largest). The numbers do not transfer
-    to single-row online serving or to other hardware; what
-    transfers --- and is what the conclusions use --- are the
-    orders of magnitude between families.
+    dataset, 45{,}578 on the largest, where its training split
+    exceeds 50{,}000 rows and 4 subsampled ensembles of 8 members
+    are averaged). The numbers do not transfer to single-row online
+    serving or to other hardware; what transfers --- and is what the
+    conclusions use --- are the orders of magnitude between
+    families. Hardware sensitivity was not measured, and cost is
+    measured in time only, with no measurement of energy or
+    monetary cost.
   \item \textbf{Learning curves with fixed hyperparameters.}
     Reusing the full-dataset hyperparameters on all slices isolates
     the size effect at fixed capacity, but may disfavor models
@@ -904,6 +946,11 @@ known limitations and the decisions taken in response to them.
     extends the regression validation to additional datasets of the
     OpenML-CTR23 suite \citep{fischer2023} precisely to test the
     sensitivity to this delimitation.
+    \item \textbf{Bayesian reading criteria fixed after the analysis
+    began.} The ROPE radius and the two decision cutoffs were fixed
+    after the analysis of the results had begun, not pre-registered,
+    and both are reported with a sensitivity sweep
+    (Chapter~\ref{chap:benchmark}).
   \item \textbf{Construct validity.} Threshold-free primary metrics
     and an explicit multi-criteria framework reduce the risk of
     optimizing an inadequate proxy, but any scalar metric

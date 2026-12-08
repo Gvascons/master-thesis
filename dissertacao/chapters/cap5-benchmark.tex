@@ -117,7 +117,9 @@ inferência são fixadas a priori, nunca ajustadas aos nossos dados: o
 teto de contexto de 50 mil linhas é o limite nativo do TabPFN,
 espelhado por nós no TabFM (cujo default de biblioteca é sem teto), e o
 \emph{ensemble} de 8 membros é igualmente escolha nossa fixa (o default
-do TabFM é 32), como declara a Seção~\ref{sec:met-protocolo}.
+do TabFM é 32; no TabPFN, 4 desses \emph{ensembles} sobre subamostras
+quando o \emph{split} de treino excede o teto), como declara a
+Seção~\ref{sec:met-protocolo}.
 
 \hdrshort{Ato I --- o empate estatístico}
 \section{Ato I --- o empate estatístico do núcleo de 11 modelos}
@@ -171,7 +173,7 @@ declarados, porque duas convenções coexistem: esta análise usa a
 posteriores em que a região é a mais provável, tipicamente com corte
 0,95. Com ROPE de $\pm$0,01 de AUC, \textbf{8 dos 10} modelos
 não-líderes do núcleo têm $E[\theta_{\mathrm{ROPE}}] > 0{,}5$ frente
-ao líder de rank (TabPFN) --- um deles, o MLP, exatamente na barra
+ao líder de rank (TabPFN) --- um deles, o MLP, logo acima da barra
 (0,508). Na convenção de Benavoli a contagem no corte 0,5 é a mesma,
 mas no corte estrito de 0,95 apenas \textbf{3 dos 10} a atingem ---
 XGBoost (0,999), LightGBM (0,992) e CatBoost (0,957), os três GBDTs
@@ -223,7 +225,9 @@ margem de acurácia que a sustente.
 
 Uma delimitação honesta antes de prosseguir: o empate é estabelecido na
 classificação binária, a única tarefa com $N$ suficiente ($N{=}10$) para
-que os instrumentos operem com poder útil. Na regressão, $N{=}5$ impõe
+que o teste omnibus e o instrumento bayesiano operem com poder útil (o
+Wilcoxon par a par com correção de Holm não pode rejeitar sobre 55 ou
+91 pares). Na regressão, $N{=}5$ impõe
 um piso combinatório ao p-valor do teste de Wilcoxon pareado (0,0625 ---
 nenhuma comparação pode cruzar o limiar convencional de 5\% ali, por
 aritmética, não por ausência de efeito); na multiclasse, $N{=}3$ reduz
@@ -327,8 +331,8 @@ Seção~\ref{sec:met-protocolo}), os
 GBDTs pagam de 104~s (LightGBM) a 646~s (CatBoost) pelo ciclo completo de
 busca; o DL tipo-MLP paga de 1.117~s (MLP) a 2.242~s (TabM); e a atenção
 pesada chega a 9.831~s (SAINT) e 14.622~s (STab) --- duas ordens de
-magnitude acima dos GBDTs mais baratos, para, como visto no Ato~I, não
-sair do empate (a tabela consolidada de custos está no
+magnitude acima dos GBDTs mais baratos, para, como visto no Ato~I,
+não ser separada deles pelo \emph{post-hoc} (a tabela consolidada de custos está no
 Apêndice~\ref{app:tabelas}). Os \emph{foundation models} pagam zero. Esse eixo raramente
 aparece nos benchmarks da literatura, mas é o que o praticante paga a
 cada reajuste do modelo em produção.
@@ -363,14 +367,15 @@ inferência bayesiana que calcula a média de 64 passadas estocásticas; o
 dos \emph{foundation models}, de carregar o conjunto de treino como contexto a
 cada predição. A ressalva de regime merece ênfase: essas razões
 descrevem o serviço em lote amortizado no
-hardware declarado no Capítulo~\ref{chap:metodologia}; o serviço online
-de linha única estreita as diferenças --- mas não as ordens de
-magnitude. Os fatores medidos são TabPFN $22.473\times$ e TabFM
+hardware declarado no Capítulo~\ref{chap:metodologia}; espera-se que o
+serviço online de linha única estreite as diferenças, mas ele não
+foi medido aqui. Os fatores medidos são TabPFN $22.473\times$ e TabFM
 $131.097\times$
 o XGBoost no \texttt{adult} --- e a razão TabFM/XGBoost varia com o
 conjunto, de
 $3.079\times$ (\texttt{credit\_g}) a $247.402\times$
-(\texttt{cardiovascular\_\allowbreak disease}) na medição multiconjunto
+(\texttt{cardiovascular\_\allowbreak disease}) na medição multiconjunto,
+que cobre três conjuntos, o \texttt{adult} e os dois controles
 (\texttt{results/\allowbreak latency/\allowbreak latency\_\allowbreak multi.csv}),
 razão pela qual nenhum fator único deve ser citado sem o conjunto.
 
@@ -384,7 +389,8 @@ Tabela~\ref{tab:app-custos}: LightGBM 0,66~s,
 XGBoost 0,69~s, TabPFN 1,35~s), que se estreita
 para \{XGBoost, TabPFN\} no eixo de latência. Sobre AUC média em vez
 de rank, as fronteiras mudam de composição: a de treino ganha o
-CatBoost, e a de latência perde o TabPFN. \textbf{Todo o
+CatBoost, e a de latência troca o TabPFN pelo CatBoost, ficando
+\{CatBoost, XGBoost\}. \textbf{Todo o
 aprendizado profundo clássico é dominado} em ambos os cruzamentos. A
 Figura~\ref{fig:cap5-pareto} apresenta o retrato completo, já com os
 14 modelos, nos dois planos; na grade completa do painel de treino, a
@@ -483,12 +489,13 @@ causas testadas. E o TabPFN combina, dentro do núcleo e considerando as três t
 em conjunto, o melhor rank médio com o melhor rank no pior caso entre os 17
 conjuntos em que opera --- em nenhum deles cai ao fundo da tabela, um
 atributo que o rank médio sozinho não captura (em classificação
-isolada, o pior caso do XGBoost é igual ou melhor).
+isolada, o pior caso do XGBoost é igual ou melhor que o do TabPFN).
 
 Nenhuma das análises anteriores responde à pergunta mais frequente do
 praticante: ``com \emph{meu} volume de dados, quem vence?''. As curvas
 de aprendizado --- 6 modelos $\times$ 5 conjuntos $\times$ 3 sementes,
-varrendo de 500 amostras ao \emph{pool} completo --- dão forma a esse eixo. A
+varrendo de 500 amostras ao \emph{pool} completo, com o TabPFN limitado
+a 32 mil em três conjuntos --- dão forma a esse eixo. A
 Figura~\ref{fig:cap5-curvas} apresenta a varredura completa: cada painel
 nomeia sua métrica e direção, as bandas são $\pm$1 desvio-padrão sobre as
 sementes, e um cruzamento é o ponto em que a curva de uma família cruza
@@ -498,7 +505,9 @@ permanentemente a da outra.
 \centering
 \includegraphics[width=\linewidth]{images/learning_curves_diss.pdf}
 \caption[Curvas de aprendizado --- 6 modelos, 5 conjuntos]{Curvas de aprendizado de 6 modelos em 5 conjuntos, de 500
-amostras ao \emph{pool} completo (3 sementes).}
+amostras ao \emph{pool} completo (o TabPFN para em 32 mil no
+\texttt{higgs}, no \texttt{jannis} e no \texttt{year\_\allowbreak
+prediction}; 3 sementes).}
 \label{fig:cap5-curvas}
 \end{figure}
 
@@ -507,7 +516,8 @@ GBDTs e DL existe, mas é específico por conjunto --- em 3 dos 5
 conjuntos varridos o DL ultrapassa os GBDTs e não devolve a
 liderança (\texttt{higgs} e \texttt{jannis} pelo TabM;
 \texttt{year\_\allowbreak prediction} apenas pelo RealMLP, por
-${\sim}0{,}8\%$ de RMSE a partir de $n{=}1.000$ --- margem não
+0,4\% a 1,4\% de RMSE a partir de $n{=}1.000$ (0,8\% no \emph{pool}
+completo) --- margem não
 visível na escala da figura, e as demais curvas de DL nesse painel
 refletem o alvo não padronizado declarado no
 Capítulo~\ref{chap:metodologia}; sem ele, a contagem é 2 de 4);
@@ -599,8 +609,8 @@ separam vizinhos de rank dentro do núcleo de 11 na mesma tabela
 no \texttt{covertype}: o conjunto tem 581 mil linhas e o protocolo o
 subamostra a 100 mil (teto fixado antes da entrada dos \emph{foundation
 models} e idêntico para os 14 modelos); a vitória do TabFM vale nesse
-regime, e não medimos o que os modelos ajustados alcançariam com a
-base completa --- o teto é justificado no
+regime, e não medimos o que os modelos ajustados alcançariam com o
+conjunto completo --- o teto é justificado no
 Capítulo~\ref{chap:metodologia} por viabilidade e paridade. E o TabPFN, por sua vez,
 consolida-se como o vice consistente da grade (ranks médios
 4,2/2,5/3,0 nas três tarefas): o resultado não se restringe a um
@@ -634,7 +644,10 @@ XGBoost, a convenção de Benavoli põe 0,67 da probabilidade posterior
 em superioridade do TabFM (0,33 na equivalência; massa posterior
 esperada da equivalência $E[\theta]=0{,}40$), e contra o CatBoost a
 região modal é a de
-equivalência --- consistência, sem separação estatística decisiva. Três condições de
+equivalência --- consistência, sem separação estatística decisiva. Os
+testes de Wilcoxon par a par com correção de Holm não rejeitam nenhum
+par, e nenhum poderia: com $N{=}10$ o menor p-valor bilateral é
+$2/2^{10}$, que o Holm sobre 91 pares eleva a 0,178. Três condições de
 contorno adicionais são declaradas: na regressão, $N{=}5$ põe o piso do
 p-valor de Wilcoxon em 0,0625 (piso combinatório --- nenhum resultado
 pode ser ``significativo a 5\%'' ali); um dos cinco conjuntos de
@@ -667,7 +680,7 @@ acurácia é o pior modelo da grade em latência de serviço ---
 mais em contextos maiores, chegando a ${\sim}394$~ms/linha no
 \texttt{year\_\allowbreak prediction} com \emph{ensemble} completo
 (medição da fronteira do Capítulo~\ref{chap:destilacao},
-\texttt{pareto.csv}); na medição multiconjunto, a razão
+\texttt{pareto.csv}); na medição sobre três conjuntos, a razão
 TabFM/XGBoost vai de $3.079\times$ a $247.402\times$ --- de 3,5 a
 5,4 ordens de magnitude, conforme o conjunto. A pergunta de decisão mudou de natureza: não é
 mais ``qual família vence?'', e sim ``\emph{a latência do foundation
@@ -695,9 +708,9 @@ pede explicação. Sob protocolo uniforme com orçamento de ajuste
 fixado por família, as alegações não se reproduzem nas nossas
 reimplementações, neste protocolo --- com a ressalva,
 declarada no Capítulo~\ref{chap:metodologia}, de que o TabKAN é
-reimplementação própria (AdamW em mini-lotes em lugar do L-BFGS
-original) e o KAN teve normalização e faixa de \emph{grid}
-adaptadas: um desempenho fraco de modelo reimplementado confunde a
+reimplementação própria, o KAN teve normalização e faixa de
+\emph{grid} adaptadas, e os dois foram treinados com AdamW em
+mini-lotes em lugar do L-BFGS original: um desempenho fraco de modelo reimplementado confunde a
 qualidade do método com a da implementação, e a conclusão vale para o
 protocolo desta grade. Uma explicação compatível, não testada aqui, é
 que as comparações originais usaram \emph{baselines} subajustados ---
@@ -709,8 +722,8 @@ subajustada favorece quem treina mais rápido. Até onde alcança nossa verifica
 datada de novidade, este é o primeiro teste da família contra a grade
 completa GBDT/DL/foundation-model em um benchmark tabular multicritério;
 as avaliações independentes anteriores
-\citep{poeta2024,kancritical2024} comparam KANs apenas contra MLPs e não
-medem eixos de custo. A contraparte de engenharia merece registro
+\citep{poeta2024,kancritical2024} comparam KANs apenas contra MLPs e
+medem custo de treino ou FLOPs, mas não latência de serviço. A contraparte de engenharia merece registro
 simétrico: ambas habitam o \emph{tier} rápido de latência (2,3--3,1~\us/linha)
 --- \textbf{o problema é o desempenho, não o
 custo}.
@@ -810,11 +823,11 @@ assim como o TabPFN a perde no \texttt{adult}
 \emph{foundation models} não é, portanto, um domínio uniforme: é uma
 soma de vitórias locais grandes e derrotas locais reais.
 
-As três hipóteses mecanicistas pré-registradas \textbf{não foram
-confirmadas} nos critérios datados --- o rótulo estatístico honesto,
-já que nenhum dos testes atinge significância para rejeitar na
-direção oposta --- e o registro desses negativos é tão
-informativo quanto a confirmação. H-C2 (o ganho concentra-se na baixa
+As três hipóteses mecanicistas pré-registradas foram
+\textbf{refutadas pelos critérios registrados} (sem maioria
+significativa para H-C2 e H-C3; $\rho \geq 0$ para H-C4), e nenhum
+dos testes rejeita a hipótese nula na direção oposta; o registro desses
+negativos é tão informativo quanto a confirmação. H-C2 (o ganho concentra-se na baixa
 margem do XGBoost) falha como padrão universal: 5/10 binárias para o
 TabPFN e 7/10 para o TabFM, sinais não significativos --- embora o
 retrato direcional exista
@@ -829,8 +842,8 @@ $+266$ por 1.000 instâncias minoritárias, contra $-10$ na majoritária
 --- mas não generaliza para a população. E H-C4 (a vantagem decresce
 com o tamanho do \emph{pool}, como sugeriria o pré-treino em tabelas
 de até 16.384 linhas --- embora a inferência aceite contextos de até
-50 mil (Seção~\ref{sec:fund-fm})) não se
-confirma, com sinal descritivo \emph{contrário} no agregado: a
+50 mil (Seção~\ref{sec:fund-fm})) é refutada ($\rho \geq 0$),
+com sinal descritivo \emph{contrário} no agregado: a
 correlação de Spearman entre
 tamanho do \emph{pool} e vantagem é $+0{,}14$ (TabPFN) e $+0{,}26$
 (TabFM), não significativas (restrita às binárias, a vantagem de AUC
@@ -839,8 +852,8 @@ $p=0{,}060$, também não significativa --- a mistura de métricas entre
 tarefas é parte do que o agregado dilui) --- descritivamente, o maior saldo está no
 \texttt{jannis} (o 5\textordmasculine\ maior conjunto da grade), mas os postos seguintes são
 de um conjunto médio e um pequeno (\texttt{magictelescope},
-\texttt{phoneme}): a leitura que os dados sustentam é que a vantagem
-\emph{não encolhe} com o tamanho, não que cresça com ele. O
+\texttt{phoneme}): os dados não mostram a vantagem encolhendo com o
+tamanho, e tampouco a mostram crescendo. O
 receio natural de que o \emph{foundation model} só brilhe no regime de
 poucos dados não encontra apoio aqui.
 
@@ -858,8 +871,8 @@ minoritária salta de 0{,}032 (XGBoost) para 0{,}214 (TabPFN) e 0{,}298
 (TabFM) --- o XGBoost detecta 3 em cada 100 pedidos que deveriam ser
 negados; o TabFM, 30 --- ao preço de alguma precisão na classe
 minoritária (0{,}706 do XGBoost contra
-0{,}621): numa aplicação em que o falso negativo é o erro caro, a
-diferença que a acurácia não vê é a que importa. E no
+0{,}621 do TabFM): numa aplicação em que o falso negativo é o erro caro, a
+diferença que a acurácia de classificação não vê é a que importa. E no
 \texttt{telco\_\allowbreak customer\_\allowbreak churn} a escolha da métrica
 \emph{inverte o veredito}: o TabFM perde a franja no McNemar e perde em
 acurácia (0{,}771 contra 0{,}801), mas tem o maior recall de minoritária
@@ -918,10 +931,9 @@ concordam em ${\ge}93{,}6\%$ dos casos (mediana; H-C1 confirmada); a
 diferença de rank nasce de uma franja disputada que o TabFM vence de
 forma esmagadora em alguns conjuntos e perde em outros, e as três
 explicações mecanicistas pré-registradas --- margem baixa, classe
-minoritária, poucos dados --- não foram confirmadas nos critérios
-datados, a última com sinal descritivo contrário no agregado: a
-vantagem não encolhe nos
-conjuntos grandes.}
+minoritária, poucos dados --- foram refutadas pelos critérios
+registrados, a última com sinal descritivo contrário no agregado e
+sem significância em nenhuma direção.}
 
 \section{Síntese do capítulo}
 \label{sec:cap5-sintese}
@@ -958,7 +970,7 @@ franja pequena de discordâncias que o TabFM vence em alguns conjuntos
 e perde em outros (no \texttt{telco}, sob a ressalva de
 pré-processamento do Capítulo~\ref{chap:metodologia}), e as três
 explicações pré-registradas para a
-vantagem não foram confirmadas.
+vantagem foram refutadas pelos critérios registrados.
 
 \textbf{Em custo, o empate nunca existiu.} Modelos praticamente
 equivalentes em acurácia (no critério brando) diferem em até cerca de

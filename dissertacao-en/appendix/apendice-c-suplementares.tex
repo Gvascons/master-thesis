@@ -451,15 +451,20 @@ rows) were fixed on 2026-07-20, after an interim reading on 15
 datasets (11 positives, $p=0.059$), and the population was completed
 to 20. Treating the two readings as a two-stage sequential design
 (nominal 5\% level at each): the procedure's global type~I error is
-0.0283; the stage-ordered adjusted $p$-value for 16/20 is 0.0189;
-the extension alone gave 5 positives out of 5 ($p=0.03125$); the
+0.0283, below the nominal 5\% because the exact sign test's
+attainable levels at the two stages are 0.0176 and 0.0207; the
+stage-ordered adjusted $p$-value for 16/20 is 0.0189;
+the five datasets added after the interim reading gave 5 positives
+out of 5 ($p=0.03125$); the
 Bonferroni upper bound with two readings is 0.0118
 (\texttt{scripts/\allowbreak interim\_\allowbreak sequencial.py}).
 Execution deviations recorded in dated addenda in the design
-document: a 50{,}000-row cap on the teacher's context (mirroring the
-benchmark); block prediction under VRAM constraints; failure-tolerant
-chaining; inherited hyperparameters in place of per-student Optuna
-(cost measured by the re-tuning of the 20, addendum of 2026-11-12,
+document: a 50{,}000-row cap on the teacher's context (a single
+random subsample, not the benchmark wrapper's 4 averaged
+subsamples); block prediction under VRAM constraints;
+failure-tolerant chaining. Also declared, but not as an addendum:
+inherited hyperparameters in place of per-student Optuna (cost
+measured by the re-tuning of the 20, addendum of 2026-11-12,
 executed on 2026-11-17); the mixture variant executed only at
 $\lambda{=}0.8$; the MUNGE transfer set not executed. The
 dataset-identity corrections (\texttt{diamonds}/\texttt{kin8nm};

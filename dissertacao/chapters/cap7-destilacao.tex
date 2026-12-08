@@ -207,7 +207,11 @@ produz CRPS 0,524 contra 0,069 do professor TabPFN, com cobertura de
 16,3\% a nominal de 80\%
 (\texttt{results/\allowbreak distillation/\allowbreak tabfm\_\allowbreak spread.\allowbreak csv}). Ambos os professores
 operam com \emph{ensemble} de inferência de 8 membros e contexto limitado a
-50 mil linhas --- as mesmas políticas do benchmark; para o TabFM, 8
+50 mil linhas. Quando o conjunto de ajuste passa de 50 mil linhas, o
+professor TabPFN se condiciona a uma única subamostra aleatória de 50
+mil (\texttt{scripts/\allowbreak distill.py}), e não às 4 subamostras
+promediadas do \emph{wrapper} do benchmark
+(Seção~\ref{sec:met-modelos}). Para o TabFM, 8
 membros mostraram-se equivalentes (medição registrada no wrapper versionado
 \texttt{src/\allowbreak models/\allowbreak tabfm\_\allowbreak model.\allowbreak py}) em acurácia ao \emph{default} de 32 da
 biblioteca, a um quarto do custo (medição no \texttt{adult}).
@@ -231,7 +235,14 @@ intervalos ficam estreitos demais). Os rótulos são
 mantidos em cache uma única vez por par (conjunto, professor) e reutilizados por
 todas as variantes de aluno --- o custo dominante do \emph{pipeline} é pago
 uma vez. Todos os alunos herdam os hiperparâmetros ajustados do \emph{baseline}
-correspondente no benchmark: a capacidade fica fixa. É preciso dizer
+correspondente no benchmark (desvio do ajuste por Optuna de cada aluno sobre os alvos de
+destilação previsto no pré-registro, declarado no
+Apêndice~\ref{app:suplementares} e cujo custo é medido pelo reajuste
+da Seção~\ref{sec:destil-retune}): a capacidade fica fixa. Nos quinze conjuntos CTR23,
+fora da grade do benchmark, um XGBoost é antes ajustado nos rótulos
+verdadeiros sob o protocolo do benchmark (100 tentativas, validação
+interna de 3 dobras), e os dois braços herdam os seus
+hiperparâmetros. É preciso dizer
 com precisão o que esse controle iguala e o que não iguala: entre o
 controle quantílico e o aluno destilado mudam o alvo \emph{e a função
 de perda} (\emph{pinball} nativa no controle; erro quadrático
@@ -391,8 +402,10 @@ partições são idênticas às do benchmark --- \emph{hold-out} fixo de
 20\% (semente 42) que nenhuma etapa de seleção jamais observa --- com
 três sementes de aluno em todo o estudo (uma reexecução com dez
 sementes dos alunos TabPFN nos 20 conjuntos confirma o veredito;
-Seção~\ref{sec:destil-robustez}). O hardware é a mesma
-RTX~5080 (16~GB) dos capítulos anteriores; os tetos de VRAM são
+Seção~\ref{sec:destil-robustez}). O hardware é o mesmo dos
+capítulos anteriores: os professores rodam na GPU RTX~5080 (16~GB),
+e os alunos GBDT servem na CPU AMD Ryzen 7 9800X3D
+(Seção~\ref{sec:met-reprodutibilidade}); os tetos de VRAM são
 tratados como medições, não como incômodos, e reaparecem como achado
 na Seção~\ref{sec:destil-fronteira}.
 \end{sloppypar}
@@ -439,14 +452,16 @@ confirmatório da manchete --- o teste de sinal --- e a regra de
 elegibilidade da extensão (conjuntos da suíte CTR23 com 3 a 100 mil
 linhas) foram fixados \emph{após} uma leitura
 intermediária do quadro em 15 conjuntos (11 retenções positivas,
-sinal $p=0{,}059$), e a população foi então completada para 20. Um
+sinal $p=0{,}059$), e a população foi então completada para 20 (o
+pré-registro previa de 8 a 10 conjuntos de extensão). Um
 desenho com leitura intermediária infla o erro tipo~I; tratado como
 sequencial em dois estágios, o $p$-valor do resultado final passa de
 0,006 para aproximadamente \textbf{0,019}, e é este o valor
 confirmatório --- o ajuste ordenado por estágios é adotado sobre o
 limite de Bonferroni, menor (0,0118), porque respeita a ordem em que
 as duas leituras de fato ocorreram, uma escolha conservadora (o
-cálculo completo --- erro global, extensão isolada,
+cálculo completo --- erro global, conjuntos acrescentados após a
+leitura intermediária,
 limite de Bonferroni --- está no Apêndice~\ref{app:suplementares}).
 A Tabela~\ref{tab:destil-hipoteses} lista cada hipótese e análise do
 capítulo, o seu estatuto de registro e o veredito.
@@ -463,12 +478,12 @@ Apêndice~\ref{app:suplementares}.}
 \toprule
 Código & O que afirma & Antes de ler? & Veredito \\
 \midrule
-H1 (ponto) & aluno pontual retém $\geq$50\% do gap de RMSE em
-$\geq$3/5 & sim & refutada (0/5 centrais com retenção $\geq$50\%;
+H1 (ponto) & aluno pontual retém $\geq$50\% do gap de RMSE sobre o
+GBDT em $\geq$3/5, a $\leq$10~\us/linha & sim & refutada (0/5 centrais com retenção $\geq$50\%;
 descritivamente, vence o controle em 4/20) \\
 \addlinespace[2pt]
-H2 (distribuição) & destilado vence o controle em CRPS, com cobertura
-a $\pm$5~p.p. & sim & não confirmada como conjunção: cláusula de
+H2 (distribuição) & destilado vence o controle em CRPS, com PICP80 e
+PICP90 a $\pm$5~p.p. & sim & não confirmada como conjunção: cláusula de
 CRPS sustentada (16/20); cláusula de cobertura não atendida
 (10/20) \\
 \addlinespace[2pt]
@@ -519,7 +534,7 @@ denominador da retenção) é quase $6\times$ o do TabPFN no
 muda: somente as duas células destiladas do \texttt{california}
 (\emph{soft} e \emph{mixture})
 superam o controle, com melhor retenção intra-pipeline de 0,11
-(california/misto), e as oito células restantes ficam no nível do
+(california/misto), longe dos 50\% que a H1 exige, e as oito células restantes ficam no nível do
 controle ou abaixo. Em \emph{pool} completo, um GBDT ajustado extrai dos
 rótulos brutos tanta acurácia pontual quanto das opiniões do professor
 sobre eles.
@@ -562,8 +577,9 @@ quadro, e a varredura de \emph{pool} mostra que o ganho residual é um
 fenômeno de poucos dados ($n \leq 800$ no \texttt{wine\_quality};
 resíduo marginal de $+0{,}005$ no \texttt{california}$^\dagger$ em
 $n{=}2.000$) em alguns conjuntos apenas.
-H1 é refutada; o que o professor sabe sobre a \emph{média} o aluno
-aprende sozinho dos dados.
+H1 é refutada: nos tamanhos de \emph{pool} realistas, as médias do
+professor nada acrescentam ao que um GBDT ajustado aprende dos
+rótulos brutos.
 
 \hdrshort{A destilação distribucional transfere parte}
 \section{A destilação distribucional transfere parte da vantagem de
@@ -827,8 +843,9 @@ curvas de confiabilidade da Seção~\ref{sec:destil-oof}
 cláusula de H2, porém, recebe aqui o veredito explícito que a paridade
 com as refutações exige: a exigência pré-registrada de cobertura a
 $\pm 5$~p.p.\ do nominal \textbf{não é cumprida} pelo aluno destilado
-puro --- o PICP80 fica dentro da faixa em 10 dos 20 conjuntos (e em 2
-dos 5 centrais) --- de modo que H2 é confirmada apenas na cláusula de
+puro --- o PICP80 fica dentro da faixa em apenas 10 dos 20 conjuntos
+(e em 2 dos 5 centrais; o PICP90, medido só nos cinco centrais, também
+em 2 de 5) --- de modo que H2 é confirmada apenas na cláusula de
 CRPS; o remédio é medido no piloto conformal
 (Seção~\ref{sec:destil-oof}), que conserta a cobertura --- no critério
 de a distância ao nominal diminuir --- em 5/5 conjuntos no braço
@@ -978,7 +995,7 @@ duplicação de contexto é desproporcionalmente cara em GPUs de 16~GB.
 \sectionmark{Por que rotular \emph{out-of-fold}}
 \label{sec:destil-oof}
 
-A literatura de classificação \citep{pocketfm2026} estabelece que
+A literatura de classificação \citep{pocketfm2026} adota e defende que
 rótulos do professor \emph{in-sample} colapsam em direção ao one-hot e
 devem ser evitados. A regressão, mostramos, se comporta de outro modo
 --- e a diferença só aparece quando o confundidor é removido. Nossa
@@ -1026,8 +1043,9 @@ inteira. No \texttt{california\_\allowbreak housing}$^\dagger$,
 o controle de rótulos verdadeiros satura em sobrecobertura extrema e o
 professor exibe a forma em S de caudas mal calibradas, enquanto o
 aluno destilado é o mais próximo da diagonal; no \texttt{cpu\_activity},
-os três sistemas são bem calibrados e o destilado permanece
-competitivo. A transferência de curvas com reparo por ordenação atua
+as três curvas ficam próximas da diagonal, embora o intervalo central
+de 80\% do controle cubra só 0,72, fora da faixa de $\pm$5~p.p.\ da
+H2, e o destilado permanece competitivo. A transferência de curvas com reparo por ordenação atua
 como regularizador de calibração, não como cópia --- e uma ablação
 dedicada isola o componente: o reparo melhora ou empata o CRPS em 20
 de 20 conjuntos nos dois braços --- melhora estrita em 20 de 20 no
@@ -1059,14 +1077,16 @@ destilado tem o menor desvio médio da diagonal entre os três sistemas
 --- mas, no critério de cobertura do intervalo central, ele
 \emph{subcobre} (PICP80 de 0,596, contra sobrecobertura de
 0,951 do professor): ``mais bem calibrado'' vale no primeiro
-critério, não no segundo, e é o passo conformal que fecha a cobertura
-(com a ressalva do $^\dagger$: ali o alvo é binarizado, e
+critério, não no segundo, e é o passo conformal do piloto que leva
+a cobertura para perto do nominal (de 0,590 para 0,795;
+Apêndice~\ref{sec:app-pilot-conformal}; com a ressalva do $^\dagger$: ali o alvo é binarizado, e
 ``calibração'' é a de uma Bernoulli).
 
 Resta a objeção simétrica: se o ganho fosse \emph{apenas} calibração,
 uma correção conformal barata sobre o controle de rótulos verdadeiros
 o alcançaria. Um piloto declarado (5 conjuntos, 3 sementes,
-\emph{split-conformal} por quantil nos dois braços) responde que não:
+\emph{split-conformal} por quantil nos dois braços, sem a correção de
+amostra finita) responde que não:
 a conformalização conserta a cobertura --- no critério de a distância
 ao nominal diminuir --- em 5/5 conjuntos no braço \emph{soft} e 3/5 no
 \emph{hard} (as exceções: o california-\emph{hard}, que já sobrecobria
@@ -1075,8 +1095,11 @@ PICP80 de $8{,}06$ para $9{,}63$~p.p., e o cps88wages-\emph{hard},
 que já estava a menos de 1~p.p.\ do nominal e se move menos de
 1~p.p.), mas
 move o CRPS em menos de 1\% --- a vantagem de forma do destilado
-sobrevive intacta à correção. Conformalização compra calibração;
-destilação compra forma (Apêndice~\ref{sec:app-pilot-conformal}).
+sobrevive intacta à correção. No braço destilado, os rótulos do
+professor cobrem também o \emph{split} de calibração, o que enfraquece
+a permutabilidade. Dentro do piloto, conformalização compra
+calibração; destilação compra forma
+(Apêndice~\ref{sec:app-pilot-conformal}).
 
 \hdrshort{E1 --- \emph{baselines} distribucionais clássicos}
 \section{E1 --- \emph{baselines} distribucionais clássicos: o nativo forte
@@ -1505,8 +1528,8 @@ professores}
 O padrão consistente ao longo de 20 conjuntos, dois professores, duas
 famílias de aluno e três ablações (com a evidência distribucional
 vindo apenas do TabPFN-2.5) é que a informação \emph{pontual}
-satura a partir dos rótulos brutos --- um GBDT ajustado não precisa das
-opiniões do professor sobre a média --- enquanto a informação
+satura a partir dos rótulos brutos (em \emph{pool} realista, um GBDT
+ajustado não precisa das médias do professor), enquanto a informação
 \emph{distribucional} (estrutura de quantis, largura calibrada) é
 carregada pelo professor e pode ser transferida. Não a média: a \textbf{forma}. E
 a forma é exatamente o componente que um aluno de rótulos pontuais não
@@ -1550,6 +1573,17 @@ alavanca emergente de serviço, também não medida aqui.
 \label{sec:destil-limitacoes}
 
 \begin{itemize}
+  \item \textbf{Professor sem pré-treino não testado.} Nenhum braço
+    destila de um professor sem pré-treino, de modo que o ganho medido
+    não separa o \emph{prior} do TabPFN do efeito de regredir em alvos
+    suavizados. É admissão de desenho, não resultado.
+  \item \textbf{TabFM como professor distribucional checado num só
+    conjunto.} A dispersão das predições do \emph{ensemble} do TabFM
+    foi checada como distribuição apenas no
+    \texttt{california\_\allowbreak housing}$^\dagger$, de alvo
+    binarizado (CRPS 0,524 contra 0,069 do professor; cobertura de
+    16,3\% a nominal de 80\%;
+    Seção~\ref{sec:destil-professores}).
   \item \textbf{Magnitude heterogênea e dependente do orçamento de
     ajuste.} A retenção varia de $-1{,}3$ a $+1{,}1$ entre conjuntos;
     a análise bayesiana de postos sinalizados deixa ${\sim}25\%$ de
@@ -1607,7 +1641,8 @@ alavanca emergente de serviço, também não medida aqui.
     variância entre sementes é desprezível face à variância entre
     conjuntos.
   \item \textbf{Hardware e versão do professor.} Medições em uma única
-    GPU delimitam, não mapeiam, o espaço de hardware; os resultados
+    máquina (GPU RTX~5080 e CPU Ryzen 7 9800X3D) delimitam, não
+    mapeiam, o espaço de hardware; os resultados
     referem-se ao TabPFN-2.5 e ao TabFM v1.0.1, versões fixadas ---
     o método não usa nada específico delas, mas a magnitude pode
     depender da versão (Capítulo~\ref{chap:conclusao}).
@@ -1617,9 +1652,9 @@ alavanca emergente de serviço, também não medida aqui.
     Seção~\ref{sec:rel-destilacao}) e não é remedida aqui.
   \item \textbf{Licença dos professores.} Os pesos dos dois
     professores têm licença não comercial, e a do TabPFN-2.5 veda
-    treinar com as suas saídas um modelo ``competitivo'' com ele. Os
-    resultados valem para pesquisa e avaliação; o uso comercial de um
-    aluno destilado depende de licença do fornecedor (o texto
+    usar as suas saídas para treinar ou destilar um modelo competitivo
+    com ele. O aluno destilado é reportado como resultado de pesquisa,
+    e qualquer implantação exigiria rever esses termos (o texto
     integral das cláusulas está no Apêndice~\ref{app:suplementares};
     a consolidação, no Capítulo~\ref{chap:conclusao}).
 \end{itemize}

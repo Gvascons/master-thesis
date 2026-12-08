@@ -22,7 +22,10 @@ Os dois \emph{foundation models} --- \textbf{TabPFN} e \textbf{TabFM}
 --- são aplicados em regime \emph{zero-shot} e, por definição do
 protocolo, \textbf{não têm espaço de busca}: nenhum hiperparâmetro é
 otimizado por conjunto de dados. Para o TabPFN, as configurações de
-ensemble por subamostragem estão em \texttt{configs/\allowbreak experiment.\allowbreak yaml};
+ensemble por subamostragem estão fixadas no \emph{wrapper}
+(\texttt{src/\allowbreak models/\allowbreak tabpfn\_\allowbreak model.\allowbreak py}),
+com os valores registrados em
+\texttt{configs/\allowbreak experiment.\allowbreak yaml};
 para o TabFM, o teto de 50~mil linhas de contexto e o tamanho do
 ensemble são fixos no \emph{wrapper} (\texttt{src/\allowbreak models/\allowbreak tabfm\_\allowbreak model.\allowbreak py}),
 espelhando a política do TabPFN. Essa assimetria de orçamento

@@ -323,8 +323,9 @@ objective --- explicit penalties on the number of leaves and the
 magnitude of the weights --- that disciplines the growth of each
 tree. \textbf{LightGBM} \citep{ke2017} changes the growth order:
 instead of expanding the tree level by level, it always expands the
-\emph{leaf} with the largest gain (leaf-wise growth), with attribute
-histograms that make training substantially faster on large data.
+\emph{leaf} with the largest gain (leaf-wise growth). In the versions
+used here, both LightGBM and XGBoost split over attribute histograms,
+which make training substantially faster on large data.
 \textbf{CatBoost} \citep{prokhorenkova2018} distinguishes itself by
 two mechanisms based on random permutations of the examples. The
 first is the native treatment of categorical variables through
@@ -359,9 +360,9 @@ regime of heterogeneous data of small to medium size --- a
 diagnosis corroborated by the evaluation of
 \citet{grinsztajn2022}, with the recorded caveat that
 \citet{mcelfresh2023}, on the wider grid, consider the NN~vs.\ GBDT
-debate overemphasized: on a surprising number of datasets the
-difference is negligible, and light hyperparameter tuning of a GBDT
-matters, on average, more than the choice between the two families.
+debate overemphasized: for a surprisingly high number of datasets,
+either the difference is negligible or light hyperparameter tuning
+of a GBDT matters more than the choice between the two families.
 For this reason, in this dissertation the GBDTs play the role of
 \emph{null hypothesis}: every new proposal on tabular data must be
 measured against them.
@@ -413,8 +414,11 @@ cap, penalizing
 especially the attention models, whose cost grows with the number of
 columns. The standard alternative is learned \emph{embeddings}: each
 category is mapped to a dense low-dimensional vector, trained
-together with the network --- a solution all the architectures below
-adopt in some form.
+together with the network --- a solution the architectures below
+adopt in some form. In this dissertation's benchmark, however, all
+deep models receive one-hot columns as continuous inputs, so the
+native categorical embeddings of FT-Transformer and TabM are not
+used (Chapter~\ref{chap:metodologia}).
 
 \emph{The recipe matters.} Two recent proposals show that much of
 the MLP's historical disadvantage was one of \emph{recipe}, not
@@ -506,10 +510,11 @@ The decoder and its causal mask, made for the temporal order of
 text, have no counterpart in a table row.
 
 Four attention architectures are part of this work's benchmark.
-\textbf{TabNet} \citep{arik2021} pioneered bringing attention to
-tables, combining it with \emph{sparse} attribute selection: at each
-processing step, a learned mask elects a few relevant attributes,
-which gives the model native interpretability. The
+\textbf{TabNet} \citep{arik2021} brought to tables what its authors
+call sequential attention, which is \emph{sparse} attribute selection
+rather than self-attention between columns: at each decision step, a
+learned mask elects a few relevant attributes, which gives the model
+native interpretability. The
 \textbf{FT-Transformer} \citep{gorishniy2021} is the cleanest
 distillation of the idea: a \emph{Feature Tokenizer} converts each
 attribute (numeric or categorical) into an embedding token and a
@@ -610,8 +615,7 @@ complements this Bayesian reading with a frequentist analysis of
 PFNs as pre-tuned but untrained predictors. \textbf{TabPFN}, in its
 v2 \citep{hollmann2025} and v2.5 \citep{priorlabs2025} versions,
 established the paradigm in practice, with a native context limit
-(50{,}000 rows in v2.5) inherited from the quadratic cost of
-attention.
+(50{,}000 rows in v2.5).
 
 One architectural detail of TabPFN is central to
 Chapter~\ref{chap:destilacao}: in regression, its output layer does
@@ -628,8 +632,8 @@ is an exclusively \emph{point} teacher. This asymmetry of output
 heads, and not any difference in average accuracy, is what will make
 TabPFN the natural teacher for the distributional distillation of
 Chapter~\ref{chap:destilacao}. Note also that both models carry
-architectural limits inherited from pre-training --- TabFM, for
-example, admits at most 10 classes in classification, was
+architectural limits inherited from pre-training --- both TabFM and
+TabPFN-2.5 admit at most 10 classes in classification; TabFM was
 pre-trained with contexts of up to 16{,}384 rows (larger tables
 depend on length generalization or subsampling, as its own report
 states), and as of this writing is documented in a technical report,
@@ -950,8 +954,10 @@ guarantees, under exchangeability of the data, marginal coverage at
 the nominal level, whatever the underlying model \citep{vovk2005};
 the quantile variant (CQR, \emph{conformalized quantile
 regression}) applies the same adjustment directly to the predicted
-quantiles \citep{romano2019}. Chapter~\ref{chap:destilacao} uses
-this tool as a declared pilot.
+quantiles \citep{romano2019}. Chapter~\ref{chap:destilacao} pilots
+a simplified, CQR-style per-quantile variant without the
+finite-sample correction, which does not inherit this guarantee
+exactly.
 
 \subsection{Two native distributional baselines}
 
@@ -1095,7 +1101,8 @@ The frequentist framework has an uncomfortable asymmetry: it can
 reject equality, but it cannot \emph{establish} it ---
 non-rejection is not evidence of equivalence, especially with small
 $N$ and little power. \citet{benavoli2017} offer the Bayesian
-complement. One fixes \emph{a priori}, by domain judgment, a
+complement. One fixes, by domain judgment (in this study, after
+the analysis had begun; Chapter~\ref{chap:benchmark}), a
 \emph{region of practical equivalence} (ROPE): an interval
 $[-r, r]$ around zero within which the performance difference
 between two models is considered irrelevant. The $N$ paired

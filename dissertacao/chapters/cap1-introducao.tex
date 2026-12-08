@@ -299,8 +299,9 @@ o recorte e a evidência que faltavam. Em ordem de apresentação:
     melhor modelo em 13 de 18 conjuntos, \emph{zero-shot}, sem
     confirmação como separação estatística pelos testes de baixo poder,
     ao preço de
-    cerca de cinco ordens de magnitude em latência no conjunto de
-    referência). Inclui a primeira
+    cerca de cinco ordens de magnitude a mais em latência que o
+    XGBoost no conjunto de referência, 43.262 contra
+    0,33~\us/linha). Inclui a primeira
     comparação neutra TabPFN~$\times$~TabFM sob protocolo idêntico, até
     onde alcançam as verificações datadas (Capítulo~\ref{chap:benchmark}).
   \item \textbf{Um resultado negativo independente sobre as redes de
@@ -321,9 +322,12 @@ o recorte e a evidência que faltavam. Em ordem de apresentação:
     meta-características
     não generaliza (taxa de acerto 0,11 contra 0,44 do \emph{baseline}
     trivial no estudo com 11 modelos; 0,72 contra 0,78 com 14); a política
-    fixa ``\emph{foundation model} primeiro'' é \emph{regret}-ótima na
-    métrica primária em avaliação descritiva, com \emph{regret} mediano
-    zero na geração 2026; e o
+    fixa ``\emph{foundation model} primeiro'', creditada com o melhor
+    dos dois \emph{foundation models} em cada conjunto (um oráculo
+    intrafamília), é \emph{regret}-ótima na métrica primária em
+    avaliação descritiva, com \emph{regret} mediano zero na geração
+    2026, mediana que a política executável sempre-TabFM também
+    atinge (média 0,080); e o
     experimento E2 localiza o ponto de inversão (basta deslocar 10 a 20\%
     do peso da acurácia para a latência --- pela mediana do
     \emph{regret}, na normalização por postos
@@ -345,8 +349,10 @@ o recorte e a evidência que faltavam. Em ordem de apresentação:
     distribucional do professor, conforme o ajuste dos alunos,
     positiva em 16 de 20 conjuntos (teste de sinal,
     $p\approx0{,}019$ com a correção do desenho em duas etapas); (c) o
-    aluno destilado supera \emph{baselines} distribucionais clássicos
-    em 17 de 20 conjuntos (experimento E1); (d) destilar, comprimir o
+    aluno destilado supera o melhor entre QRF e NGBoost, ambos em
+    configuração padrão, em 17 de 20 conjuntos (experimento E1), mas,
+    contra a melhor de quatro alternativas sem professor escolhida por
+    um oráculo em cada conjunto, a contagem é 12 de 20 ($p=0{,}25$); (d) destilar, comprimir o
     contexto e reduzir o \emph{ensemble} são medidos nos mesmos
     \emph{hold-outs}, e a rotulagem \emph{out-of-fold} protege a
     calibração, não a acurácia; (e) esses resultados condensam-se numa
@@ -364,31 +370,27 @@ o recorte e a evidência que faltavam. Em ordem de apresentação:
     exercitada ao longo de toda a parte empírica.
 \end{enumerate}
 
-\section{Produção bibliográfica}
+\section{Relatórios técnicos}
 \label{sec:intro-producao}
 
-A pesquisa gerou, até o depósito desta dissertação, dois relatórios
-técnicos do programa de pós-graduação, correspondentes às disciplinas de
-trabalho individual, ambos em inglês e disponíveis no repositório público
-do projeto:
+A pesquisa gerou dois relatórios técnicos, ambos em inglês e ainda sem
+revisão por pares, disponíveis no repositório público do
+projeto:\footnote{\url{https://github.com/Gvascons/master-thesis}.}
 
 \begin{itemize}
   \item \textbf{AI-1} --- \emph{Does ``GBDT Always Win''? A Multi-Criteria
     Benchmark of 14 Tabular Models --- From a Statistical Tie to the 2026
     Shift --- and an Evaluated Decision Framework} \citep{companion2026}:
-    relatório técnico do Trabalho Individual (\texttt{latex/ai1/} no
-    repositório), que condensa o material dos
+    relatório técnico (\texttt{latex/ai1/} no
+    repositório) que condensa o material dos
     Capítulos~\ref{chap:benchmark} e~\ref{chap:framework}.
   \item \textbf{AI-2} --- \emph{Distilling Tabular Foundation Models
     Beyond Classification: Distributional Regression and the
-    Distill/Compress/Shrink Pareto Frontier} \citep{companion-ai2-2026}: relatório técnico da Atividade de
-    Orientação Individual (\texttt{latex/ai2/}), que condensa o material
-    do Capítulo~\ref{chap:destilacao}; um preprint derivado dele está em
-    preparação para submissão ao arXiv.
+    Distill/Compress/Shrink Pareto Frontier} \citep{companion-ai2-2026}: relatório técnico (\texttt{latex/ai2/})
+    que condensa o material do Capítulo~\ref{chap:destilacao}.
 \end{itemize}
 
-Os dois relatórios são trabalhos avaliativos do programa, sem revisão por
-pares externa até a data desta escrita; seu conteúdo corresponde,
+O conteúdo dos dois relatórios corresponde,
 respectivamente, aos Capítulos~\ref{chap:benchmark}
 e~\ref{chap:framework} e ao Capítulo~\ref{chap:destilacao}, que incluem
 ainda três contribuições novas da dissertação: o E2 (regret

@@ -41,8 +41,10 @@ entre \emph{gradient boosting} e aprendizado profundo em dados tabulares
 foi estabelecido por dois trabalhos. \citet{grinsztajn2022} deram forma
 quantitativa ao ditado ``árvores vencem em tabelas'', identificando os
 vieses indutivos que explicam a vantagem: a irregularidade das funções-alvo
-tabulares e a presença de atributos não informativos favorecem métodos
-baseados em árvores sobre redes neurais. \citet{mcelfresh2023} matizaram a
+tabulares, a presença de atributos não informativos e a falta de
+invariância a rotações dos dados tabulares, cujas colunas têm
+significado individual, favorecem métodos baseados em árvores sobre
+redes neurais. \citet{mcelfresh2023} matizaram a
 conclusão em escala maior de conjuntos: redes vencem com frequência não
 trivial, e meta-características dos conjuntos predizem parcialmente quando
 isso ocorre. Antes de ambos, \citet{gorishniy2021} haviam padronizado os
@@ -113,9 +115,10 @@ sistemas de AutoML por combinação de modelos como o AutoGluon
 \citep{erickson2020}, cuja camada de \emph{ensembling} responde a uma
 pergunta diferente da nossa; e o elenco foi fechado com a ampliação
 de 13/07/2026 (memorando de viabilidade em \texttt{docs/}), que
-avaliou KAN, TabKAN e TabFM: TabPFN-3/3.5, posteriores, ficam fora
-por datação; o TabICLv2, anterior, não foi considerado naquela
-ampliação --- sua ausência é uma limitação do elenco, não efeito de
+avaliou KAN, TabKAN e TabFM: o TabPFN-3.5, posterior, fica fora
+por datação; o TabPFN-3 e o TabICLv2 \citep{tabpfn3-2026,tabiclv2-2026},
+anteriores ao fechamento do elenco, não foram considerados naquela
+ampliação, e sua ausência é uma limitação do elenco, não efeito de
 datação. O
 Capítulo~\ref{chap:benchmark} executa esse desenho.
 
@@ -219,7 +222,7 @@ um estudo pioneiro e suas escolhas são defensáveis para uma primeira
 investigação, mas duas limitações de escopo importam aqui --- não há
 \emph{baselines} GBDT e o treino usa apenas dez épocas --- de modo que o
 estudo não responde à pergunta que o praticante faz (``KAN compete com o
-XGBoost?''). Quanto ao TabKAN, três limitações da evidência importam aqui: seis dos dez
+XGBoost?''). Quanto ao TabKAN, três limitações da evidência importam aqui: sete dos dez
 conjuntos têm menos de 8 mil amostras, não há regressão, e o XGBoost de
 comparação parece subajustado (AUC de 0,726 em \texttt{credit\_g}, quando
 nosso próprio \emph{tuning} obtém ${\approx}0{,}77$ no mesmo conjunto ---
@@ -236,7 +239,8 @@ a última busca registrada --- é o teste da família Kolmogorov--Arnold
 contra o \emph{slate} completo GBDT/DL/\emph{foundation models} num
 benchmark multicritério de protocolo uniforme: \citet{poeta2024} não têm
 GBDTs, \citet{kancritical2024} não têm GBDTs nem \emph{foundation models},
-e nenhum dos dois mede eixos de custo. Nenhum benchmark tabular neutro de
+e nenhum dos dois mede latência de serviço (medem custo de treino ou
+FLOPs). Nenhum benchmark tabular neutro de
 larga escala incluía KANs às datas verificadas. O
 Capítulo~\ref{chap:benchmark} fornece exatamente esse teste, com
 \emph{sanity checks} contra os valores publicados pelos proponentes; o
@@ -277,9 +281,11 @@ tradutor afim fechado \citep{shallow2026}, o alinhamento de ativações
 para operar com contextos reduzidos \citep{actalign2026} e a variante
 \emph{Fast} do TabPFN-3.5 \citep{tabpfn35tr2026} --- todos, até onde
 verificamos, avaliados apenas em classificação ou em
-predição pontual: o relatório do TabPFN-3.5 avalia distribucionalmente
-(no ScoringBench) apenas o modelo cheio, não a variante \emph{Fast} ---
-e avaliação distribucional \emph{do professor} segue não sendo
+predição pontual, com uma exceção: a variante \emph{Fast} do
+TabPFN-3.5 também é avaliada distribucionalmente pelos autores (CRPS,
+no ScoringBench), mas como professor mais rápido, não como aluno
+destilado nem numa fronteira cruzada contra outras estratégias; e
+avaliação distribucional \emph{do professor} segue não sendo
 destilação. A lacuna distribucional deste trabalho fica preservada.
 
 Na direção da amortização e da transferência, o MotherNet
@@ -359,10 +365,11 @@ Orion-MSP) sobre 153 conjuntos, retendo 96,5\% do AUC do professor
 (\emph{teacher}) --- valor de uma configuração específica, não uma
 média ---
 com acelerações de 38--860$\times$. Duas contribuições metodológicas do
-Pocket FM importam diretamente a esta dissertação: a demonstração de que a
-rotulagem \emph{out-of-fold} (OOF) estratificada é necessária --- um
-\emph{professor} de aprendizado em contexto que pontua o próprio treino
-produz rótulos quase determinísticos, colapsando os alvos suaves --- e a
+Pocket FM importam diretamente a esta dissertação: a adoção e a defesa
+da rotulagem \emph{out-of-fold} (OOF) estratificada (o artigo argumenta
+que um \emph{professor} de aprendizado em contexto que pontua o próprio
+treino produz rótulos quase determinísticos, colapsando os alvos
+suaves, sem ablação que remova o OOF) e a
 análise de quando a destilação funciona ou falha (ganhos concentrados em
 baixa dimensionalidade). O artigo-irmão clínico \citep{pocketfmhealth2026}
 estende a análise a 19 conjuntos de saúde, adicionando calibração e
@@ -379,8 +386,10 @@ Em torno dessa linha orbitam variantes e vizinhos. O GEAR
 variante em dois estágios com expansão sintética do conjunto de
 transferência --- classificação apenas; na mesma família, \citet{dey2026}
 destilam um professor TabPFN em uma rede \emph{feed-forward} compacta
-(${\sim}6$~mil vezes menor) para decisão de crédito, avaliada em
-acurácia e AUC --- também classificação apenas. O TabDistill \citep{tabdistill2025}
+(${\sim}6$~mil vezes menor), numa simulação de decisão de negócio
+(aprovação de empréstimo), com uma cabeça de classificação e uma de
+regressão pontual; a rede é avaliada também em cinco conjuntos de
+regressão. O TabDistill \citep{tabdistill2025}
 destila \emph{transformers} em MLPs minúsculos no regime \emph{few-shot} de
 classificação (e ocupa o nome, razão pela qual não o usamos). Outra linha
 destila \emph{foundation models} em modelos aditivos generalizados (GAMs)
@@ -396,9 +405,10 @@ estabelecida.} O preditivo posterior bayesiano é destilado em uma única
 rede desde \citet{korattikara2015}; a distribuição de \emph{ensembles} é
 destilada em classificação \citep{malinin2020end2} e em regressão, via
 Normal--Wishart \citep{malinin2020rpn}; a destilação de incerteza para
-inferência em uma passada é ativa em visão \citep{shen2021}; e um
-trabalho recente destila a incerteza de um \emph{deep ensemble} em
-regressão tabular avaliando CRPS e cobertura \citep{park2025uncertainty}.
+inferência em uma passada é ativa em visão \citep{shen2021}. Já
+dentro do mundo tabular, um trabalho recente destila a incerteza de
+um \emph{deep ensemble} em regressão, avaliando CRPS e cobertura
+\citep{park2025uncertainty}.
 Toda essa linhagem, porém, pressupõe professor de pesos ou membros
 acessíveis, representação paramétrica (Gaussiana, Dirichlet,
 Normal--Wishart) ou amostral, e aluno neural. No tabular pré-TFM, a
@@ -429,7 +439,8 @@ pontual\footnote{TabFMKD,
 combinação convexa professor--rótulo para regressão pontual.}).
 
 Contemporâneo a este trabalho
-(01/10/2026, quando nossos experimentos já estavam concluídos),
+(01/10/2026, posterior aos principais experimentos de destilação,
+de julho de 2026),
 \citet{jeong2026} estendem a destilação, no lado da regressão, a
 \textbf{alvos pontuais}: transferência por erro quadrático das médias
 do \emph{professor},
@@ -536,8 +547,9 @@ Comparação neutra TabPFN $\times$ TabFM sob protocolo idêntico &
 Cap.~\ref{chap:benchmark} \\
 \addlinespace
 Família KAN em tabular &
-Avaliações independentes estreitas \citep{poeta2024,kancritical2024}, sem
-GBDT/TFM nem eixos de custo &
+Avaliações independentes estreitas \citep{poeta2024,kancritical2024},
+só contra MLPs, com custo de treino ou FLOPs, sem GBDT/TFM nem latência
+de serviço &
 Teste contra o \emph{slate} completo GBDT/DL/TFM em protocolo multicritério
 uniforme &
 Cap.~\ref{chap:benchmark} \\
@@ -551,7 +563,7 @@ Cap.~\ref{chap:destilacao} \\
 \addlinespace
 Destilação de TFMs &
 Classificação \citep{pocketfm2026,pocketfmhealth2026,gear2026}; regressão
-pontual contemporânea \citep{jeong2026}; motor comercial fechado
+pontual \citep{jeong2026,dey2026}; motor comercial fechado
 \citep{priorlabs2025} &
 Regressão \emph{distribucional}: curvas de quantis, CRPS, cobertura; papel
 do OOF na calibração; TabFM como professor \emph{distribucional}

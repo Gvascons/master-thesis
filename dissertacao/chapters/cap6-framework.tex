@@ -28,8 +28,9 @@ Este capítulo tem como objetivo submeter o arcabouço de decisão,
 até aqui descritivo, à avaliação por três estudos sobre os próprios
 conjuntos do benchmark (18; 17 onde a família FM participa): um resultado negativo, em que o
 roteamento por meta-características não generaliza sob validação
-\emph{leave-one-dataset-out}; um resultado positivo, em que a política
-fixa ``\emph{foundation model} primeiro'' é regret-ótima na métrica
+\emph{leave-one-dataset-out}; uma comparação descritiva de políticas fixas, em que a política
+fixa ``\emph{foundation model} primeiro'' (um oráculo intrafamília)
+é regret-ótima na métrica
 primária; e uma análise registrada de \emph{regret} multicritério
 ponderado, que localiza o peso de latência em que essa recomendação se
 inverte --- basta deslocar 10--20\% do peso da acurácia para a
@@ -58,7 +59,9 @@ melhor), e sua leitura motiva todo o restante do capítulo.
 \caption[Matriz de decisão multicritério dos 14 modelos]{Matriz de
 decisão multicritério dos 14 modelos (linhas, ordenadas por
 desempenho) em seis critérios (colunas; rótulos internos em inglês):
-desempenho (C1, \emph{regret} normalizado médio), custo de treino
+desempenho (C1, \emph{regret} normalizado, com média dentro da
+classificação binária e dentro da regressão e depois entre as duas
+tarefas; a multiclasse não entra), custo de treino
 (C6), custo de ajuste (C8), latência de inferência (C7), robustez
 (C10, pior rank entre dobras) e interpretabilidade (C9; a numeração
 C1--C10 herda o catálogo de critérios do AI-1 --- só os seis medidos
@@ -135,12 +138,20 @@ profundidade 2 --- o mesmo modelo ilustrativo da
 Figura~\ref{fig:arvore-exemplo}, no
 Capítulo~\ref{chap:fundamentacao} --- é treinada nos demais 17 conjuntos para
 prever a família vencedora do conjunto excluído, repetindo-se o
-procedimento para cada um dos 18.
+procedimento para cada um dos 18. A árvore recebe sete entradas: os
+logaritmos na base 10 do número de linhas (do conjunto integral, antes
+do teto de 100 mil amostras) e do número de atributos, a razão de
+desbalanceamento, a fração de atributos categóricos e três
+indicadores de tarefa.
 
 O resultado contraria a expectativa criada pela literatura --- e por
 isso o reportamos com o protocolo à vista. No estudo com 11 modelos, a árvore atinge \textbf{taxa de acerto de 0,11 contra
 0,44 do \emph{baseline} de classe majoritária}; no estudo com 14 modelos
-(incluindo a geração 2026), 0,72 contra 0,78 do \emph{baseline}. Em nenhuma
+(incluindo a extensão de 2026), 0,72 contra 0,78 do \emph{baseline}. As
+duas taxas são sobre os 18 conjuntos e contam como erro a
+recomendação de \emph{foundation model} para o \texttt{helena}, onde
+nenhum deles roda; sem o \texttt{helena}, a árvore segue abaixo do
+\emph{baseline} (0,76 contra 0,82 com 14 modelos). Em nenhuma
 das duas configurações o roteador aprendido supera a regra trivial
 ``preveja sempre a família que mais vence''. Investigado o porquê, a
 explicação mais provável é direta: com $N{=}18$ conjuntos, cada rodada do LODO
@@ -176,17 +187,18 @@ incluída a réplica da árvore de profundidade 2 como sanidade
 não deve conter um preditor de família vencedora --- conclusão
 corroborada por evidência independente \citep{herre2026}.
 
-\hdrshort{O resultado positivo}
-\section{O resultado positivo: a política ``FM primeiro'' e sua
-evolução}
-\sectionmark{O resultado positivo}
+\hdrshort{Políticas fixas, descritivamente}
+\section{Políticas fixas, descritivamente: a política ``FM primeiro''
+e sua evolução}
+\sectionmark{Políticas fixas, descritivamente}
 \label{sec:resultado-positivo}
 
 Se o roteamento aprendido não funciona, a alternativa natural são
 \emph{políticas fixas}: recomendar sempre a mesma família,
 independentemente do conjunto. Para compará-las, medimos o que cada
 política deixa de ganhar. Num dado conjunto, seja $m^{*}$ a métrica
-primária do melhor dos 14 modelos, $m^{-}$ a do pior, e $m_{F}$ a do
+primária do melhor modelo da grade do estudo (11 ou 14 modelos,
+conforme o estudo), $m^{-}$ a do pior, e $m_{F}$ a do
 melhor modelo da família $F$ que a política recomenda. O
 \textbf{regret normalizado} da política nesse conjunto é
 \begin{equation}
@@ -245,10 +257,12 @@ Sempre-TabPFN (executável) & 0,115 & 0,018 & 0,261 & 0,242 \\
 Três leituras emergem da tabela. Primeiro, já no núcleo de 11 modelos do estudo original,
 ``usar o \emph{foundation model} por padrão'' era a melhor política fixa
 (\emph{regret} médio 0,115; mediano 0,018). Segundo, com a geração 2026, o
-\emph{regret} mediano da política cai a \textbf{zero}: em metade ou mais dos
-conjuntos, a família FM contém o melhor modelo, ponto. A pergunta
-``qual família vence?'' se dissolve --- e com ela o valor de qualquer
-roteador de desempenho. Terceiro, o aparente empate entre a árvore e a
+\emph{regret} mediano da política cai a \textbf{zero}: a família FM contém o melhor
+modelo em 14 dos 17 conjuntos em que ela opera (as exceções são um
+GBDT no \texttt{amazon\_\allowbreak employee} e o \emph{deep learning}
+no \texttt{credit\_g} e no \texttt{kin8nm};
+\texttt{lodo\_\allowbreak validation\_\allowbreak 14.csv}), o que deixa
+pouco espaço para um roteador de desempenho. Terceiro, o aparente empate entre a árvore e a
 política sempre-FM na mediana @14 (ambas 0,000) merece explicação, e
 ela desfaz o empate: com 14 modelos, a árvore aprende a prever a
 família FM em quase todos os conjuntos, colapsando na política fixa ---
@@ -283,8 +297,8 @@ aprendida ou fixa supera esse teto, e a executável sempre-TabFM
 preserva a
 mediana zero (pela média, seu 0,080 fica acima até do 0,051 da
 árvore-LODO --- uma árvore que, ainda assim, falha como preditor,
-Seção~\ref{sec:resultado-negativo}). A escolha de \emph{família} pela métrica primária deixou de
-depender do conjunto de dados --- a escolha do \emph{modelo} dentro
+Seção~\ref{sec:resultado-negativo}). A escolha de \emph{família} pela métrica primária, portanto,
+raramente depende do conjunto de dados --- a escolha do \emph{modelo} dentro
 dela ainda depende (a interação modelo$\times$conjunto domina a
 variância de ranks no Capítulo~\ref{chap:benchmark}); a ressalva é
 que esse resultado vale para a métrica primária isolada, questão que a
@@ -295,7 +309,7 @@ próxima seção enfrenta.
 \sectionmark{Regret multicritério ponderado}
 \label{sec:regret-ponderado}
 
-O resultado positivo da seção anterior tem uma limitação declarada:
+O resultado descritivo da seção anterior tem uma limitação declarada:
 o \emph{regret} é calculado sobre a métrica primária,
 não sobre combinações multicritério ponderadas por preferências do
 usuário. A limitação não é cosmética. O Capítulo~\ref{chap:benchmark}
@@ -457,7 +471,7 @@ arcabouço ao quantificar o compromisso que ele já codificava
 qualitativamente. O valor encontrado --- cruzamento entre $w{=}0{,}9$ e
 $w{=}0{,}8$ pela mediana --- faz mais que enriquecer: ele explica
 \emph{por que a primeira pergunta do fluxograma é a latência}. Se a
-recomendação só se sustentasse com 99\% do peso em acurácia, a pergunta
+recomendação só virasse com 99\% do peso na latência, a pergunta
 de latência seria um detalhe de borda; como ela vira com 10--20\% de
 peso na latência (pela mediana), a pergunta é o eixo da decisão. O fluxograma da
 próxima seção não é uma heurística decorativa em torno de uma política
@@ -485,8 +499,8 @@ com o proxy do conjunto pequeno, $w \leq 0{,}5$ com o do grande); o
 deslocamento acompanha a mudança dos postos intermediários de
 latência --- no conjunto de mil linhas os modelos de DL sobem em
 custo por linha (p.~ex., RealMLP 37,1 contra 0,93~\us) ---, e não a
-dependência de contexto dos FMs, que ocupam os últimos postos sob
-qualquer proxy; é a direção oposta à antecipada no registro. A inversão da
+dependência de contexto dos FMs, já que o TabFM é o modelo mais lento
+e o TabPFN um dos três mais lentos sob qualquer proxy; é a direção oposta à antecipada no registro. A inversão da
 recomendação com 10--20\% de peso na latência (pela mediana) não
 depende, portanto, do
 conjunto em que a latência foi medida. Uma segunda dependência fica
@@ -519,7 +533,7 @@ sua forma final, com os 14 modelos do estudo completo.
 
 \begin{figure}[htb]
 \centering
-\includegraphics[width=0.88\linewidth]{images/decision_flowchart_14_pt.pdf}
+\includegraphics[width=0.88\linewidth]{images/decision_flowchart_14_pt_long.pdf}
 \caption[Fluxograma de decisão]{Fluxograma de decisão, estudo com 14 modelos: cada
 caixa de decisão é uma restrição verificável \emph{a priori}. Fonte:
 elaboração própria.}
@@ -528,8 +542,7 @@ elaboração própria.}
 
 A recomendação cabe em quatro perguntas, feitas nesta ordem antes de
 treinar qualquer modelo: a predição precisa sair em microssegundos por
-linha? o problema tem mais de 10 classes, ou mais linhas do que o
-\emph{foundation model} aceita como contexto? o domínio exige
+linha? o problema tem mais de 10 classes? o domínio exige
 modelos auditáveis, explicáveis por atribuição? --- se alguma
 resposta for sim, a
 família indicada é a que a restrição deixa de pé; se nenhuma for, o
@@ -551,11 +564,11 @@ as verifica:
     orçamento --- destilar a distribuição preditiva do TabPFN em
     regressão --- com resultado positivo delimitado a esse recorte.
   \item \textbf{Limites arquiteturais.} Mais de 10 classes (limite
-    do TabFM; o \texttt{helena}, com 100, excede também o limite
-    próprio do TabPFN) ou estouro do limite de contexto são
-    exclusões estruturais
-    objetivas --- o caso \texttt{helena} (100 classes) no próprio
-    benchmark.
+    do TabFM e do TabPFN-2.5, que o \texttt{helena}, com 100, excede)
+    é exclusão estrutural objetiva --- o caso \texttt{helena} no
+    próprio benchmark. Passar do limite de contexto em linhas não é
+    exclusão: o \emph{foundation model} roda então sobre um contexto
+    subamostrado, como neste benchmark.
   \item \textbf{Explicações auditáveis exigidas.} Quando a
     regulação do domínio exige modelos auditáveis, explicáveis por
     atribuição,
@@ -614,7 +627,8 @@ Seção~\ref{sec:regret-ponderado} fecha parte dessa lacuna, mas herda
 duas simplificações próprias: o score pondera apenas dois critérios
 (acurácia e latência) de uma função de utilidade que, na prática, pode
 incluir custo de treino, robustez e interpretabilidade; e a latência
-entra por um proxy medido em uma única máquina declarada. A sensibilidade
+entra por um proxy medido em uma única máquina (GPU RTX 5080 e CPU
+Ryzen 7 9800X3D; Seção~\ref{sec:met-reprodutibilidade}). A sensibilidade
 ao conjunto de medição, porém, deixou de ser incógnita: a varredura
 reexecutada com os \emph{proxies} de um conjunto pequeno e um grande do benchmark
 produz o mesmo cruzamento (Seção~\ref{sec:e2-resultados}), restando como

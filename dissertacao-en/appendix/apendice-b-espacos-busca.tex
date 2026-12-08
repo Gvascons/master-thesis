@@ -24,7 +24,9 @@ traceability.
 The two foundation models --- \textbf{TabPFN} and \textbf{TabFM} ---
 are applied zero-shot and, by protocol definition, \textbf{have no
 search space}: no hyperparameter is optimized per dataset. For
-TabPFN, the subsampling-ensemble settings are in
+TabPFN, the subsampling-ensemble settings are fixed in the wrapper
+(\texttt{src/\allowbreak models/\allowbreak tabpfn\_\allowbreak model.\allowbreak py}),
+with the values recorded in
 \texttt{configs/\allowbreak experiment.\allowbreak yaml}; for TabFM,
 the 50{,}000-row context cap and the ensemble size are fixed in the
 wrapper

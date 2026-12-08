@@ -440,15 +440,20 @@ de elegibilidade (3--100 mil linhas) foram fixados em 20/07/2026, após
 leitura intermediária em 15 conjuntos (11 positivas, $p=0{,}059$), e a
 população foi completada para 20. Tratando as duas leituras como
 desenho sequencial em dois estágios (nível nominal de 5\% em cada): o
-erro tipo~I global do procedimento é 0,0283; o $p$-valor ajustado por
-ordenação de estágios para 16/20 é 0,0189; a extensão isolada deu 5
+erro tipo~I global do procedimento é 0,0283, abaixo dos 5\% nominais
+porque os níveis atingíveis do teste de sinal exato nos dois estágios
+são 0,0176 e 0,0207; o $p$-valor ajustado por
+ordenação de estágios para 16/20 é 0,0189; os cinco conjuntos
+acrescentados após a leitura intermediária deram 5
 positivas em 5 ($p=0{,}03125$); o limite superior de Bonferroni com
 duas leituras é 0,0118
 (\texttt{scripts/\allowbreak interim\_\allowbreak sequencial.py}).
 Desvios de execução registrados em adendos datados no documento de
-desenho: cap de 50 mil linhas no contexto do professor (espelhando o
-benchmark); predição em blocos por restrição de VRAM; encadeamento
-tolerante a falhas; hiperparâmetros herdados em lugar do Optuna por
+desenho: cap de 50 mil linhas no contexto do professor (uma única
+subamostra aleatória, e não as 4 subamostras promediadas do
+\emph{wrapper} do benchmark); predição em blocos por restrição de
+VRAM; encadeamento tolerante a falhas. Também declarada, mas não
+como adendo: hiperparâmetros herdados em lugar do Optuna por
 aluno (custo medido pelo reajuste dos 20, adendo de 12/11, executado
 em 17/11); variante mista executada só em $\lambda{=}0{,}8$;
 \emph{transfer set} MUNGE não executado. As correções de identidade de

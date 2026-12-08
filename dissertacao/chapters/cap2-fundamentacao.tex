@@ -302,7 +302,8 @@ objetivo --- penalidades explícitas sobre o número de folhas e a magnitude
 dos pesos --- que disciplina o crescimento de cada árvore. O
 \textbf{LightGBM} \citep{ke2017} muda a ordem de crescimento: em vez de
 expandir a árvore nível a nível, expande sempre a \emph{folha} de maior
-ganho (crescimento folha-a-folha), com histogramas de atributos que tornam
+ganho (crescimento folha-a-folha). Nas versões usadas, XGBoost e
+LightGBM dividem os nós sobre histogramas de atributos, o que torna
 o treino substancialmente mais rápido em dados grandes. O
 \textbf{CatBoost} \citep{prokhorenkova2018} distingue-se por dois
 mecanismos baseados em permutações aleatórias dos exemplos. O primeiro
@@ -338,9 +339,9 @@ pouco ajuste, exatamente no regime de dados heterogêneos de tamanho pequeno
 a médio --- diagnóstico corroborado pela avaliação de
 \citet{grinsztajn2022}, com a ressalva registrada de que
 \citet{mcelfresh2023}, na grade mais larga, consideram o debate
-NN~vs.\ GBDT superenfatizado: em número surpreendente de conjuntos a
-diferença é desprezível, e um ajuste leve de hiperparâmetros num GBDT
-importa, em média, mais do que a escolha entre as duas famílias. Por isso, nesta dissertação os
+NN~vs.\ GBDT superenfatizado: num número surpreendentemente alto de conjuntos, a
+diferença é desprezível ou um ajuste leve de hiperparâmetros num GBDT
+importa mais do que a escolha entre as duas famílias. Por isso, nesta dissertação os
 GBDTs cumprem o papel de \emph{hipótese nula}: toda proposta nova em dados
 tabulares deve ser medida contra eles.
 
@@ -389,7 +390,8 @@ especialmente os modelos de atenção, cujo custo cresce com o número de
 colunas. A alternativa padrão são \emph{embeddings} aprendidos: cada
 categoria é mapeada a um vetor denso de baixa dimensão, treinado junto com
 a rede --- solução que todas as arquiteturas a seguir adotam de alguma
-forma.
+forma (neste benchmark, porém, todos os modelos profundos recebem as
+categóricas em \emph{one-hot}, como entradas contínuas).
 
 \emph{A receita importa.} Duas propostas recentes
 mostram que boa parte da desvantagem histórica do MLP era de \emph{receita},
@@ -477,11 +479,11 @@ predição é lida de um token especial agregador. O \emph{decoder} e sua
 máscara causal, feitos para a ordem temporal do texto, não têm contraparte
 numa linha de tabela.
 
-Quatro arquiteturas de atenção integram o benchmark deste trabalho. O
+Quatro arquiteturas da linhagem da atenção integram o benchmark deste trabalho. O
 \textbf{TabNet}
-\citep{arik2021} foi pioneiro em levar atenção a tabelas, combinando-a com
-seleção \emph{esparsa} de atributos: a cada passo de processamento, uma
-máscara aprendida elege poucos atributos relevantes, o que confere ao
+\citep{arik2021} usa o que os autores chamam de atenção sequencial:
+a cada passo de decisão, uma máscara esparsa aprendida elege poucos
+atributos relevantes, sem autoatenção entre colunas, o que confere ao
 modelo interpretabilidade nativa. O \textbf{FT-Transformer}
 \citep{gorishniy2021} é a destilação mais limpa da ideia: um
 \emph{Feature Tokenizer} converte cada atributo (numérico ou categórico) em
@@ -578,8 +580,7 @@ sob o prior sintético, dado o contexto \citep{muller2022pfn};
 frequentista das PFNs como preditores pré-ajustados, porém não
 treinados. O \textbf{TabPFN}, nas versões v2 \citep{hollmann2025}
 e v2.5 \citep{priorlabs2025}, estabeleceu o paradigma na
-prática, com um limite nativo de contexto (50 mil linhas na v2.5) herdado
-do custo quadrático da atenção.
+prática, com um limite nativo de contexto (50 mil linhas na v2.5).
 
 Um detalhe
 arquitetural do TabPFN é central ao Capítulo~\ref{chap:destilacao}: em regressão, sua camada de
@@ -595,8 +596,8 @@ e \emph{checkpoints} separados por tarefa --- decodifica em regressão um
 assimetria de cabeças de saída, e não qualquer diferença de acurácia média,
 é o que tornará o TabPFN o professor natural da destilação distribucional
 do Capítulo~\ref{chap:destilacao}. Registre-se ainda que ambos os modelos carregam limites
-arquiteturais herdados do pré-treinamento --- o TabFM, por exemplo, admite
-no máximo 10 classes em classificação, foi pré-treinado com contextos de
+arquiteturais herdados do pré-treinamento: TabFM e TabPFN-2.5 admitem
+no máximo 10 classes em classificação, e o TabFM foi pré-treinado com contextos de
 até 16.384 linhas (tabelas maiores dependem de generalização de
 comprimento ou subamostragem, como declara o próprio relatório), e até a
 escrita desta dissertação
@@ -898,7 +899,8 @@ qualquer que seja o modelo por baixo \citep{vovk2005}; a variante por
 quantis
 (CQR, \emph{conformalized quantile regression}) aplica o mesmo ajuste
 diretamente aos quantis previstos \citep{romano2019}. O Capítulo~\ref{chap:destilacao}
-usa essa ferramenta como piloto declarado.
+pilota uma variante simplificada, por quantil e no estilo CQR, sem a
+correção de amostra finita, que não herda exatamente essa garantia.
 
 \subsection{Dois \emph{baselines} distribucionais nativos}
 
@@ -1034,11 +1036,13 @@ do Capítulo~\ref{chap:destilacao}.
 O arcabouço frequentista tem uma assimetria incômoda: ele pode
 rejeitar a igualdade, mas não pode \emph{afirmá-la} --- não-rejeição não é
 evidência de equivalência, especialmente com $N$ pequeno e pouco poder.
-\citet{benavoli2017} oferecem o complemento bayesiano. Fixa-se
-\emph{a priori}, por juízo de domínio, uma \emph{região de
+\citet{benavoli2017} oferecem o complemento bayesiano. Fixa-se,
+por juízo de domínio, uma \emph{região de
 equivalência prática} (ROPE, \emph{region of practical equivalence}):
 um intervalo $[-r, r]$ em torno de zero dentro do qual a diferença de
-desempenho entre dois modelos é considerada irrelevante. As $N$
+desempenho entre dois modelos é considerada irrelevante. Neste estudo,
+o raio e os cortes de decisão foram fixados depois de iniciada a
+análise (Capítulos~\ref{chap:metodologia} e~\ref{chap:benchmark}). As $N$
 diferenças pareadas, uma por conjunto de dados, são tratadas como
 amostra de uma distribuição desconhecida, sobre a qual se põe um prior
 não paramétrico (um processo de Dirichlet com uma pseudo-observação em
