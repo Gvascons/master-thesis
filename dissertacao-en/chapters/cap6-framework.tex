@@ -452,7 +452,7 @@ $w{=}0.8$ by the median --- does more than enrich: it explains
 \emph{why the flowchart's first question is latency}. If the
 recommendation flipped only with 99\% of the weight on latency,
 latency would be a minor detail; since it flips with 10--20\% of the
-weight on latency (by the median), the question is the pivot of the
+weight on latency (by the median, on ranks), the question is the pivot of the
 decision. The flowchart of the next section is not a decorative
 heuristic wrapped around a single policy --- it is the encoding of the
 frontier that Figure~\ref{fig:lodo-weighted} measures. Put another
@@ -483,7 +483,7 @@ models rise in per-row cost (e.g., RealMLP 37.1 against
 slowest model and TabPFN one of the three slowest under any proxy;
 it is the opposite direction to
 the one anticipated in the record. The flip of the recommendation with 10--20\% of the weight
-on latency (by the median) therefore does not depend on the dataset
+on latency (by the median, on ranks) therefore does not depend on the dataset
 on which latency was measured. A second dependency is declared: the band is measured
 under the design's \textbf{rank normalization} --- deliberately
 chosen for robustness to the five orders of magnitude separating the

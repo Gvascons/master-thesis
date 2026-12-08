@@ -77,7 +77,8 @@ TabPFN e 43.262~\us/linha para o TabFM, contra 0,33~\us/linha do
 XGBoost ajustado --- fatores de aproximadamente $22.000\times$ e
 $131.000\times$, respectivamente. A Seção~\ref{sec:regret-ponderado}
 mostrou, ademais, que basta deslocar 10--20\% do peso da acurácia para
-a latência (pela mediana do \emph{regret}) para que a recomendação se
+a latência (pela mediana do \emph{regret}, na normalização por
+postos) para que a recomendação se
 inverta: reduzir esse custo é o
 que decide se a política pode ser usada onde a latência conta. Este
 capítulo mede uma das rotas --- a destilação --- num recorte
@@ -845,7 +846,13 @@ com as refutações exige: a exigência pré-registrada de cobertura a
 $\pm 5$~p.p.\ do nominal \textbf{não é cumprida} pelo aluno destilado
 puro --- o PICP80 fica dentro da faixa em apenas 10 dos 20 conjuntos
 (e em 2 dos 5 centrais; o PICP90, medido só nos cinco centrais, também
-em 2 de 5) --- de modo que H2 é confirmada apenas na cláusula de
+em 2 de 5). Pelo mesmo critério, o controle fica dentro da faixa em
+5 dos 20 e o professor em 15 dos 20 (nos outros cinco ele cobre
+demais, até 0,951 no \texttt{california\_\allowbreak housing}$^\dagger$),
+e 9 das 10 falhas do aluno são de subcobertura, com intervalos
+estreitos demais (\texttt{teacher\_\allowbreak eval.csv},
+\texttt{distill.csv}, \texttt{extension.csv}; alunos: sementes 0--2; professor: uma avaliação por conjunto) --- de
+modo que H2 é confirmada apenas na cláusula de
 CRPS; o remédio é medido no piloto conformal
 (Seção~\ref{sec:destil-oof}), que conserta a cobertura --- no critério
 de a distância ao nominal diminuir --- em 5/5 conjuntos no braço
@@ -945,7 +952,7 @@ ${\lesssim}100$~\us/linha. Dentro da faixa, o aluno é apenas
 \emph{não dominado} --- nenhuma configuração do professor opera
 abaixo de 245~\us\ --- e só no
 \texttt{california\_\allowbreak housing}$^\dagger$, onde seu CRPS
-é 15,5\% pior que o da configuração mais barata do professor (0,109
+é 15,6\% pior que o da configuração mais barata do professor (0,109
 contra 0,094; e a QRF nativa ocupa a banda com CRPS melhor --- 0,084
 ---, como o
 E1 mede, Seção~\ref{sec:destil-e1}); sem o conjunto binarizado, a faixa não é atingida em
@@ -1172,7 +1179,10 @@ aluno destilado tem CRPS menor ou igual ao do melhor \emph{baseline} clássico
 em \textbf{17 dos 20} conjuntos (teste de sinal unilateral
 $p = 0{,}0013$; Wilcoxon unilateral $p = 0{,}0008$). O melhor clássico
 é a QRF em 19 dos 20 conjuntos (o NGBoost só a supera no
-\texttt{cps88wages}). \textbf{H-B2 também}: as latências medianas por
+\texttt{cps88wages}). No critério de cobertura de H2 (PICP80 a
+$\pm 5$~p.p.\ do nominal), a QRF fica dentro da faixa em 8 dos 20
+conjuntos e o NGBoost em 13 (\texttt{classical\_\allowbreak
+baselines.csv}, sementes 0--2). \textbf{H-B2 também}: as latências medianas por
 conjunto dos clássicos ficam entre 4,1 e 31,9~\us/linha (QRF
 4,1--21,4; NGBoost 12,2--31,9) --- o \emph{tier} dos alunos, de
 menos de uma a quatro

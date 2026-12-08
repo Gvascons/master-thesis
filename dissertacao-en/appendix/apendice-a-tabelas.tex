@@ -25,7 +25,8 @@ follows the protocol's definition:
     (Table~\ref{tab:app-regressao}). The scales differ across
     datasets (notes of Table~\ref{tab:datasets}:
     \texttt{california\_\allowbreak housing} has a binarized target,
-    so its RMSE is the square root of the Brier score;
+    so its RMSE is the square root of the Brier score of the
+    unclipped predictions;
     \texttt{online\_news} has a log-shares target), which is why no
     RMSE aggregation across datasets is done anywhere in the study
     --- comparisons are always within a row or by rank.

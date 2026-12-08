@@ -51,7 +51,8 @@ for TabPFN and 43{,}262~\us/row for TabFM, against 0.33~\us/row for
 the tuned XGBoost --- factors of approximately $22{,}000\times$ and
 $131{,}000\times$, respectively.
 Section~\ref{sec:regret-ponderado} showed, moreover, that shifting
-10--20\% of the weight from accuracy to latency (by median regret)
+10--20\% of the weight from accuracy to latency (by median regret,
+under rank normalization)
 is enough to flip the
 recommendation: reducing that cost is what decides whether the policy
 can be used where latency counts. This chapter measures one of the
@@ -814,7 +815,13 @@ the refutations demands: the pre-registered requirement of coverage
 within $\pm 5$~p.p.\ of nominal \textbf{is not met} by the pure
 distilled student --- PICP80 falls inside the band on 10 of the 20
 datasets (and on 2 of the 5 central ones; PICP90, measured on the
-central five only, also on 2 of 5) --- so H2 is confirmed
+central five only, also on 2 of 5). By the same criterion, the
+control falls inside the band on 5 of the 20 and the teacher on 15
+of the 20 (it over-covers on the other five, up to 0.951 on
+\texttt{california\_\allowbreak housing}$^\dagger$), and 9 of the
+student's 10 misses are under-coverage, intervals too narrow
+(\texttt{teacher\_\allowbreak eval.csv}, \texttt{distill.csv},
+\texttt{extension.csv}; students: seeds 0--2; teacher: one evaluation per dataset) --- so H2 is confirmed
 only on the CRPS clause; the remedy is measured in the conformal
 pilot (Section~\ref{sec:destil-oof}), which fixes the coverage ---
 on the criterion of the distance to nominal decreasing --- on 5/5
@@ -915,7 +922,7 @@ ${\lesssim}100$~\us/row band. Within the band, the student is
 merely \emph{non-dominated} --- no teacher configuration operates
 below 245~\us{} --- and only on
 \texttt{california\_\allowbreak housing}$^\dagger$, where its
-CRPS is 15.5\% worse than that of the teacher's cheapest
+CRPS is 15.6\% worse than that of the teacher's cheapest
 configuration (0.109 against 0.094; and the native QRF occupies the
 band with a better CRPS --- 0.084 ---, as E1 measures,
 Section~\ref{sec:destil-e1}); without the binarized
@@ -1137,7 +1144,10 @@ from the raw artifact
 than or equal to the best classical baseline's on \textbf{17 of the
 20} datasets (one-sided sign test $p = 0.0013$; one-sided Wilcoxon
 $p = 0.0008$). The best classical is the QRF on 19 of the 20
-datasets (NGBoost beats it only on \texttt{cps88wages}).
+datasets (NGBoost beats it only on \texttt{cps88wages}). On H2's
+coverage criterion (PICP80 within $\pm 5$~p.p.), the QRF falls inside
+the band on 8 of the 20 datasets and NGBoost on 13
+(\texttt{classical\_\allowbreak baselines.csv}, seeds 0--2).
 \textbf{H-B2 too}: the classicals' per-dataset median latencies fall
 between 4.1 and 31.9~\us/row (QRF 4.1--21.4; NGBoost 12.2--31.9)
 --- the students' tier, from under one to four orders of magnitude

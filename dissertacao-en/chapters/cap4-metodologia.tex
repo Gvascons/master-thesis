@@ -91,7 +91,7 @@ magictelescope          & binary & 44125 & 13{,}000  & 10 & 2 & numeric \\
 phoneme                 & binary & 1489  & 5{,}400   & 5  & 2 & numeric \\
 telco\_customer\_churn  & binary & 42178 & 7{,}000   & 19 & 2 & mixed \\
 \midrule
-covertype               & multiclass & 1596  & 581{,}000 & 54 & 7   & numeric \\
+covertype               & multiclass & 1596  & 581{,}000 & 54 & 7   & mixed \\
 helena                  & multiclass & 41169 & 65{,}000  & 27 & 100 & numeric \\
 jannis                  & multiclass & 41168 & 84{,}000  & 54 & 4   & numeric \\
 \midrule
@@ -112,7 +112,8 @@ Appendix~\ref{app:suplementares}. ($\dagger$)~The
 \emph{tabular-benchmark} variant of \citet{grinsztajn2022} with the
 \textbf{target binarized at the median} (house value above/below),
 not the original regression: all models compete on the same task ---
-the RMSE on a $\{0,1\}$ target is the square root of the Brier score,
+the RMSE on a $\{0,1\}$ target is the square root of the Brier score
+of the unclipped predictions,
 and the internal ranks remain valid --- but the dataset is degenerate
 for distributional readings, and every result involving it in
 Chapter~\ref{chap:destilacao} carries a sensitivity analysis with it
@@ -145,7 +146,8 @@ investigation:
     of categoricals is one of the axes that historically separates
     the families \citep{grinsztajn2022, mcelfresh2023}.
   \item \textbf{Realistic imbalance.} Imbalance ratios from 1:1 to
-    about 16:1 in classification, which conditions the choice of
+    about 16:1 in binary classification (103:1 between covertype's
+    extreme classes), which conditions the choice of
     primary metrics (Section~\ref{sec:met-metricas}) and brings the
     benchmark closer to credit and risk applications.
 \end{itemize}
@@ -258,8 +260,8 @@ Three composition decisions deserve explicit justification:
     the method with that of the implementation. We mitigate the risk
     with a sanity check against published results (the TabKAN
     reimplementation reaches a ROC-AUC of 0.914 on \texttt{adult},
-    compatible with the value of approximately 0.90 reported by the
-    authors \citep{tabkan2025}) and by declaring the protocol
+    compatible with the 0.905 the authors report for the same
+    ChebyKAN variant \citep{tabkan2025}) and by declaring the protocol
     deviations here. KAN and TabKAN are trained with AdamW and
     mini-batches, instead of the original full-batch L-BFGS, for
     uniformity with the other deep models, and KAN runs without
@@ -361,8 +363,8 @@ external folds with the hyperparameters fixed.}
     cross-validation (3 folds) on the full pool, executed
     \textbf{once} per (model, dataset) pair; the 5 external folds
     re-evaluate the model with the hyperparameters already fixed,
-    and the networks' early stopping uses the fold under evaluation
-    itself. This design is \emph{not} classical nested
+    and early stopping, in the networks and the GBDTs alike, uses
+    the fold under evaluation itself. This design is \emph{not} classical nested
     cross-validation --- there, the search would repeat inside each
     external fold. The consequence is circumscribed, and it is worth
     stating precisely: the external-fold metrics are optimistic as
@@ -376,7 +378,8 @@ external folds with the hyperparameters fixed.}
   \item \textbf{Stratification in every classification partition.}
     Hold-out, external folds, internal folds, and the 90/10
     train/validation split of the final fit; in regression, K-Fold
-    with shuffling. Under imbalance of up to 16:1, non-stratified
+    with shuffling. Under imbalance of up to 16:1 in binary classification (103:1
+    between covertype's extreme classes), non-stratified
     partitions can leave folds almost without the minority class.
   \item \textbf{Optimization budgets 100/25 --- why the asymmetry.}
     The search uses Optuna with the Tree-structured Parzen Estimator

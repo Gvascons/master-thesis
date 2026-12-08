@@ -737,8 +737,8 @@ with a sanity gate requiring $|\Delta| \le 10^{-3}$ between the
 recomputed primary metric and the recorded one: all 52 cells of the
 gate passed (the 51 from the 17 datasets on which the three coexist,
 plus the XGBoost$\times$\texttt{helena} cell, where the foundation
-models are excluded), 42 of them with exact $\Delta = 0$; the rest fall between $10^{-7}$
-and $6 \times 10^{-6}$ (TabPFN numerical noise), with a single case
+models are excluded), 42 of them with exact $\Delta = 0$; nine of the other ten fall between $2 \times 10^{-7}$
+and $6 \times 10^{-6}$ (TabPFN numerical noise), and one is
 at $4.8 \times 10^{-4}$ (\emph{bfloat16} under a reduced prediction
 batch in TabFM). The per-pair instrument is McNemar's exact test
 \citep{mcnemar1947} on the discordant instances, accompanied by the

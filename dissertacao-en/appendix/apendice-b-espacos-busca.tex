@@ -10,7 +10,9 @@ single source the runner
 consumes. Optimization follows the protocol of
 Chapter~\ref{chap:metodologia}: Optuna with the TPE sampler and
 MedianPruner, with an asymmetric budget of \textbf{100 trials} for the
-GBDTs and \textbf{25 trials} for the deep-learning models, on the
+GBDTs and \textbf{25 trials} for the deep-learning models (100 for
+the 7 legacy ones on \texttt{adult}, as Chapter~\ref{chap:metodologia}
+declares), on the
 internal 3-fold cross-validation (the justification of the asymmetry
 is in the corresponding section of Chapter~\ref{chap:metodologia},
 next to the protocol discussion).

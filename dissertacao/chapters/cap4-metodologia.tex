@@ -88,7 +88,7 @@ magictelescope          & binária & 44125 & 13.000  & 10 & 2 & numéricos \\
 phoneme                 & binária & 1489  & 5.400   & 5  & 2 & numéricos \\
 telco\_customer\_churn  & binária & 42178 & 7.000   & 19 & 2 & mistos \\
 \midrule
-covertype               & multiclasse & 1596  & 581.000 & 54 & 7   & numéricos \\
+covertype               & multiclasse & 1596  & 581.000 & 54 & 7   & mistos \\
 helena                  & multiclasse & 41169 & 65.000  & 27 & 100 & numéricos \\
 jannis                  & multiclasse & 41168 & 84.000  & 54 & 4   & numéricos \\
 \midrule
@@ -109,7 +109,8 @@ Apêndice~\ref{app:suplementares}. ($\dagger$)~O
 \emph{tabular-benchmark} de \citet{grinsztajn2022} com \textbf{alvo
 binarizado pela mediana} (valor do imóvel acima/abaixo), não a
 regressão original: todos os modelos competem na mesma tarefa --- o
-RMSE sobre alvo $\{0,1\}$ é a raiz do escore de Brier, e os
+RMSE sobre alvo $\{0,1\}$ é a raiz do escore de Brier das predições
+sem corte, e os
 \emph{ranks} internos permanecem válidos ---, mas o conjunto é
 degenerado para leituras distribucionais, e cada resultado que o
 envolve no Capítulo~\ref{chap:destilacao} carrega análise de
@@ -140,7 +141,8 @@ investigação:
     categóricas é um dos eixos que historicamente separa as famílias
     \citep{grinsztajn2022, mcelfresh2023}.
   \item \textbf{Desbalanceamento realista.} Razões de desbalanceamento de
-    1:1 a cerca de 16:1 na classificação, o que condiciona a escolha das
+    1:1 a cerca de 16:1 na classificação binária (103:1 entre as
+    classes extremas do covertype), o que condiciona a escolha das
     métricas primárias (Seção~\ref{sec:met-metricas}) e aproxima o benchmark
     de aplicações de crédito e risco.
 \end{itemize}
@@ -250,7 +252,8 @@ Três decisões de composição merecem justificativa explícita:
     Mitigamos o risco com uma verificação de sanidade contra resultados
     publicados: a reimplementação do TabKAN atinge ROC-AUC
     de 0,914 no conjunto \texttt{adult}, compatível com o valor de
-    aproximadamente 0,90 reportado pelos autores \citep{tabkan2025}. Os
+    0,905 que os autores reportam para a mesma variante ChebyKAN
+    \citep{tabkan2025}. Os
     desvios de protocolo ficam declarados aqui. KAN e TabKAN são
     treinados com AdamW e mini-lotes, em lugar do L-BFGS \emph{full-batch}
     original, por uniformidade com os demais modelos profundos, e o KAN
@@ -349,8 +352,8 @@ reavaliação em 5
     \emph{interna} (3 \emph{folds}) sobre o \emph{pool} completo,
     executada \textbf{uma única vez} por par (modelo, conjunto); os 5
     \emph{folds} externos reavaliam o modelo com os hiperparâmetros já
-    fixados, e o \emph{early stopping} das redes usa o próprio
-    \emph{fold} em avaliação. Este desenho \emph{não} é a validação
+    fixados, e o \emph{early stopping}, tanto das redes quanto dos GBDTs, usa o
+    próprio \emph{fold} em avaliação. Este desenho \emph{não} é a validação
     cruzada aninhada clássica --- nela, a busca se repetiria dentro de
     cada \emph{fold} externo. A consequência é circunscrita, e vale
     dizê-la com precisão: as métricas dos \emph{folds} externos são
@@ -364,7 +367,8 @@ reavaliação em 5
   \item \textbf{Estratificação em todas as partições de classificação.}
     \emph{Hold-out}, \emph{folds} externos, \emph{folds} internos e a
     divisão 90/10 treino/validação do ajuste final; em regressão, K-Fold
-    com embaralhamento. Sob desbalanceamento de até 16:1, partições não
+    com embaralhamento. Sob desbalanceamento de até 16:1 na classificação binária (103:1
+    entre as classes extremas do covertype), partições não
     estratificadas podem deixar \emph{folds} quase sem a classe minoritária.
   \item \textbf{Orçamentos de otimização 100/25 --- por quê a assimetria.}
     A busca usa Optuna com amostrador TPE e MedianPruner \citep{akiba2019}:

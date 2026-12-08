@@ -496,7 +496,7 @@ Native GBDT (distillation, at ${\sim}10^2$~\us/row, fits only
 budgets of that order) &
 0.33~\us/row (XGBoost) vs.\ 43{,}262 (TabFM), $131{,}097\times$;
 the FM recommendation flips with 10--20\% of latency weight (by
-median regret; E2)
+median regret on ranks; E2)
 (Sections~\ref{sec:cap5-ato2}, \ref{sec:regret-ponderado}) &
 The top rank --- a loss $<$1~p.p.\ of AUC in the core's pack (ROPE
 vs.\ TabPFN: 8/10 lenient, 3/10 strict); vs.\ TabFM the equivalence
@@ -810,7 +810,7 @@ listed (extensions this study leaves ready, not speculations).
     extension is to incorporate training cost, robustness, and
     interpretability into the score and elicit utility functions
     from real practitioners --- testing whether the inversion
-    point (10--20\% of latency weight, by median regret) moves with
+    point (10--20\% of latency weight, by median regret on ranks) moves with
     additional criteria.
   \item \textbf{KANs under dedicated tuning.} The negative result
     of Chapter~\ref{chap:benchmark} uses the grid's uniform

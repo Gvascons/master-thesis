@@ -758,9 +758,9 @@ exigindo $|\Delta| \le 10^{-3}$ entre a métrica primária recomputada e a
 registrada: as 52 células da verificação passaram (as 51 dos 17 conjuntos
 em que os três coexistem, mais a do XGBoost no \texttt{helena}, onde
 os \emph{foundation models} são excluídos), 42 delas com
-$\Delta = 0$ exato; as
-demais ficam entre $10^{-7}$ e $6 \times 10^{-6}$ (ruído numérico do
-TabPFN), com um único caso em $4{,}8 \times 10^{-4}$ (\emph{bfloat16}
+$\Delta = 0$ exato; das
+outras dez, nove ficam entre $2 \times 10^{-7}$ e $6 \times 10^{-6}$ (ruído numérico do
+TabPFN), e uma em $4{,}8 \times 10^{-4}$ (\emph{bfloat16}
 sob lote de predição reduzido no TabFM). O instrumento por par é
 o teste exato de McNemar \citep{mcnemar1947} sobre as instâncias
 discordantes, acompanhado
