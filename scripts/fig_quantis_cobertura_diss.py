@@ -89,9 +89,9 @@ def main():
     k20 = QUANTILES.index(0.20)
     a2.plot(0.20, cov[k20], "o", ms=8, color=INK, zorder=5)
     if en:
-        ann2 = "promised: 20%\ndelivered: " + f"{cov[k20] * 100:.1f}%"
+        ann2 = "expected: 20%\nobserved: " + f"{cov[k20] * 100:.1f}%"
     else:
-        ann2 = ("prometido: 20%\ncumprido: " +
+        ann2 = ("esperado: 20%\nobservado: " +
                 f"{cov[k20] * 100:.1f}%".replace(".", ","))
     a2.annotate(ann2,
                 (0.20, cov[k20]), xytext=(14, -6), textcoords="offset points",
