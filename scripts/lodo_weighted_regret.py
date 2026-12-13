@@ -13,6 +13,8 @@ Regret normalizado por política e dataset como no estudo original:
 Saída: results/aggregated/lodo_weighted_regret.csv + figura
 results/figures/lodo_weighted_regret.{png,pdf}
 Uso: uv run python scripts/lodo_weighted_regret.py
+Com argumento "pt-dissertacao" (13/12/2026): rótulos na terminologia da
+dissertação em PT; figura lodo_weighted_regret_pt_dissertacao (CSV idêntico).
 """
 import sys
 from pathlib import Path
@@ -87,14 +89,18 @@ def main():
     MARKERS = {"Always-GBDT": "o", "Always-DL": "s", "Always-FM": "^",
                "Tree (LODO)": "D"}
     import sys
-    PT = len(sys.argv) > 1 and sys.argv[1] == "pt"
+    DISS = len(sys.argv) > 1 and sys.argv[1] == "pt-dissertacao"
+    PT = len(sys.argv) > 1 and sys.argv[1] in ("pt", "pt-dissertacao")
     STAT_PT = {"median": "mediano", "mean": "m\u00e9dio"}
     plt.rcParams.update({"font.size": 13, "pdf.fonttype": 42})
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.4), sharex=True)
     for ax, stat in zip(axes, ("median", "mean")):
         for pol in list(POLICIES) + ["Tree (LODO)"]:
             a = agg[agg.policy == pol].sort_values("w_acc")
-            lbl = pol if not PT else {"Always-GBDT": "Sempre-GBDT",
+            lbl = pol if not PT else {"Always-GBDT": "Sempre GBDT",
+                                      "Always-DL": "Sempre redes profundas",
+                                      "Always-FM": "Sempre fundação",
+                                      "Tree (LODO)": "\u00c1rvore (LODO)"}[pol] if DISS else {"Always-GBDT": "Sempre-GBDT",
                                       "Always-DL": "Sempre-DL",
                                       "Always-FM": "Sempre-FM",
                                       "Tree (LODO)": "\u00c1rvore (LODO)"}[pol]
@@ -105,7 +111,9 @@ def main():
                     marker=MARKERS[pol], ms=7, label=lbl, zorder=zo,
                     markeredgecolor="white", markeredgewidth=0.8)
         if PT:
-            ax.set_xlabel("peso da acur\u00e1cia $w$  (1$-$$w$ na lat\u00eancia)")
+            ax.set_xlabel("peso do desempenho preditivo $w$  (1$-$$w$ na lat\u00eancia)"
+                          if DISS else
+                          "peso da acur\u00e1cia $w$  (1$-$$w$ na lat\u00eancia)")
             ax.set_ylabel(f"regret normalizado {STAT_PT[stat]}\n(14 modelos)")
             from matplotlib.ticker import FuncFormatter
             fmt = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
@@ -120,7 +128,7 @@ def main():
     fig.legend(h, l, fontsize=12, frameon=False, ncol=4,
                loc="lower center", bbox_to_anchor=(0.5, -0.07))
     plt.tight_layout()
-    suffix = "_pt" if PT else ""
+    suffix = "_pt_dissertacao" if DISS else ("_pt" if PT else "")
     for ext in ("png", "pdf"):
         fig.savefig(REPO / f"results/figures/lodo_weighted_regret{suffix}.{ext}",
                     dpi=150, bbox_inches="tight")
