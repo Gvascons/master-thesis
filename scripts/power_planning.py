@@ -6,8 +6,14 @@ Gera results/aggregated/power_planning.csv com:
   2. a diferença crítica de Nemenyi, CD = q_alpha * sqrt(k(k+1) / 6N), para
      k = 11 e k = 14, e o menor N com CD abaixo da distância observada entre
      as colocações médias do TabFM e do XGBoost na classificação binária;
-  3. a meia-largura do IC95 por bootstrap (por linhas) da AUC do XGBoost no
-     hold-out do adult e do credit_g, a precisão de uma única partição.
+  3. a meia-largura do IC95 por bootstrap percentil (por linhas, B = 10.000,
+     o mesmo B do protocolo) da AUC do XGBoost no hold-out do adult e do
+     credit_g, a precisão de uma única partição.
+
+Colunas da saída: item, caso, N (conjuntos ou linhas), m (comparações),
+valor (o número principal do item) e uma coluna própria por grandeza
+auxiliar (p_ajustado_holm, q_nemenyi, cd_com_n_menos_1), vazia quando
+não se aplica.
 
 O item 2 é estimativa de planejamento: supõe que as colocações médias se
 mantêm com mais conjuntos e é um limite inferior ("pelo menos"), porque o
@@ -42,7 +48,7 @@ def critical_difference(k: int, n: int) -> float:
     return nemenyi_q(k) * np.sqrt(k * (k + 1) / (6.0 * n))
 
 
-def bootstrap_halfwidth(y: np.ndarray, s: np.ndarray, b: int = 2000, seed: int = 0) -> float:
+def bootstrap_halfwidth(y: np.ndarray, s: np.ndarray, b: int = 10_000, seed: int = 0) -> float:
     rng = np.random.default_rng(seed)
     n = len(y)
     vals = []
@@ -68,7 +74,7 @@ def main() -> None:
     ]:
         floor = wilcoxon_floor(n)
         rows.append({"item": "piso_wilcoxon", "caso": task, "N": n, "m": m,
-                     "valor": floor, "valor_holm": min(1.0, m * floor)})
+                     "valor": floor, "p_ajustado_holm": min(1.0, m * floor)})
 
     # 2. diferença crítica e N necessário
     test = pd.read_csv(AGG / "test_results.csv")
@@ -76,21 +82,21 @@ def main() -> None:
     ranks = binary.rank(axis=1, ascending=False).mean()
     gap = float(ranks["xgboost"] - ranks["tabfm"])
     for k in (11, 14):
-        rows.append({"item": "cd_nemenyi", "caso": f"k{k}", "N": 10, "m": np.nan,
-                     "valor": critical_difference(k, 10), "valor_holm": nemenyi_q(k)})
+        rows.append({"item": "cd_nemenyi", "caso": f"k{k}", "N": 10,
+                     "valor": critical_difference(k, 10), "q_nemenyi": nemenyi_q(k)})
     n_needed = next(n for n in range(10, 1000) if critical_difference(14, n) < gap)
     rows.append({"item": "n_minimo_cd_tabfm_xgboost", "caso": f"distancia={gap:.2f}", "N": n_needed,
-                 "m": np.nan, "valor": critical_difference(14, n_needed),
-                 "valor_holm": critical_difference(14, n_needed - 1)})
+                 "valor": critical_difference(14, n_needed),
+                 "cd_com_n_menos_1": critical_difference(14, n_needed - 1)})
 
     # 3. precisão de uma partição de teste
     for ds in ("adult", "credit_g"):
         p = pd.read_parquet(COMP / f"preds_xgboost_{ds}.parquet")
         hw = bootstrap_halfwidth(p["y_true"].to_numpy(), p["p1"].to_numpy())
-        rows.append({"item": "meia_largura_ic95_auc_xgboost", "caso": ds, "N": len(p),
-                     "m": np.nan, "valor": hw, "valor_holm": np.nan})
+        rows.append({"item": "meia_largura_ic95_auc_xgboost", "caso": ds, "N": len(p), "valor": hw})
 
-    out = pd.DataFrame(rows)
+    out = pd.DataFrame(rows, columns=["item", "caso", "N", "m", "valor", "p_ajustado_holm",
+                                       "q_nemenyi", "cd_com_n_menos_1"])
     out.to_csv(AGG / "power_planning.csv", index=False)
     with pd.option_context("display.float_format", "{:.4f}".format, "display.width", 140):
         print(out.to_string(index=False))
