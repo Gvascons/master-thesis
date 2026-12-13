@@ -67,8 +67,8 @@ TXT = {
     "pt_diss": dict(
         top="Problema tabular supervisionado",
         q1="1. Or\u00e7amento de lat\u00eancia de servi\u00e7o cr\u00edtico?\n"
-           "(modelos de funda\u00e7\u00e3o custam de 4 a 5 ordens\n"
-           "de grandeza a mais por linha)",
+           "(no conjunto de refer\u00eancia, os modelos de funda\u00e7\u00e3o\n"
+           "custam de 4 a 5 ordens de grandeza a mais por linha)",
         r1="Fam\u00edlia GBDT\n(XGBoost / LightGBM / CatBoost)\n"
            "em regress\u00e3o distribucional, a destila\u00e7\u00e3o\n"
            "recupera parte da vantagem do TabPFN\n"
