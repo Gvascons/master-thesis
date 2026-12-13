@@ -7,7 +7,10 @@ positivo favorece A), o d_z pareado (média / desvio-padrão das diferenças)
 e o IC95 do d_z por bootstrap percentil sobre os conjuntos
 (20.000 reamostragens, semente 0).
 
-Pares: TabFM e TabPFN contra cada um dos demais modelos.
+Pares: TabFM e TabPFN contra cada um dos demais modelos. Para cada par,
+o p bilateral exato do Wilcoxon pareado e o p ajustado por Holm no desenho
+"um modelo contra os demais" (13 comparações), que não foi pré-especificado
+para o TabFM: as duas leituras são relatadas no cap. 4.
 Saída: results/aggregated/pairwise_counts.csv
 
 As contagens são descritivas (classe B do PLANO-ENQUADRAMENTO): nenhum
@@ -22,6 +25,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import wilcoxon
 
 ROOT = Path(__file__).resolve().parents[1]
 AGG = ROOT / "results" / "aggregated"
@@ -61,8 +65,18 @@ def main() -> None:
                     "vitorias_A": int((diff > 0).sum()), "empates": int((diff == 0).sum()),
                     "dif_media": diff.mean(), "dif_mediana": float(np.median(diff)),
                     "d_z": dz(diff), "d_z_ic95_inf": lo, "d_z_ic95_sup": hi,
+                    "wilcoxon_p": float(wilcoxon(diff, alternative="two-sided", method="exact").pvalue),
                 })
     out = pd.DataFrame(rows)
+    # Holm no desenho "um contra os demais" (Demsar 2006, 3.2.2), por tarefa e controle.
+    out["holm_contra_controle"] = np.nan
+    for (_, _), g in out.groupby(["tarefa", "A"]):
+        order = g["wilcoxon_p"].sort_values().index
+        m = len(order)
+        running = 0.0
+        for i, ix in enumerate(order):
+            running = max(running, min(1.0, (m - i) * out.at[ix, "wilcoxon_p"]))
+            out.at[ix, "holm_contra_controle"] = running
     out.to_csv(AGG / "pairwise_counts.csv", index=False)
     with pd.option_context("display.float_format", "{:.4f}".format, "display.width", 160):
         print(out.to_string(index=False))
