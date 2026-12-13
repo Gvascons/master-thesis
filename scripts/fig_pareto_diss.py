@@ -12,6 +12,9 @@ Fontes: results/aggregated/test_results.csv, results/latency/latency_adult.csv
 Saída:  dissertacao/images/pareto_binary_pt.pdf (+ results/figures/)
 Com argumento "en": rótulos em inglês, saída
 dissertacao-en/images/pareto_binary_en.pdf (não toca na PT).
+Com argumento "pt-dissertacao" (13/12/2026): terminologia da dissertação em
+PT ("colocação média", "redes profundas", "modelos de fundação"); mesmos
+dados e fronteiras; saída results/figures/pareto_binary_pt_dissertacao.pdf.
 """
 import sys
 from pathlib import Path
@@ -54,6 +57,7 @@ def fronteira(df, xcol, ycol):
 
 def main():
     en = len(sys.argv) > 1 and sys.argv[1] == "en"
+    diss = len(sys.argv) > 1 and sys.argv[1] == "pt-dissertacao"
     t = pd.read_csv(REPO / "results/aggregated/test_results.csv")
     b = t[t.task_type == "binary"]
     piv = b.pivot(index="dataset", columns="model", values="roc_auc")
@@ -71,6 +75,13 @@ def main():
              "(a) binary rank × training cost"),
             (lat, "Inference latency (µs/row, log scale; adult)",
              "(b) binary rank × latency"),
+        ]
+    elif diss:
+        paineis = [
+            (treino, "Tempo mediano de treino (s, escala log)",
+             "(a) colocação binária × custo de treino"),
+            (lat, "Latência de inferência (µs/linha, escala log; adult)",
+             "(b) colocação binária × latência"),
         ]
     else:
         paineis = [
@@ -122,7 +133,9 @@ def main():
         outs = (REPO / "dissertacao-en/images/pareto_binary_en.pdf",
                 REPO / "results/figures/pareto_binary_en.pdf")
     else:
-        axes[0].set_ylabel("Rank binário médio\n(menor é melhor; eixo invertido)")
+        axes[0].set_ylabel("Colocação binária média\n(menor é melhor; eixo invertido)"
+                           if diss else
+                           "Rank binário médio\n(menor é melhor; eixo invertido)")
         import math
         from matplotlib.ticker import FuncFormatter, NullFormatter
         _fmt = FuncFormatter(lambda v, _: f"{v:g}".replace(".", ","))
@@ -133,10 +146,16 @@ def main():
             if math.floor(math.log10(_hi)) - math.ceil(math.log10(_lo)) < 1:
                 _ax.set_xlim(10 ** (math.floor(math.log10(_hi)) - 1), _hi)
         leg = ["na fronteira (grade de 14)", "fronteira, grade de 14",
-               "fronteira, núcleo de 11 (ranks do recorte)"]
-        outs = (REPO / "dissertacao/images/pareto_binary_pt.pdf",
-                REPO / "results/figures/pareto_binary_pt.pdf")
-    handles = [Line2D([], [], marker="o", ls="", color=c, ms=8, label=f)
+               "fronteira, núcleo de 11 (colocações no núcleo)" if diss
+               else "fronteira, núcleo de 11 (ranks do recorte)"]
+        outs = ((REPO / "results/figures/pareto_binary_pt_dissertacao.pdf",) if diss else
+                (REPO / "dissertacao/images/pareto_binary_pt.pdf",
+                 REPO / "results/figures/pareto_binary_pt.pdf"))
+    ROT = ({"GBDT": "GBDT", "DL": "Redes profundas", "FM": "Modelos de fundação"}
+           if diss else {f: f for f in CORES})
+    if en:
+        ROT = {f: f for f in CORES}
+    handles = [Line2D([], [], marker="o", ls="", color=c, ms=8, label=ROT[f])
                for f, c in CORES.items()]
     handles += [
         Line2D([], [], marker="*", ls="", color="#555", ms=13, label=leg[0]),
@@ -144,7 +163,7 @@ def main():
         Line2D([], [], ls="--", color="#9e9e9e", label=leg[2]),
     ]
     fig.legend(handles=handles, fontsize=12.5, frameon=False,
-               loc="lower center", ncol=4,
+               loc="lower center", ncol=3 if diss else 4,
                bbox_to_anchor=(0.5, -0.10))
     plt.tight_layout(rect=(0, 0.0, 1, 0.985))
     for out in outs:

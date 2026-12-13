@@ -6,6 +6,10 @@ Fonte de dados: results/latency/latency_adult.csv (medição padronizada).
 Saída: dissertacao/images/inference_time.pdf (+ results/figures/ cópia).
 Com argumento "en": rótulos em inglês, ponto decimal, saída
 dissertacao-en/images/inference_time_en.pdf (PT intocada).
+Com argumento "pt-dissertacao" (13/12/2026): terminologia da dissertação em
+PT ("Redes profundas", "Modelos de fundação"), sem título embutido (a
+legenda do LaTeX o substitui); saída results/figures/
+inference_time_pt_dissertacao.pdf (as demais intocadas).
 """
 import sys
 from pathlib import Path
@@ -20,6 +24,7 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 EN = len(sys.argv) > 1 and sys.argv[1] == "en"
+DISS = len(sys.argv) > 1 and sys.argv[1] == "pt-dissertacao"
 
 
 def ptnum(v):
@@ -56,16 +61,21 @@ def main():
     else:
         ax.set_xlabel("Latência de inferência (µs/linha, escala logarítmica)")
         ax.set_title("Latência de inferência no conjunto adult (menor é melhor)")
-        dl_label = "Aprendizado profundo"
+        dl_label = "Redes profundas" if DISS else "Aprendizado profundo"
+        if DISS:
+            ax.set_title("")
     for y, v in enumerate(lat["us_per_row"]):
         ax.text(v, y, f" {ptnum(v)}", va="center", fontsize=12)
     from matplotlib.patches import Patch
     ax.legend(handles=[Patch(color="#2196F3", label="GBDT"),
                        Patch(color="#FF9800", label=dl_label),
-                       Patch(color="#4CAF50", label="Foundation model")],
+                       Patch(color="#4CAF50",
+                             label="Modelos de fundação" if DISS else "Foundation model")],
               loc="lower right", fontsize=12)
     plt.tight_layout()
-    if EN:
+    if DISS:
+        outs = (REPO / "results/figures/inference_time_pt_dissertacao.pdf",)
+    elif EN:
         outs = (REPO / "dissertacao-en/images/inference_time_en.pdf",
                 REPO / "results/figures/inference_time_en.pdf")
     else:
@@ -73,7 +83,7 @@ def main():
                 REPO / "results/figures/inference_time.pdf")
     for out in outs:
         plt.savefig(out, bbox_inches="tight")
-    if not EN:
+    if not EN and not DISS:
         plt.savefig(REPO / "results/figures/inference_time.png", dpi=300,
                     bbox_inches="tight")
     print("ok")

@@ -12,6 +12,11 @@ Long-dissertation variants (08/12/2026, same layout and box 2 without
 decision_flowchart_14_en_long and `--long-pt` writes
 decision_flowchart_14_pt_long (Portuguese text of
 figures_ai1_display.fig_flowchart14_pt).
+
+Variante da dissertação em português (13/12/2026; `--pt-dissertacao`):
+mesmo leiaute, com a terminologia do texto em PT ("modelo de fundação",
+"redes profundas", "ordens de grandeza") e a destilação no Cap. 6.
+Saída: decision_flowchart_14_pt_dissertacao.
 """
 import sys
 from pathlib import Path
@@ -59,6 +64,25 @@ TXT = {
            "regret mediano 0,000 com 14 modelos (descritivo; execut\u00e1vel:\n"
            "sempre-TabFM 0,000 mediana / 0,080 m\u00e9dia; sempre-TabPFN 0,242 mediana)",
         yes="sim", no="n\u00e3o"),
+    "pt_diss": dict(
+        top="Problema tabular supervisionado",
+        q1="1. Or\u00e7amento de lat\u00eancia de servi\u00e7o cr\u00edtico?\n"
+           "(modelos de funda\u00e7\u00e3o custam de 4 a 5 ordens\n"
+           "de grandeza a mais por linha)",
+        r1="Fam\u00edlia GBDT\n(XGBoost / LightGBM / CatBoost)\n"
+           "em regress\u00e3o distribucional, a destila\u00e7\u00e3o\n"
+           "recupera parte da vantagem do TabPFN\n"
+           "a ~10\u00b2 \u00b5s/linha ({ref})",
+        q2="2. Limites de arquitetura atingidos?\n(mais de 10 classes)",
+        r2="GBDT ou redes profundas\n(conforme a tarefa; ver invers\u00f5es)",
+        q3="3. Explica\u00e7\u00f5es audit\u00e1veis exigidas?\n"
+           "(regula\u00e7\u00e3o; atribui\u00e7\u00e3o post hoc)",
+        r3="GBDT\n(explic\u00e1vel por atribui\u00e7\u00e3o,\naceito em pr\u00e1tica regulada)",
+        r4="4. Nenhuma restri\u00e7\u00e3o ativa \u2192 MODELO DE FUNDA\u00c7\u00c3O PRIMEIRO\n"
+           "TabPFN (maduro) \u00b7 TabFM (fronteira, vers\u00e3o v1.0.1)\n"
+           "regret mediano 0,000 com 14 modelos (descritivo; execut\u00e1vel:\n"
+           "sempre TabFM 0,000 mediana / 0,080 m\u00e9dia; sempre TabPFN 0,242 mediana)",
+        yes="sim", no="n\u00e3o"),
 }
 
 
@@ -103,6 +127,8 @@ def main(ref="Ch. 6", out="decision_flowchart_14_en_short", lang="en"):
 if __name__ == "__main__":
     if "--long" in sys.argv:
         main(ref="Ch. 7", out="decision_flowchart_14_en_long")
+    elif "--pt-dissertacao" in sys.argv:
+        main(ref="Cap. 6", out="decision_flowchart_14_pt_dissertacao", lang="pt_diss")
     elif "--long-pt" in sys.argv:
         main(ref="Cap. 7", out="decision_flowchart_14_pt_long", lang="pt")
     else:
