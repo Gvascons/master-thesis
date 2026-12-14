@@ -3,7 +3,7 @@
 %% Seções A.1 a A.4 geradas a partir dos artefatos versionados do projeto
 %% (results/aggregated/test_results.csv, results/latency/*.csv,
 %% configs/models.yaml, results/raw/<modelo>_<conjunto>.json); a da A.5 vem
-%% de results/distillation/{paper_retention,bootstrap_lines}.csv.
+%% de results/distillation/{paper_retention,bootstrap_lines,retune_analysis}.csv.
 %% Nenhum valor transcrito à mão. Montado em 13/12/2026.
 %% ============================================================================
 \chapter{Tabelas suplementares}
@@ -34,7 +34,7 @@ no \texttt{adult} a $\pm$0,073 no \texttt{credit\_g}
 
 \begin{table}[htbp]
 \centering
-\caption[Classificação binária: AUC no \emph{hold-out}]{Classificação binária: AUC no \emph{hold-out} (AUC, maior é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. Fonte: elaboração própria, a partir de \texttt{results/\allowbreak aggregated/\allowbreak test\_\allowbreak results.\allowbreak csv}.}
+\caption[Classificação binária: AUC no \emph{hold-out}]{Classificação binária: AUC no \emph{hold-out} (AUC, maior é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. Fonte: elaboração própria, a partir de \texttt{test\_\allowbreak results.\allowbreak csv}.}
 \label{tab:app-binaria}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -64,7 +64,7 @@ TabFM & \textbf{0{,}9322} & 0{,}8604 & \textbf{0{,}9442} & \textbf{0{,}8023} & 0
 
 \begin{table}[htbp]
 \centering
-\caption[Classificação multiclasse: log-loss no \emph{hold-out}]{Classificação multiclasse: log-loss no \emph{hold-out} (log-loss, menor é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. O sinal ``--'' marca as combinações estruturalmente ausentes: o \texttt{helena} tem 100 classes, acima do limite de 10 dos modelos de fundação. Fonte: elaboração própria, a partir de \texttt{results/\allowbreak aggregated/\allowbreak test\_\allowbreak results.\allowbreak csv}.}
+\caption[Classificação multiclasse: log-loss no \emph{hold-out}]{Classificação multiclasse: log-loss no \emph{hold-out} (log-loss, menor é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. O sinal ``--'' marca as combinações estruturalmente ausentes: o \texttt{helena} tem 100 classes, acima do limite de 10 dos modelos de fundação. Fonte: elaboração própria, a partir de \texttt{test\_\allowbreak results.\allowbreak csv}.}
 \label{tab:app-multiclasse}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -94,7 +94,7 @@ TabFM & \textbf{0{,}0966} & -- & \textbf{0{,}5709} \\
 
 \begin{table}[htbp]
 \centering
-\caption[Regressão: RMSE no \emph{hold-out}]{Regressão: RMSE no \emph{hold-out} (RMSE, menor é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. Fonte: elaboração própria, a partir de \texttt{results/\allowbreak aggregated/\allowbreak test\_\allowbreak results.\allowbreak csv}.}
+\caption[Regressão: RMSE no \emph{hold-out}]{Regressão: RMSE no \emph{hold-out} (RMSE, menor é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. Fonte: elaboração própria, a partir de \texttt{test\_\allowbreak results.\allowbreak csv}.}
 \label{tab:app-regressao}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -138,7 +138,7 @@ chamada de ajuste da biblioteca.
 
 \begin{table}[htbp]
 \centering
-\caption[Custos por modelo]{Custos por modelo. Treino: mediana, entre os conjuntos em que o modelo opera, do tempo de ajuste do modelo final. Ajuste: mediana do tempo da busca de hiperparâmetros, sem o \texttt{adult} (Seção~\ref{sec:met-protocolo}). Latência: mediana de 5 passagens sobre o \emph{hold-out} inteiro, em lote, cada modelo no seu dispositivo (Seção~\ref{sec:met-custo}); o \texttt{adult} é o conjunto de referência, e os outros dois são a medição de controle. Fonte: elaboração própria, a partir de \texttt{results/\allowbreak aggregated/\allowbreak test\_\allowbreak results.\allowbreak csv}, \texttt{results/\allowbreak latency/\allowbreak latency\_\allowbreak adult.\allowbreak csv} e \texttt{results/\allowbreak latency/\allowbreak latency\_\allowbreak multi.\allowbreak csv}.}
+\caption[Custos por modelo]{Custos por modelo. Treino: mediana, entre os conjuntos em que o modelo opera, do tempo de treino do modelo final. Ajuste: mediana do tempo da busca de hiperparâmetros, sem o \texttt{adult} (Seção~\ref{sec:met-protocolo}). Latência: mediana de 5 passagens sobre o \emph{hold-out} inteiro, em lote, cada modelo no seu dispositivo (Seção~\ref{sec:met-custo}); o \texttt{adult} é o conjunto de referência, e os outros dois são a medição de controle. Fonte: elaboração própria, a partir de \texttt{test\_\allowbreak results.\allowbreak csv}, \texttt{latency\_\allowbreak adult.\allowbreak csv} e \texttt{latency\_\allowbreak multi.\allowbreak csv}.}
 \label{tab:app-custos}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -188,7 +188,7 @@ depois de 50 rodadas sem melhora num conjunto de validação. As redes
 treinam por até 200 épocas, com lotes de 256 linhas e parada depois de
 20 épocas sem melhora da perda de validação, com as três exceções
 da Seção~\ref{sec:met-protocolo} (TabNet, STab e RealMLP). No KAN, ficam
-fixos a ordem 3 do \emph{spline}, a função-base SiLU e o intervalo da
+fixos a ordem 3 do \emph{spline}, a função de base SiLU, $x\,\sigma(x)$, e o intervalo da
 grade $[-2;\ 2]$ depois de uma normalização por camada; no TabKAN, a
 variante de Chebyshev é fixa, e as faixas seguem as do artigo original,
 reduzidas para o orçamento de 25 tentativas. O TabPFN e o TabFM não têm
@@ -197,7 +197,7 @@ está na Seção~\ref{sec:met-protocolo} e é a mesma em todos os conjuntos.
 
 \begin{table}[htbp]
 \centering
-\caption[Espaços de busca: GBDTs]{Espaços de busca de hiperparâmetros: GBDTs, com 100 tentativas. Fonte: elaboração própria, a partir de \texttt{configs/\allowbreak models.\allowbreak yaml}.}
+\caption[Espaços de busca: GBDTs]{Espaços de busca de hiperparâmetros: GBDTs, com 100 tentativas. Fonte: elaboração própria, a partir de \texttt{models.\allowbreak yaml}.}
 \label{tab:app-busca-gbdt}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -236,7 +236,7 @@ CatBoost & \texttt{iterations} & int & $[100;\ 2.000]$ \\
 
 \begin{table}[htbp]
 \centering
-\caption[Espaços de busca: redes do tipo MLP]{Espaços de busca de hiperparâmetros: redes do tipo MLP, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{configs/\allowbreak models.\allowbreak yaml}.}
+\caption[Espaços de busca: redes do tipo MLP]{Espaços de busca de hiperparâmetros: redes do tipo MLP, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{models.\allowbreak yaml}.}
 \label{tab:app-busca-mlp}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -273,7 +273,7 @@ TabM & \texttt{arch\_type} & cat. & \{\texttt{tabm}; \texttt{tabm-mini}\} \\
 
 \begin{table}[htbp]
 \centering
-\caption[Espaços de busca: redes com atenção]{Espaços de busca de hiperparâmetros: redes com atenção, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{configs/\allowbreak models.\allowbreak yaml}.}
+\caption[Espaços de busca: redes com atenção]{Espaços de busca de hiperparâmetros: redes com atenção, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{models.\allowbreak yaml}.}
 \label{tab:app-busca-atencao}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -321,7 +321,7 @@ TabNet & \texttt{n\_d} & cat. & \{$8$; $16$; $32$; $64$\} \\
 
 \begin{table}[htbp]
 \centering
-\caption[Espaços de busca: redes de Kolmogorov--Arnold]{Espaços de busca de hiperparâmetros: redes de Kolmogorov--Arnold, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{configs/\allowbreak models.\allowbreak yaml}.}
+\caption[Espaços de busca: redes de Kolmogorov--Arnold]{Espaços de busca de hiperparâmetros: redes de Kolmogorov--Arnold, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{models.\allowbreak yaml}.}
 \label{tab:app-busca-kan}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -359,12 +359,13 @@ conjuntos. E alguns valores encostam no limite do espaço, como
 \texttt{n\_estimators} perto do teto de 2.000, o que indica onde um
 espaço mais largo poderia ajudar (Seção~\ref{sec:met-protocolo}).
 Configurações idênticas entre conjuntos de um mesmo modelo são
-esperadas: com a semente fixa, o TPE propõe a mesma sequência de
-candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
+esperadas: com a semente fixa, as primeiras tentativas, sorteadas antes
+de o TPE passar a se guiar pelas anteriores, são as mesmas em todos os
+conjuntos, e uma delas pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: XGBoost]{Hiperparâmetros escolhidos do XGBoost: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak xgboost\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: XGBoost]{Hiperparâmetros escolhidos do XGBoost: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{xgboost\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-xgboost}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -398,7 +399,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: LightGBM]{Hiperparâmetros escolhidos do LightGBM: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak lightgbm\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: LightGBM]{Hiperparâmetros escolhidos do LightGBM: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{lightgbm\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-lightgbm}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -432,7 +433,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: CatBoost]{Hiperparâmetros escolhidos do CatBoost: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak catboost\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: CatBoost]{Hiperparâmetros escolhidos do CatBoost: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{catboost\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-catboost}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -466,7 +467,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: MLP]{Hiperparâmetros escolhidos do MLP: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak mlp\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: MLP]{Hiperparâmetros escolhidos do MLP: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{mlp\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-mlp}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -500,7 +501,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: RealMLP]{Hiperparâmetros escolhidos do RealMLP: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak realmlp\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: RealMLP]{Hiperparâmetros escolhidos do RealMLP: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{realmlp\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-realmlp}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -534,7 +535,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: FT-Transformer]{Hiperparâmetros escolhidos do FT-Transformer: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak ft\_transformer\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: FT-Transformer]{Hiperparâmetros escolhidos do FT-Transformer: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{ft\_transformer\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-ft-transformer}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -568,7 +569,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: SAINT]{Hiperparâmetros escolhidos do SAINT: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak saint\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: SAINT]{Hiperparâmetros escolhidos do SAINT: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{saint\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-saint}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -602,7 +603,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: STab]{Hiperparâmetros escolhidos do STab: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak stab\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: STab]{Hiperparâmetros escolhidos do STab: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{stab\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-stab}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -636,7 +637,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: TabNet]{Hiperparâmetros escolhidos do TabNet: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak tabnet\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: TabNet]{Hiperparâmetros escolhidos do TabNet: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{tabnet\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-tabnet}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -670,7 +671,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: TabM]{Hiperparâmetros escolhidos do TabM: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak tabm\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: TabM]{Hiperparâmetros escolhidos do TabM: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{tabm\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-tabm}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -704,7 +705,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: KAN]{Hiperparâmetros escolhidos do KAN: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak kan\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: KAN]{Hiperparâmetros escolhidos do KAN: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{kan\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-kan}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -738,7 +739,7 @@ candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
 
 \begin{table}[htbp]
 \centering
-\caption[Hiperparâmetros escolhidos: TabKAN]{Hiperparâmetros escolhidos do TabKAN: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak tabkan\_\allowbreak <conjunto>.\allowbreak json}.}
+\caption[Hiperparâmetros escolhidos: TabKAN]{Hiperparâmetros escolhidos do TabKAN: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{tabkan\_\allowbreak <conjunto>.\allowbreak json}.}
 \label{tab:app-hp-tabkan}
 \scriptsize
 \setlength{\tabcolsep}{3pt}
@@ -781,7 +782,7 @@ hiperparâmetros herdados do \emph{benchmark}. A retenção é positiva em
 entre 0,12 e 0,19 relatada no Capítulo~\ref{chap:destilacao}; o valor
 inferior vem do cenário com aluno e controle reajustados, que não está
 nesta tabela. Pelo intervalo do ganho, há 12 vitórias claras, 1 vitória
-na margem (o \texttt{online\_news}, com limite inferior em 0,0), 3
+na margem (o \texttt{online\_news}, com limite inferior de 0,01\%), 3
 empates com estimativa positiva (\texttt{cps88wages},
 \texttt{space\_ga} e \texttt{miami\_housing}), 1 empate com estimativa
 negativa (\texttt{health\_insurance}) e 3 derrotas claras
@@ -793,11 +794,14 @@ de 0,47, mas o ganho é de 0,1\%, com intervalo que inclui o zero.
 \centering
 \caption[Destilação distribucional por conjunto]{Resultado da destilação
 distribucional por conjunto (média de 3 sementes), ordenado pela
-retenção. Ganho: redução relativa do CRPS sobre o controle. IC por
-\emph{bootstrap} sobre as linhas do \emph{hold-out}. $^\dagger$Conjunto de
-alvo binarizado (Tabela~\ref{tab:met-datasets}). Fonte: elaboração
-própria, a partir de \texttt{paper\_retention.csv} e
-\texttt{bootstrap\_lines.csv}.}
+retenção, com os hiperparâmetros herdados do \emph{benchmark}. Ganho:
+redução relativa do CRPS sobre o controle. Retenção:
+$(\mathrm{CRPS}_{\mathrm{ctrl}} - \mathrm{CRPS}_{\mathrm{dest}})/(\mathrm{CRPS}_{\mathrm{ctrl}} - \mathrm{CRPS}_{\mathrm{prof}})$.
+IC por \emph{bootstrap} sobre as linhas do \emph{hold-out}. $^\dagger$Conjunto de
+alvo binarizado (Tabela~\ref{tab:met-datasets}). $^\ast$Com duas casas,
+porque com uma o limite inferior arredonda para zero. Fonte:
+elaboração própria, a partir de \texttt{paper\_retention.csv},
+\texttt{bootstrap\_lines.csv} e \texttt{retune\_analysis.csv} (CRPS do professor).}
 \label{tab:destil-retencao}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -812,7 +816,7 @@ própria, a partir de \texttt{paper\_retention.csv} e
 \texttt{cpu\_activity} & 1,294 & 1,178 & 1,061 & $+$9,0 & [6,4; 11,6] & $+$0,500 \\
 \texttt{cps88wages} & 160,8 & 160,6 & 160,4 & $+$0,1 & [$-$0,1; 0,3] & $+$0,465 \\
 \texttt{year\_prediction} & 4,558 & 4,427 & 4,246 & $+$2,9 & [2,6; 3,2] & $+$0,419 \\
-\texttt{online\_news} & 0,4555 & 0,4540 & 0,4497 & $+$0,3 & [0,0; 0,6] & $+$0,255 \\
+\texttt{online\_news} & 0,4555 & 0,4540 & 0,4497 & $+$0,3 & [0,01; 0,63]$^\ast$ & $+$0,255 \\
 \texttt{sarcos} & 1,270 & 1,163 & 0,7961 & $+$8,4 & [7,4; 9,4] & $+$0,225 \\
 \texttt{kings\_county} & 50.516 & 48.969 & 43.262 & $+$3,1 & [1,5; 4,6] & $+$0,213 \\
 \texttt{grid\_stability} & 0,0043 & 0,0038 & 0,0017 & $+$10,3 & [8,6; 12,0] & $+$0,170 \\

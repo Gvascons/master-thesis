@@ -232,8 +232,8 @@ TabKAN treinam com AdamW em minilotes de 256 linhas, como as demais
 redes, e não com o otimizador L-BFGS sobre o conjunto inteiro de uma
 vez. A KAN não aumenta os pontos da grade durante o treino (refinamento
 de grade), normaliza a entrada de cada camada KAN e usa grade em
-$[-2, 2]$, porque as entradas padronizadas caem em boa parte fora da
-grade original em $[-1, 1]$ \citep{kan2024}. O STab faz a média de 8 passagens estocásticas
+$[-2;\ 2]$, porque as entradas padronizadas caem em boa parte fora da
+grade original em $[-1;\ 1]$ \citep{kan2024}. O STab faz a média de 8 passagens estocásticas
 durante a busca de hiperparâmetros e de 64 na avaliação.
 
 Os dois modelos de fundação entram \textbf{sem ajuste} aos dados do
@@ -370,7 +370,7 @@ do desenho dos espaços, resumidos no Apêndice~\ref{app:espacos-busca}.
 \centering
 \caption[O que é igual e o que difere entre os modelos]{O que é igual e
 o que difere entre os modelos. Os tempos excluem o \texttt{adult}. Fonte:
-elaboração própria, a partir de \texttt{results/aggregated/test\_results.csv}.}
+elaboração própria, a partir de \texttt{test\_results.csv}.}
 \label{tab:met-paridade}
 \footnotesize
 \begin{tabular}{>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}}

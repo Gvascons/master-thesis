@@ -76,7 +76,7 @@ adendo de 19/10/2026, depois dos resultados
 ``desvio vira adendo datado'' não tinha sido cumprida para eles. Nos 15
 conjuntos da coleção OpenML-CTR23, fora da grade do \emph{benchmark}, um
 XGBoost é primeiro ajustado nos rótulos reais, e os dois braços herdam
-os seus hiperparâmetros. A análise de re-ajuste da
+os seus hiperparâmetros. A análise de reajuste da
 Seção~\ref{sec:destil-dist} remove essa dependência.
 
 A qualidade é medida pelo CRPS no \emph{hold-out} intocado, estimado
@@ -166,7 +166,7 @@ E1 (clássicos) & o destilado vence a melhor de QRF e NGBoost & sim (execução 
 \addlinespace[2pt]
 E3 (utilidade) & custo realizado menor ou igual em $\tau = 0{,}90$ & sim & confirmada (18 de 20) \\
 \addlinespace[2pt]
-Re-ajuste & os hiperparâmetros herdados são um piso da retenção & em parte (piloto lido antes) & piso refutado; sinal mantido, magnitude reduzida \\
+Reajuste & os hiperparâmetros herdados são um piso da retenção & em parte (piloto lido antes) & piso refutado; sinal mantido, magnitude reduzida \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -224,7 +224,7 @@ $(4{,}558 - 4{,}427)/(4{,}558 - 4{,}246) \approx 0{,}42$: o aluno guarda
 cerca de dois quintos da distância, bem acima da mediana dos 20
 conjuntos. O ganho relativo sobre o controle é
 de 2,9\%, com intervalo de confiança de 95\% de 2,6\% a 3,2\% por
-\emph{bootstrap} das linhas de teste. Com os dois braços re-ajustados, a
+\emph{bootstrap} das linhas de teste. Com os dois braços reajustados, a
 retenção do mesmo conjunto cai para 0,21. O exemplo antecipa as três
 partes do resultado: a direção, o tamanho e a dependência dos
 hiperparâmetros.
@@ -255,7 +255,7 @@ com estimativa negativa e 3 derrotas claras.
 \caption[Ganho de CRPS por conjunto, com incerteza]{Ganho relativo de
 CRPS do aluno destilado sobre o controle, por conjunto (pontos cheios;
 IC de 95\% por \emph{bootstrap} pareado das linhas de teste; círculos
-vazados: os dois braços re-ajustados). Maior é melhor. Fonte: elaboração
+vazados: os dois braços reajustados). Maior é melhor. Fonte: elaboração
 própria.}
 \label{fig:destil-forest}
 \end{figure}
@@ -271,11 +271,11 @@ cerca de 0,25 na negativa.
 
 \textbf{A dependência dos hiperparâmetros.} Os hiperparâmetros herdados
 foram buscados para o erro quadrático, a perda do braço destilado, e não
-para a do controle. Re-ajustar os dois braços separadamente (Optuna, 25
+para a do controle. Reajustar os dois braços separadamente (Optuna, 25
 tentativas cada) mantém o placar (16 de 20; o teste do sinal rejeita,
 $p = 0{,}006$; sem o conjunto binarizado, 15 de 19, $p = 0{,}010$), mas
 reduz a magnitude à metade: a retenção mediana vai de 0,19 a 0,12, e o
-ganho mediano de 2,8\% a 1,4\%. A retenção média re-ajustada é de
+ganho mediano de 2,8\% a 1,4\%. A retenção média reajustada é de
 $-0{,}02$, puxada pelos negativos. Daí a faixa adotada em todo o texto:
 retenção mediana entre 0,12 e 0,19 e ganho mediano entre 1,4\% e 2,8\%,
 com o limite inferior como estimativa conservadora. A
@@ -284,7 +284,7 @@ Tabela~\ref{tab:destil-robustez} reúne as variantes.
 \begin{table}[htbp]
 \centering
 \caption[Robustez do veredito da destilação distribucional]{O veredito
-sob cada variação: seleção de conjuntos, re-ajuste, sementes e
+sob cada variação: seleção de conjuntos, reajuste, sementes e
 partições. Os placares com os conjuntos omitidos agregam pelo sinal da
 retenção média sobre as partições. Valores-p unilaterais; só o da
 primeira linha, com a correção sequencial, é confirmatório. Fonte:
@@ -298,8 +298,8 @@ elaboração própria.}
 \midrule
 Principal (herdado, 3 sementes) & 16/20 & 0,19 & 0,006 (0,019 seq.) & 0,045 \\
 Sem o binarizado & 15/19 & 0,17 & 0,010 & 0,067 \\
-Dois braços re-ajustados & 16/20 & 0,12 & 0,006 & 0,035 \\
-Re-ajustados, sem o binarizado & 15/19 & 0,10 & 0,010 & 0,048 \\
+Dois braços reajustados & 16/20 & 0,12 & 0,006 & 0,035 \\
+Reajustados, sem o binarizado & 15/19 & 0,10 & 0,010 & 0,048 \\
 Dez sementes do aluno & 16/20 & 0,19 & n.a. & n.a. \\
 Com os 4 omitidos (5 partições) & 17/24 & n.a. & 0,032 & n.a. \\
 Sem os 2 sobrepostos (5 partições) & 16/22 & n.a. & 0,026 & n.a. \\
@@ -314,7 +314,7 @@ duplicadas), e no conjunto sem duplicatas ($n = 5.318$, com o professor
 re-rotulado fora da dobra) a derrota desaparece. O
 \texttt{health\_insurance} é sensível à configuração, e não a um efeito
 de escala: a retenção vai de $-0{,}26$ (herdado) a $+0{,}65$
-(re-ajustado). O \texttt{fifa} e o \texttt{diamonds\_real} continuam
+(reajustado). O \texttt{fifa} e o \texttt{diamonds\_real} continuam
 como falhas sem explicação em alvos de escala de preço. A hipótese da
 cauda pesada, fixada na leitura intermediária, previa que refazer tudo
 com $\log(1+y)$ os resgataria. Ela foi refutada: o \texttt{fifa} vai de
@@ -575,7 +575,7 @@ regressão. A dispersão das previsões do \emph{ensemble} do TabFM, lida
 como distribuição, foi verificada num único conjunto, de alvo
 binarizado, e ficou muito longe de servir (CRPS de 0,524 contra 0,069
 do professor; cobertura de 16,3\% para 80\% nominais). Os alunos herdam
-os hiperparâmetros do \emph{benchmark}, e a análise de re-ajuste mostra
+os hiperparâmetros do \emph{benchmark}, e a análise de reajuste mostra
 que essa escolha \emph{superestima} a magnitude (retenção mediana de
 0,19 para 0,12). Não se aplica correção de multiplicidade entre
 experimentos; a correção de Holm a 5\% sobre os três testes do sinal
@@ -601,7 +601,7 @@ alternativas clássicas padrão em 17 de 20 e reduz o custo de decisão em
 18 de 20, este último uma reexpressão do mesmo ganho.
 \textbf{Medido:} a magnitude é pequena, com retenção mediana entre 0,12
 e 0,19, conforme os hiperparâmetros, e ganho mediano de CRPS entre
-1,4\% e 2,8\% (retenção média re-ajustada de $-0{,}02$).
+1,4\% e 2,8\% (retenção média reajustada de $-0{,}02$).
 \textbf{Não confirmado:} a H2 como conjunção, porque a cobertura só fica
 na faixa em 10 de 20; a H3, como registrada; e a superioridade sobre a
 melhor alternativa sem professor escolhida por conjunto (12 de 20, sem
