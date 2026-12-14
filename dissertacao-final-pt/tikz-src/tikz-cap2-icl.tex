@@ -1,0 +1,54 @@
+%% Figura do capítulo 2: aprendizado em contexto dos modelos de fundação
+%% tabulares. Fase 1: pré-treino em tabelas sintéticas (uma única vez);
+%% Fase 2: previsão em cada tabela nova numa passagem direta, sem ajuste de
+%% pesos (contexto de treino e linha nova entram juntos). Esquemática, sem
+%% números. Base: dissertacao/tikz-src/tikz-cap2-2.tex (master-thesis), com
+%% rótulos novos.
+%% Compilar: pdflatex tikz-cap2-icl.tex && mv tikz-cap2-icl.pdf ../images/
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb,textcomp}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing,patterns}
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  caixa/.style={draw, rounded corners=2pt, align=center, inner sep=5pt,
+                minimum height=9mm},
+  destaque/.style={caixa, fill=black!6},
+  rotulo/.style={font=\footnotesize\itshape, fill=white, inner sep=1pt},
+  fase/.style={font=\footnotesize\bfseries},
+  seta/.style={-{Stealth[length=2.2mm]}, semithick},
+  node distance=7mm and 11mm]
+
+% Fase 1: pré-treino
+\node[caixa, minimum width=33mm] (prior)
+  {Gerador de tabelas\\sintéticas\\(grafos causais aleatórios)};
+\node[caixa, right=of prior] (tarefas) {Milhões de tabelas\\sintéticas $(X, y)$};
+\node[destaque, right=of tarefas] (modelo) {Transformer\\(pesos $\theta$)};
+\node[fase, above=2mm of prior.north west, anchor=south west]
+  {Fase 1: pré-treino (uma única vez)};
+
+% Fase 2: previsão
+\node[caixa, below=20mm of prior.south, anchor=north, minimum width=33mm] (contexto)
+  {Contexto:\\tabela de treino\\$(X_{\text{tr}}, y_{\text{tr}})$};
+\node[caixa, below=4mm of contexto, minimum width=33mm] (linha) {Linha nova:\\$x$};
+\node[destaque, anchor=west, minimum height=27mm, minimum width=50mm] (forward) at ($(tarefas.west |- contexto.center)!0.5!(tarefas.west |- linha.center)$)
+  {Uma passagem direta por membro\\($\theta$ congelado)};
+\node[caixa, right=of forward] (pred)
+  {Distribuição prevista\\$p(y \mid x, D)$};
+\node[fase, above=2mm of contexto.north west, anchor=south west]
+  {Fase 2: previsão em cada tabela nova (sem ajuste de pesos)};
+
+\draw[seta] (prior) -- (tarefas);
+\draw[seta] (tarefas) -- node[rotulo, above=2pt] {treino} (modelo);
+\draw[seta] (modelo.south) -- node[rotulo, right=2pt] {$\theta$ fixado}
+  (modelo.south |- forward.north);
+\draw[seta] (contexto.east) -- (forward.west |- contexto.east);
+\draw[seta] (linha.east) -- (forward.west |- linha.east);
+\draw[seta] (forward) -- (pred);
+\end{tikzpicture}
+\end{document}

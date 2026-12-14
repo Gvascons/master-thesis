@@ -1,0 +1,610 @@
+%% ============================================================================
+%% CAPÍTULO 6: DESTILAÇÃO DISTRIBUCIONAL  -> QP3
+%% Números com origem nos artefatos versionados do repositório (results/).
+%% ============================================================================
+\chapter{Destilação distribucional}
+\label{chap:destilacao}
+
+No \texttt{adult}, o XGBoost serve uma previsão em 0,33~\us/linha, e o
+líder em desempenho preditivo do \emph{benchmark} leva 43.262: cerca de
+cinco ordens de grandeza a mais (Capítulo~\ref{chap:benchmark}). Este
+capítulo responde à QP3: que parte da vantagem de um modelo de fundação
+tabular pode ser levada a um aluno que serve rápido? O estudo é
+delimitado. O professor é o TabPFN-2.5, o aluno é um XGBoost de 19
+saídas, uma por quantil, e o escopo é só a regressão.
+
+A resposta é um avanço medido e modesto. A destilação \emph{pontual} não
+transfere: a hipótese registrada H1 é refutada. A destilação
+\emph{distribucional} transfere uma parte pequena da vantagem: o aluno
+vence o controle em 16 de 20 conjuntos, com retenção mediana entre 0,12
+e 0,19, conforme os hiperparâmetros. Três limites acompanham esse
+resultado desde já. A cobertura dos intervalos do aluno fica fora da
+faixa registrada em 10 dos 20 conjuntos. Contra a melhor alternativa sem
+professor, escolhida conjunto a conjunto, o aluno vence em 12 de 20, e o
+teste não rejeita o empate. E este não é o primeiro trabalho a destilar
+um modelo de fundação tabular (Seção~\ref{sec:rel-destilacao}); a
+contribuição é a composição medida aqui, com controle e registro.
+
+%% ----------------------------------------------------------------------------
+\section{Pergunta e configuração}
+\label{sec:destil-setup}
+
+O \texttt{year\_prediction}, um conjunto de regressão que estima o ano
+de uma música a partir de atributos de áudio, mostra o que está em jogo.
+O professor, com 50 mil linhas de contexto, tem CRPS de 4,246 e serve a
+148.623~\us/linha. Um XGBoost de quantis treinado nos rótulos reais, o
+controle, tem CRPS de 4,558 a 128~\us/linha. O aluno destilado, o mesmo
+XGBoost treinado nos quantis do professor, tem CRPS de 4,427 a
+169~\us/linha: fica entre os dois em qualidade, a cerca de $1/880$ da latência desse
+professor de contexto cheio; contra a configuração mais barata do
+professor que ainda o supera, a distância é de 27 vezes
+(Seção~\ref{sec:destil-fronteira}). A pergunta do capítulo é com que
+frequência e em que medida esse padrão se repete.
+
+A ideia é a da Seção~\ref{sec:fund-destilacao}
+(Figura~\ref{fig:fund-destilacao}). O \textbf{professor} é o TabPFN-2.5
+\citep{hollmann2025,priorlabs2025}, com \emph{ensemble} de 8 membros e
+contexto de até 50 mil linhas; acima disso, ele usa uma única
+subamostra, e não a política de 4 subamostras do \emph{benchmark}
+(retificação de 08/12, Seção~\ref{sec:met-modelos}). Ele rotula o
+\emph{pool} de treino fora da dobra, em 5 dobras, e devolve a
+distribuição preditiva lida em 19 quantis, de 0,05 a 0,95. O
+\textbf{aluno destilado} é o XGBoost do \emph{benchmark} com 19 saídas,
+treinado por erro quadrático sobre esses quantis
+(Equação~\ref{eq:perda-destilado}). O \textbf{controle} é a mesma
+arquitetura, com os mesmos atributos e hiperparâmetros, treinada pela
+perda \emph{pinball} sobre os rótulos reais
+(Equação~\ref{eq:perda-controle}). Toda vitória do aluno é contra esse
+controle. Um aluno pontual, de uma saída e treinado nas médias do
+professor, responde à H1.
+
+Uma pergunta provável é por que o professor não é o TabFM, o líder do
+\emph{benchmark}. Na regressão, a sua saída é pontual
+(Tabela~\ref{tab:fund-fichas}), e a tentativa de ler a dispersão do seu
+\emph{ensemble} como distribuição falhou no único conjunto em que foi
+medida (Seção~\ref{sec:destil-limitacoes}). A
+Seção~\ref{sec:destil-ponto} o usa como professor pontual.
+
+Todos os alunos herdam os hiperparâmetros ajustados no
+\emph{benchmark}, e não o ajuste por aluno que o pré-registro previa.
+Esse é um de três desvios do pré-registro, ao lado de uma variante de
+alvo misto executada só com $\lambda = 0{,}8$ e de um conjunto de transferência sintético, com linhas geradas por
+perturbação das de treino para o professor rotular (o MUNGE de
+\citet{bucila2006}), não executado. Os três foram registrados num
+adendo de 19/10/2026, depois dos resultados
+(Tabela~\ref{tab:met-registro}), e o próprio adendo admite que a regra
+``desvio vira adendo datado'' não tinha sido cumprida para eles. Nos 15
+conjuntos da coleção OpenML-CTR23, fora da grade do \emph{benchmark}, um
+XGBoost é primeiro ajustado nos rótulos reais, e os dois braços herdam
+os seus hiperparâmetros. A análise de re-ajuste da
+Seção~\ref{sec:destil-dist} remove essa dependência.
+
+A qualidade é medida pelo CRPS no \emph{hold-out} intocado, estimado
+pelos 19 quantis (Seção~\ref{sec:fund-distribucional}), e a grandeza
+principal é a retenção (Equação~\ref{eq:retencao}). Os 20 conjuntos de
+regressão são os 5 do núcleo, onde H1 a H3 foram pré-registradas, e 15
+da CTR23, pela regra de 3 mil a 100 mil linhas. Quatro conjuntos
+elegíveis ficaram de fora, com estatutos diferentes: dois têm
+sobreposição real com o núcleo (\texttt{white\_wine} e a versão contínua
+do \texttt{california\_housing}); um teve a justificativa derrubada pela
+errata de 19/10, sem que a omissão fosse revisitada
+(\texttt{superconductivity}); e um não tem justificativa registrada
+(\texttt{naval\_propulsion\_plant}). Medidos depois, no mesmo protocolo
+e em 5 partições, eles dão 17 de 24 com os quatro ($p = 0{,}032$) e 16
+de 22 sem os dois que se sobrepõem ($p = 0{,}026$). O veredito não
+depende da escolha dos conjuntos.
+
+%% ----------------------------------------------------------------------------
+\section{Desenho registrado}
+\label{sec:destil-desenho}
+
+Uma conta com moedas mostra o problema de desenho. Se o professor não
+ajudasse, cada conjunto seria um lance de moeda, e o teste do sinal
+(Seção~\ref{sec:fund-est-testes}) compara o número de vitórias com uma
+Binomial$(N, 1/2)$. Houve uma leitura intermediária com 15 conjuntos,
+que tinha 11 vitórias ($p = 0{,}059$), e a população foi então
+completada até 20. Olhar os dados duas vezes dá duas chances de
+rejeitar por acaso, e o valor-p precisa pagar por isso.
+
+O desenho foi registrado em dois tempos. O pré-registro de 15/07 fixou H1
+a H3 nos 5 conjuntos do núcleo, antes de qualquer execução. O teste do
+sinal, como instrumento confirmatório, e a regra de elegibilidade da
+extensão foram fixados em 20/07, na leitura intermediária, contra os 8 a
+10 conjuntos de extensão que o pré-registro antecipava. A leitura em dois
+estágios foi reconstruída depois, por auditoria, e declarada no adendo de
+23/11 (Tabela~\ref{tab:met-registro}). Uma pergunta provável é se essa
+reconstrução não é, ela mesma, uma escolha posterior. É, e por isso o
+texto adota a versão mais conservadora das disponíveis.
+
+A correção trata o procedimento como um desenho sequencial de dois
+estágios, cada um ao nível nominal de 5\%. No primeiro estágio, com 15
+conjuntos, rejeita-se com 12 vitórias ou mais. Chegar a um resultado tão
+extremo quanto 16 de 20 tem, então, dois caminhos: rejeitar já no
+primeiro estágio, ou ter exatamente 11 em 15 e depois 5 em 5. Com $S_1$
+e $S_2$ as vitórias em cada estágio,
+\begin{equation}
+p_{\text{seq}} \;=\; P(S_1 \geq 12) \;+\; P(S_1 = 11)\,P(S_2 = 5)
+\;=\; 0{,}0176 + 0{,}0013 \;=\; 0{,}0189 .
+\label{eq:p-sequencial}
+\end{equation}
+Calculado como se houvesse um só estágio, o valor-p seria 0,006. O
+erro do tipo I global do procedimento é de 0,0283, abaixo dos 5\%
+porque, com o teste do sinal exato, os níveis realmente atingíveis nos
+dois estágios são 0,0176 e 0,0207. Os 5 conjuntos acrescentados depois
+da leitura intermediária deram 5 positivos em 5 ($p = 0{,}03125$). A
+ordenação por estágios, que respeita a ordem em que as duas leituras
+aconteceram, é preferida ao valor-p de Bonferroni sobre os dois estágios
+($2 \times 0{,}0059 = 0{,}0118$), que seria menor.
+
+A Tabela~\ref{tab:destil-hipoteses} lista cada hipótese e análise com o
+seu estatuto de registro e o seu veredito; os resultados negativos têm o
+mesmo destaque dos positivos.
+
+\begin{table}[htbp]
+\centering
+\caption[Hipóteses e análises da destilação]{Hipóteses e análises do
+capítulo: o que cada uma afirma, se foi fixada antes de qualquer leitura
+de resultados e o veredito. Fonte: elaboração própria, a partir do
+registro datado (Tabela~\ref{tab:met-registro}).}
+\label{tab:destil-hipoteses}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.14\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}}
+\toprule
+\textbf{Código} & \textbf{O que afirma} & \textbf{Antes da leitura?} & \textbf{Veredito} \\
+\midrule
+H1 (pontual) & o aluno pontual retém $\geq$ 50\% da vantagem em RMSE em $\geq$ 3 de 5, a $\leq$ 10~\us/linha & sim & refutada (0 de 5 chegam a 50\%; vence o controle em 4 de 20) \\
+\addlinespace[2pt]
+H2 (distribuição) & o destilado vence o controle em CRPS, com PICP80 e PICP90 a $\pm$5 p.p. do nominal & sim & não confirmada como conjunção: CRPS sustentado (16 de 20); cobertura não (10 de 20) \\
+\addlinespace[2pt]
+H3 (Pareto) & há uma faixa de latência em que o destilado domina o professor comprimido & sim & não confirmada como registrada (dominância só no \texttt{year\_prediction}, a 169~\us/linha); refutada no \texttt{kin8nm} \\
+\addlinespace[2pt]
+Teste do sinal & instrumento confirmatório do 16 de 20 & não (fixado na leitura intermediária) & $p \approx 0{,}019$ sequencial \\
+\addlinespace[2pt]
+Cauda pesada & refazer professor e alunos com $\log(1+y)$ recupera as falhas em alvos de preço & não (leitura intermediária, antes da ablação) & refutada \\
+\addlinespace[2pt]
+E1 (clássicos) & o destilado vence a melhor de QRF e NGBoost & sim (execução já iniciada) & confirmada (17 de 20) \\
+\addlinespace[2pt]
+E3 (utilidade) & custo realizado menor ou igual em $\tau = 0{,}90$ & sim & confirmada (18 de 20) \\
+\addlinespace[2pt]
+Re-ajuste & os hiperparâmetros herdados são um piso da retenção & em parte (piloto lido antes) & piso refutado; sinal mantido, magnitude reduzida \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{A destilação pontual não transfere}
+\label{sec:destil-ponto}
+
+No \texttt{year\_prediction}, o professor tem RMSE de 8,61, e o controle
+pontual, um XGBoost treinado nos rótulos, de 8,67. Treinado nas médias
+do professor, o aluno pontual chega a 8,83: fica \emph{pior} que o
+controle, e a sua retenção é negativa. O exemplo resume o primeiro
+resultado, o negativo que o pré-registro se comprometeu a relatar.
+
+Nos 20 conjuntos, o aluno pontual vence o seu controle em só
+\textbf{4}. A H1, de que ele reteria pelo menos metade da vantagem do
+professor em RMSE, é refutada já nos 5 conjuntos do núcleo: nenhum chega
+aos 50\% pré-registrados. A retenção pontual é medida contra o controle
+pontual do próprio \emph{pipeline}. Uma primeira versão a ancorava no
+XGBoost do \emph{benchmark}, o que inflava as retenções pontuais cerca
+de duas vezes; a correção foi feita em 24/07/2026, na segunda rodada de
+auditoria (commit 8388abf).
+
+A objeção natural é que o professor não era forte o bastante. Ela foi
+testada repetindo o experimento pontual com o TabFM como professor nos 5
+conjuntos do núcleo: nenhum chega a 50\% de retenção (no máximo 0,11). A
+ressalva é que a vantagem de referência do TabFM, quase seis vezes a do
+TabPFN (0,028 contra 0,005 de RMSE), só foi medida no
+\texttt{california\_housing}, um único conjunto, de alvo binarizado.
+
+Uma segunda objeção é que o resultado dependeria do tamanho do
+\emph{pool}. Uma varredura com tetos de 800, 2.000 e 8.000 linhas mostra
+ganho genuíno com poucos dados só no \texttt{wine\_quality} ($+0{,}026$
+com 800 linhas), que desaparece a partir de 2.000; resta só um resíduo marginal de
+$+0{,}005$ com 2.000 linhas no \texttt{california\_housing}. Em tamanhos realistas de \emph{pool}, as \emph{médias} do
+professor não dão a um GBDT ajustado nada além do que ele aprende dos
+rótulos. A varredura é também a base para comparar o resultado com os
+ganhos de destilação pontual que \citet{jeong2026} relatam com
+professores mais novos (TabPFN v3 e TabICLv2). Esses ganhos vêm de outro
+protocolo e de uma receita que difere em três pontos não replicados
+aqui: rotulagem com contexto cheio, expansão por consultas sintéticas e
+um aluno treinado só com previsões do professor. Os dois resultados são
+compatíveis, sem que a diferença esteja demonstrada: o ganho residual
+com poucos dados oferece uma \emph{hipótese} de moderação, proposta e
+não testada.
+
+%% ----------------------------------------------------------------------------
+\section{A destilação distribucional transfere parte da vantagem}
+\label{sec:destil-dist}
+
+Volta-se ao \texttt{year\_prediction}, agora com a curva inteira. O
+controle tem CRPS de 4,558, o aluno de 4,427 e o professor de 4,246.
+Pela Equação~\ref{eq:retencao}, a retenção é
+$(4{,}558 - 4{,}427)/(4{,}558 - 4{,}246) \approx 0{,}42$: o aluno guarda
+cerca de dois quintos da distância, bem acima da mediana dos 20
+conjuntos. O ganho relativo sobre o controle é
+de 2,9\%, com intervalo de confiança de 95\% de 2,6\% a 3,2\% por
+\emph{bootstrap} das linhas de teste. Com os dois braços re-ajustados, a
+retenção do mesmo conjunto cai para 0,21. O exemplo antecipa as três
+partes do resultado: a direção, o tamanho e a dependência dos
+hiperparâmetros.
+
+\textbf{A direção.} O aluno destilado vence o controle em CRPS em
+\textbf{16 dos 20 conjuntos}. O teste do sinal dá $p = 0{,}006$ num
+estágio e $p \approx 0{,}019$ com a correção sequencial
+(Equação~\ref{eq:p-sequencial}): o resultado é estatisticamente
+significativo. O teste diz que o aluno vence mais vezes do que o acaso
+explicaria, e não por quanto.
+
+\textbf{O tamanho.} A retenção mediana fica entre 0,12 e 0,19, conforme
+os hiperparâmetros, e o ganho mediano de CRPS sobre o controle, entre
+1,4\% e 2,8\%. Uma pergunta provável é por que resumir pela mediana e
+testar pelo sinal, e não pela média. O \texttt{cps88wages} responde: a
+sua retenção é de 0,47, mas o ganho de CRPS é de 0,1\%, com intervalo
+que inclui o zero. Quando a vantagem do professor é pequena, a razão da
+retenção amplifica diferenças desprezíveis. Por isso cada conjunto é
+lido também pelo seu intervalo. A Figura~\ref{fig:destil-forest} mostra
+o ganho por conjunto, com a incerteza, e os valores estão no
+Apêndice~\ref{app:destil-retencao}. Pelo intervalo, há 12 vitórias
+claras, 1 vitória na margem, 3 empates com estimativa positiva, 1 empate
+com estimativa negativa e 3 derrotas claras.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/forest_distill.pdf}
+\caption[Ganho de CRPS por conjunto, com incerteza]{Ganho relativo de
+CRPS do aluno destilado sobre o controle, por conjunto (pontos cheios;
+IC de 95\% por \emph{bootstrap} pareado das linhas de teste; círculos
+vazados: os dois braços re-ajustados). Maior é melhor. Fonte: elaboração
+própria.}
+\label{fig:destil-forest}
+\end{figure}
+
+Dois instrumentos suplementares concordam, com firmezas diferentes, e
+servem de apoio descritivo, não de confirmação. O Wilcoxon unilateral
+rejeita a 5\% ($p = 0{,}045$); o bilateral, 0,090, não rejeitaria, e
+sem o conjunto binarizado o unilateral vai a 0,067. A análise bayesiana
+dos postos sinalizados (Seção~\ref{sec:fund-est-rope}), com região de
+equivalência de $\pm 0{,}05$ na retenção, dá probabilidade de 0,96 de a
+região positiva ser a mais provável, com massa esperada de 0,70 nela e
+cerca de 0,25 na negativa.
+
+\textbf{A dependência dos hiperparâmetros.} Os hiperparâmetros herdados
+foram buscados para o erro quadrático, a perda do braço destilado, e não
+para a do controle. Re-ajustar os dois braços separadamente (Optuna, 25
+tentativas cada) mantém o placar (16 de 20; o teste do sinal rejeita,
+$p = 0{,}006$; sem o conjunto binarizado, 15 de 19, $p = 0{,}010$), mas
+reduz a magnitude à metade: a retenção mediana vai de 0,19 a 0,12, e o
+ganho mediano de 2,8\% a 1,4\%. A retenção média re-ajustada é de
+$-0{,}02$, puxada pelos negativos. Daí a faixa adotada em todo o texto:
+retenção mediana entre 0,12 e 0,19 e ganho mediano entre 1,4\% e 2,8\%,
+com o limite inferior como estimativa conservadora. A
+Tabela~\ref{tab:destil-robustez} reúne as variantes.
+
+\begin{table}[htbp]
+\centering
+\caption[Robustez do veredito da destilação distribucional]{O veredito
+sob cada variação: seleção de conjuntos, re-ajuste, sementes e
+partições. Os placares com os conjuntos omitidos agregam pelo sinal da
+retenção média sobre as partições. Valores-p unilaterais; só o da
+primeira linha, com a correção sequencial, é confirmatório. Fonte:
+elaboração própria.}
+\label{tab:destil-robustez}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Variante} & \textbf{Placar} & \textbf{Retenção mediana} & \textbf{Sinal} & \textbf{Wilcoxon} \\
+\midrule
+Principal (herdado, 3 sementes) & 16/20 & 0,19 & 0,006 (0,019 seq.) & 0,045 \\
+Sem o binarizado & 15/19 & 0,17 & 0,010 & 0,067 \\
+Dois braços re-ajustados & 16/20 & 0,12 & 0,006 & 0,035 \\
+Re-ajustados, sem o binarizado & 15/19 & 0,10 & 0,010 & 0,048 \\
+Dez sementes do aluno & 16/20 & 0,19 & n.a. & n.a. \\
+Com os 4 omitidos (5 partições) & 17/24 & n.a. & 0,032 & n.a. \\
+Sem os 2 sobrepostos (5 partições) & 16/22 & n.a. & 0,026 & n.a. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{O diagnóstico das derrotas.} A derrota no \texttt{wine\_quality}
+é um artefato do conjunto: 27,6\% das linhas de teste têm um gêmeo exato
+de atributos no \emph{pool} (o conjunto original traz 1.179 linhas
+duplicadas), e no conjunto sem duplicatas ($n = 5.318$, com o professor
+re-rotulado fora da dobra) a derrota desaparece. O
+\texttt{health\_insurance} é sensível à configuração, e não a um efeito
+de escala: a retenção vai de $-0{,}26$ (herdado) a $+0{,}65$
+(re-ajustado). O \texttt{fifa} e o \texttt{diamonds\_real} continuam
+como falhas sem explicação em alvos de escala de preço. A hipótese da
+cauda pesada, fixada na leitura intermediária, previa que refazer tudo
+com $\log(1+y)$ os resgataria. Ela foi refutada: o \texttt{fifa} vai de
+$-1{,}29$ a $-1{,}69$ no espaço transformado, e os dois controles
+positivos, conjuntos em que a transformação deveria ajudar, andam em
+sentidos opostos.
+
+\textbf{A cláusula da H2 que falha.} A cobertura do intervalo central de
+80\% do aluno (PICP80; Seção~\ref{sec:fund-distribucional}) fica a até
+5 pontos percentuais do nominal, isto é, entre 75\% e 85\%, em só 10
+dos 20 conjuntos (2 de 5 no núcleo; a PICP90, medida só no núcleo,
+também 2 de 5). A H2 não se confirma como conjunção: a cláusula do CRPS
+se sustenta (16 de 20), e a da cobertura não. O aluno aprende parte da
+forma da distribuição do professor, mas não herda intervalos calibrados
+por construção. A Seção~\ref{sec:destil-oof} mostra o que protege a
+calibração e o que a repara.
+
+%% ----------------------------------------------------------------------------
+\section{A fronteira de serviço}
+\label{sec:destil-fronteira}
+
+No \texttt{year\_prediction}, o aluno destilado entrega CRPS de 4,43 a
+169~\us/linha. Para fazer melhor, o professor precisa de pelo menos 5
+mil linhas de contexto, e então custa 4.576~\us/linha, 27 vezes a
+latência do aluno. Nesse conjunto, destilar é a forma mais barata de
+levar parte da qualidade do professor a cerca de $10^2$~\us/linha. O
+aluno é mais lento que um XGBoost pontual, que nos mesmos conjuntos
+serve a 2,6 a 5,3~\us/linha, porque prevê 19 quantis, cada um com as
+suas árvores.
+
+A ideia é comparar, na mesma régua, três maneiras de baratear o
+professor: destilar, comprimir o seu contexto e encolher o seu
+\emph{ensemble}. Dominar tem o sentido da Seção~\ref{sec:fund-selecao}, com qualidade e
+latência como os dois eixos.
+A H3 afirma uma faixa de latência em que o aluno destilado domina o
+professor comprimido. Para respondê-la, as estratégias foram medidas nos
+mesmos \emph{hold-outs} de três conjuntos com vantagem positiva do
+professor (Figura~\ref{fig:destil-pareto}). A latência é em \us/linha no
+\emph{hold-out}: a mediana de 5 passagens para os alunos e uma passagem
+para os professores, cujo custo por passagem é de minutos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/pareto_distill_pt.pdf}
+\caption[A fronteira de serviço: destilar, comprimir, encolher]{A
+fronteira de serviço em três conjuntos: RMSE (acima) e CRPS (abaixo)
+contra a latência (escala logarítmica). A curva de compressão de
+contexto do professor, os pontos de \emph{ensemble} reduzido, o aluno
+destilado e os controles, com o TabFM de contexto cheio (de 4.905 a
+394.301~\us/linha) como referência de desempenho preditivo. Fonte:
+elaboração própria.}
+\label{fig:destil-pareto}
+\end{figure}
+
+Os outros dois conjuntos mostram os limites. No
+\texttt{california\_\allowbreak housing}, o aluno entrega CRPS de 0,109
+a 99~\us/linha, e a configuração mais barata do professor precisa de
+245~\us/linha para 0,094: o aluno é mais rápido, mas pior. No
+\texttt{kin8nm}, a vantagem absoluta do professor é pequena ($+0{,}030$
+de CRPS, embora a relativa, de 44\%, esteja entre as maiores), e um
+TabPFN de um \emph{único membro} entrega CRPS de 0,040 a 150~\us/linha,
+latência comparável à do aluno (134~\us/linha, com CRPS de 0,064).
+Nesse conjunto, encolher o \emph{ensemble} é preferível a destilar, e a
+razão é a latência, e não a vantagem pequena.
+
+A H3 \textbf{não se confirma como registrada}. A dominância sobre o
+professor subamostrado só ocorre no \texttt{year\_prediction}, a
+169~\us/linha, acima da faixa pré-registrada de cerca de 100~\us/linha.
+Dentro da faixa, o aluno é só \emph{não dominado} (nenhuma configuração
+do professor opera abaixo de 245~\us), e só no
+\texttt{california\_housing}, onde o seu CRPS é 15,6\% pior que o da
+configuração mais barata do professor. Sem o conjunto binarizado, a
+faixa não é atingida, e no \texttt{kin8nm} a hipótese é refutada. A
+hipótese não é reescrita depois do fato. O que fica é a leitura de
+latência: onde nenhuma configuração barata do professor alcança o
+patamar do aluno, o aluno destilado é o sistema derivado do professor
+com o melhor CRPS nesse regime. Um achado lateral: encolher o TabPFN de
+8 membros para 1 \emph{melhorou} o RMSE no \texttt{california\_housing}
+(0,2521 contra 0,2555), com um sétimo da latência, o que sugere testar
+primeiro o encolhimento do \emph{ensemble}. É o único dado do estudo
+sobre o tamanho do \emph{ensemble} do professor.
+
+%% ----------------------------------------------------------------------------
+\section{O que a rotulagem fora da dobra protege}
+\label{sec:destil-oof}
+
+Se uma linha do \emph{pool} estiver no contexto do professor quando ele
+a rotula, o professor já viu a resposta, e a distribuição que devolve
+fica colada no rótulo e estreita demais. O aluno herdaria essa confiança
+falsa. A rotulagem fora da dobra evita isso: cada quinto do \emph{pool}
+é rotulado por um professor que teve os outros quatro como contexto.
+
+Uma ablação mede o que essa proteção compra. Rotular o \emph{pool}
+dentro da amostra, com o mesmo tamanho de contexto, muda o CRPS em no
+máximo cerca de 0,003 em 3 de 4 conjuntos. No \texttt{wine\_quality}, a
+rotulagem dentro da amostra \emph{melhora} o CRPS em 0,028, o que é
+coerente com o mecanismo das duplicatas da Seção~\ref{sec:destil-dist}.
+O que o vazamento degrada é a \emph{calibração}: a rotulagem fora da
+dobra mantém a cobertura do intervalo central do aluno de 0,5 a 5,1
+pontos percentuais mais perto do nominal. A rotulagem fora da dobra
+protege, portanto, a calibração do aluno, e não o seu desempenho
+preditivo. A evidência é essa ablação em 4 conjuntos; a
+Figura~\ref{fig:destil-calibration} não compara as duas rotulagens.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/calibration_distill_pt.pdf}
+\caption[Confiabilidade no \emph{hold-out}]{Curvas de confiabilidade no
+\emph{hold-out}: cobertura empírica $P(y \le q_\tau)$ contra o nível
+nominal $\tau$, para o professor, o aluno destilado e o controle, no
+\texttt{california\_housing} de alvo binarizado (uma calibração de
+Bernoulli) e no \texttt{cpu\_activity}, em que as três curvas ficam
+perto da diagonal, embora o intervalo de 80\% do controle cubra só 0,72,
+fora da faixa de $\pm 5$ p.p. da H2. Fonte: elaboração própria.}
+\label{fig:destil-calibration}
+\end{figure}
+
+A figura se lê pela regra da Seção~\ref{sec:fund-distribucional}: o que
+decide a cobertura do intervalo é a inclinação da curva entre os dois
+níveis, e não a sua posição. Dois reparos \emph{post hoc} foram medidos.
+Os quantis previstos se cruzam (um nível mais alto abaixo de um mais
+baixo) numa mediana de 96\% das linhas de teste, porque cada quantil é
+previsto por árvores independentes; reordenar os 19 quantis elimina os
+cruzamentos por construção e melhora ou empata o CRPS em 20 de 20
+conjuntos nos dois braços. Um piloto conformal em 5 conjuntos aproxima a
+cobertura do nominal em 5 de 5 no braço destilado e em 3 de 5 no
+controle, com o CRPS praticamente inalterado. O piloto tem duas
+ressalvas. No braço destilado, os rótulos do professor cobrem também a
+divisão de calibração, o que enfraquece a permutabilidade; e, como diz a Seção~\ref{sec:fund-distribucional}, o piloto não herda
+exatamente a garantia do método. Dentro do piloto, destilação
+e calibração conformal são complementares: a destilação traz a forma, e
+o passo conformal ajusta a largura.
+
+%% ----------------------------------------------------------------------------
+\section{Alternativas distribucionais clássicas (E1)}
+\label{sec:destil-e1}
+
+No \texttt{physiochemical\_protein}, o professor tem CRPS de 1,212 e o
+controle de 1,785. O aluno destilado melhora pouco (1,736; retenção de
+$+0{,}086$), e uma QRF em configuração padrão, que não usa professor
+algum, chega a 1,528, mais perto do professor que o aluno. O exemplo
+coloca a pergunta registrada do E1: o aluno supera modelos clássicos
+fortes que dispensam o professor?
+
+Contra a melhor de QRF e NGBoost em configuração \emph{padrão}, o aluno
+vence em CRPS em \textbf{17 dos 20} conjuntos (teste do sinal
+unilateral, $p = 0{,}0013$): o resultado é estatisticamente
+significativo. A segunda comparação usa a melhor alternativa sem
+professor escolhida \emph{por conjunto}, por um oráculo, entre o
+controle, uma gaussiana (a previsão pontual mais um resíduo gaussiano
+global estimado em 10\% do \emph{pool}), a QRF e o NGBoost. Essa escolha
+favorece a alternativa, porque usa o resultado do teste. Contra ela, o
+aluno vence em 12 de 20 ($p = 0{,}25$), e o teste não rejeita. Os dois
+números andam juntos: o aluno supera a melhor das duas alternativas
+padrão na maioria dos conjuntos, mas não a melhor de quatro escolhida
+conhecendo o resultado. O aluno não domina as alternativas sem
+professor.
+
+As três derrotas contra a QRF e o NGBoost têm diagnóstico. O
+\texttt{wine\_quality} tinha sido sinalizado de antemão pelo critério de
+elegibilidade registrado (ali o professor fica atrás do controle em
+RMSE), e nele a QRF padrão vence até o professor. No
+\texttt{california\_housing}, a QRF (CRPS de 0,084) ocupa a faixa de
+latência do aluno com escore melhor. A terceira é a do exemplo acima,
+o \texttt{physiochemical\_protein}. Há ainda a questão do custo: a QRF serve de 4,1 a
+21,4~\us/linha e o NGBoost de 12,2 a 31,9~\us/linha (mediana das 3
+sementes por conjunto), contra 99 a 169~\us/linha do aluno nos três
+conjuntos da fronteira. Os modelos clássicos operam no regime de
+latência do aluno, ou abaixo dele. Por isso a regra de decisão torna
+obrigatório ``testar primeiro um aluno distribucional nativo forte''.
+
+%% ----------------------------------------------------------------------------
+\section{Utilidade de decisão (E3)}
+\label{sec:destil-e3}
+
+Uma tarefa de reserva mostra para que serve um quantil. Reserva-se uma
+quantidade de capacidade; se sobrar, cada unidade custa 1, e se faltar,
+custa 9. A reserva que minimiza o custo esperado não é a média da
+previsão, e sim o quantil de nível
+\begin{equation}
+\tau \;=\; \frac{c_{\text{falta}}}{c_{\text{falta}} + c_{\text{sobra}}}
+\;=\; \frac{9}{9 + 1} \;=\; 0{,}90 ,
+\label{eq:jornaleiro}
+\end{equation}
+a solução clássica do problema do jornaleiro: só em 10\% dos casos a
+demanda passa da reserva.
+
+O E3, registrado antes de qualquer leitura, faz essa decisão com o
+quantil 0,90 do aluno destilado e com o do controle, e mede o custo
+realizado no \emph{hold-out}. O aluno tem custo menor ou igual ao do
+controle em \textbf{18 dos 20} conjuntos (teste do sinal unilateral,
+$p = 0{,}0002$; sem o conjunto binarizado, 17 de 19, $p = 0{,}0004$): o
+resultado é estatisticamente significativo. O perfil exploratório,
+declarado de antemão, mostra onde está o ganho: a redução mediana de
+custo é de cerca de 1\% nos quantis centrais e sobe a cerca de 8\% nas
+caudas.
+
+O E3 tem um limite que o texto declara. Por construção, o custo esperado
+em $\tau = 0{,}90$ é a perda \emph{pinball} nesse nível
+(Equação~\ref{eq:pinball}), e o CRPS é a média das perdas
+\emph{pinball} sobre os níveis. O E3 não traz, portanto, evidência
+independente do CRPS, nem conta como replicação: ele reexprime o ganho
+de CRPS como custo de decisão em $\tau = 0{,}90$, na unidade do alvo, e
+mostra em que níveis o ganho está. O exemplo do \texttt{fps\_benchmark}
+da Seção~\ref{sec:fund-distribucional} mostra por que essa reexpressão
+importa para quem decide pela cauda.
+
+%% ----------------------------------------------------------------------------
+\section{Quando destilar: a regra de decisão}
+\label{sec:destil-regra}
+
+Dois conjuntos já vistos mostram por que a regra tem passos antes da
+destilação. No \texttt{wine\_quality}, uma QRF padrão, que custa
+segundos, vence até o professor, e destilar não teria sentido. No
+\texttt{kin8nm}, um único membro do professor já roda na latência do
+aluno com CRPS melhor. Em nenhum dos dois a destilação era a melhor
+escolha, e nos dois isso podia ser verificado antes de treinar o aluno.
+
+A regra condensa quatro resultados do capítulo: as hipóteses pontual e
+da cauda pesada, refutadas; as derrotas do E1; e a fronteira de serviço.
+Primeiro, rodam-se transformações baratas do alvo como diagnóstico: um
+logaritmo em alvos de escala de preço não custa nada e muda o regime de
+erro, mas na ablação o seu efeito foi misto e marginal, e não um
+resgate. Segundo, testa-se um aluno distribucional nativo forte: uma QRF
+padrão custa segundos, e um MLP quantílico treinado só nos rótulos
+cobre os conjuntos pequenos e numéricos (no \texttt{kin8nm}, CRPS de
+0,047 contra 0,064 do aluno). Terceiro, destila-se quando uma vantagem
+genuína do professor persiste depois dos dois passos; uma única
+rotulagem fora da dobra mede essa vantagem diretamente, ao custo de
+minutos a algumas horas, conforme o tamanho do \emph{pool} e a latência
+do professor. Onde nenhuma configuração barata do professor alcança o
+patamar de latência do aluno, a destilação é a estratégia derivada do
+professor que leva parte da vantagem abaixo da configuração competitiva
+mais barata dele; uma QRF nativa forte ocupa o mesmo regime e vence o
+aluno em 3 de 20 conjuntos. Quarto, onde um único membro do professor já
+roda na latência do aluno, encolher o \emph{ensemble} pode resolver.
+
+Duas ressalvas limitam o estatuto da regra. A primeira é o
+\emph{portão de vantagem}, a condição prévia de que a vantagem relativa
+do professor sobre o controle supere a mediana dos 20 conjuntos. Ele só
+foi verificado na versão oráculo, com a vantagem medida no CRPS do
+\emph{hold-out}: a metade acima da mediana (cerca de 13,6\%) tem
+retenção positiva em 10 de 10, e as quatro falhas caem na metade de
+baixo. A versão medida fora da dobra, a que um praticante de fato
+calcularia, não foi avaliada. A segunda é que a regra foi derivada nos
+mesmos 20 conjuntos, sem teste fora da amostra da própria regra.
+
+%% ----------------------------------------------------------------------------
+\section{Limitações e síntese}
+\label{sec:destil-limitacoes}
+
+O desenho herda o protocolo não aninhado do \emph{benchmark}. Nenhum
+braço destila de um professor sem pré-treino, de modo que o ganho medido
+não separa o conhecimento prévio do professor do efeito de regredir
+sobre alvos suavizados: o que se mede é o efeito total de destilar deste
+professor. O professor é um só (TabPFN-2.5), e o escopo é só a
+regressão. A dispersão das previsões do \emph{ensemble} do TabFM, lida
+como distribuição, foi verificada num único conjunto, de alvo
+binarizado, e ficou muito longe de servir (CRPS de 0,524 contra 0,069
+do professor; cobertura de 16,3\% para 80\% nominais). Os alunos herdam
+os hiperparâmetros do \emph{benchmark}, e a análise de re-ajuste mostra
+que essa escolha \emph{superestima} a magnitude (retenção mediana de
+0,19 para 0,12). Não se aplica correção de multiplicidade entre
+experimentos; a correção de Holm a 5\% sobre os três testes do sinal
+confirmatórios ainda rejeita nos três (valores-p ajustados de cerca de
+0,019, 0,0026 e 0,0006). Os instrumentos suplementares não resistem a
+ela, e numa família que os incluísse o valor-p ajustado do resultado
+principal seria de 0,057, e a correção não rejeitaria. As licenças dos
+dois modelos de fundação são não comerciais, e a do TabPFN-2.5 proíbe
+usar as suas saídas para treinar ou destilar um modelo competitivo com
+ele (Tabela~\ref{tab:fund-fichas}); o aluno destilado é relatado como
+resultado de pesquisa, e qualquer uso em produção exigiria rever esses
+termos.
+
+A resposta à QP3 é um avanço medido e modesto, em quatro partes.
+\textbf{Refutado:} as médias do modelo de fundação não acrescentam nada
+ao que um GBDT ajustado aprende dos rótulos (H1), e a transformação
+logarítmica não resgata as falhas em alvos de preço.
+\textbf{Confirmado:} parte do que o professor sabe sobre a forma da
+distribuição preditiva chega a um aluno que serve a cerca de
+$10^2$~\us/linha, com retenção positiva em 16 de 20 conjuntos
+($p \approx 0{,}019$ com a correção sequencial); o aluno vence as
+alternativas clássicas padrão em 17 de 20 e reduz o custo de decisão em
+18 de 20, este último uma reexpressão do mesmo ganho.
+\textbf{Medido:} a magnitude é pequena, com retenção mediana entre 0,12
+e 0,19, conforme os hiperparâmetros, e ganho mediano de CRPS entre
+1,4\% e 2,8\% (retenção média re-ajustada de $-0{,}02$).
+\textbf{Não confirmado:} a H2 como conjunção, porque a cobertura só fica
+na faixa em 10 de 20; a H3, como registrada; e a superioridade sobre a
+melhor alternativa sem professor escolhida por conjunto (12 de 20, sem
+rejeição). Os resultados negativos se convertem numa regra de decisão
+cuja condição prévia é medida antes de treinar o aluno, verificada só
+na versão oráculo e derivada nestes mesmos 20 conjuntos.

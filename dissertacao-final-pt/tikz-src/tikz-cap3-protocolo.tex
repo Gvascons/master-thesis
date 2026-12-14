@@ -1,0 +1,47 @@
+%% Figura do capítulo 3: protocolo experimental.
+%% Base: dissertacao/tikz-src/tikz-cap4-1.tex (longa PT), com os termos em
+%% português do cap. 2 (dobras, tentativas, modelos de fundação) e a
+%% estratificação restrita à classificação.
+%% Compilar: pdflatex tikz-cap3-protocolo.tex && mv tikz-cap3-protocolo.pdf ../images/
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb,textcomp}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[
+  caixa/.style={draw=black!70, rounded corners=2pt, align=center,
+    font=\small, inner sep=5pt, minimum height=9mm, fill=black!3},
+  destaque/.style={caixa, fill=black!12},
+  seta/.style={-{Stealth[length=2.5mm]}, thick, draw=black!70},
+  rotulo/.style={font=\footnotesize\itshape, text=black!60, align=center},
+  node distance=9mm and 8mm
+]
+\node[caixa] (dados) {Conjunto de dados\\(teto de 100\,mil linhas; \emph{hash} SHA-256)};
+\node[caixa, below left=9mm and -14mm of dados] (dev)
+  {\emph{Pool} de desenvolvimento\\(80\%)};
+\node[destaque, below right=9mm and -14mm of dados] (hold)
+  {\emph{Hold-out} (20\%)\\fora de toda a seleção};
+\node[caixa, below=of dev] (nested)
+  {Busca de hiperparâmetros: 3 dobras\\internas sobre o \emph{pool}, uma única vez;\\
+   5 dobras externas reavaliam\\com os hiperparâmetros fixos};
+\node[caixa, below=of nested] (optuna)
+  {Optuna (TPE, poda pela mediana)\\100 tentativas (GBDT), 25 (redes)\\
+   modelos de fundação: sem ajuste};
+\node[caixa, right=14mm of optuna] (fit)
+  {Ajuste final no \emph{pool}\\(90\% treino, 10\% validação)\\
+   com a configuração escolhida};
+\node[destaque, above=of fit] (aval)
+  {Medição única\\no \emph{hold-out}};
+\draw[seta] (dados) -- node[rotulo, anchor=east, pos=0.5, xshift=-8pt] {estratificada na\\classificação;\\semente 42} (dev);
+\draw[seta] (dados) -- (hold);
+\draw[seta] (dev) -- (nested);
+\draw[seta] (nested) -- node[rotulo, right=2pt] {hiperparâmetros} (optuna);
+\draw[seta] (optuna) -- (fit);
+\draw[seta] (fit) -- (aval);
+\draw[seta] (hold) -- (aval);
+\end{tikzpicture}
+\end{document}

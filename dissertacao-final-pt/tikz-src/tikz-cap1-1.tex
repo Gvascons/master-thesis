@@ -1,0 +1,41 @@
+%% Figura 1.1 (questões de pesquisa e capítulos), versão em português desta
+%% dissertação. Base: dissertacao-en-short/tikz-src/tikz-cap1-1-en-short.tex
+%% @2f78d75 (capítulos 4/5/6) e dissertacao/tikz-src/tikz-cap1-1.tex (PT).
+%% As QPs aparecem na forma em linguagem simples do cap. 1 (seção 1.3) e os
+%% rótulos dos capítulos seguem os títulos deste projeto.
+%% Compilar: pdflatex tikz-cap1-1.tex && mv tikz-cap1-1.pdf ../images/
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb,textcomp}
+\usetikzlibrary{positioning,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  qp/.style={draw, rounded corners=2pt, align=center, inner sep=5pt,
+             minimum width=35mm, minimum height=16mm, fill=black!4},
+  capbox/.style={draw, rounded corners=2pt, align=center, inner sep=5pt,
+              minimum width=35mm, minimum height=12mm, fill=black!10},
+  lig/.style={-{Stealth[length=2.2mm]}, semithick},
+  enc/.style={-{Stealth[length=2.2mm]}, semithick, dashed},
+  rot/.style={font=\footnotesize\itshape, midway, above=9.5mm, align=center},
+  node distance=6mm and 11mm]
+
+\node[qp] (qp1) {\textbf{QP1}\\medindo com cuidado,\\as famílias empatam?};
+\node[qp, right=of qp1] (qp2) {\textbf{QP2}\\dá para aprender\\a escolher o modelo?};
+\node[qp, right=of qp2] (qp3) {\textbf{QP3}\\o que o modelo caro\\ensina a um barato?};
+
+\node[capbox, below=of qp1] (c4) {Capítulo~4\\\emph{Benchmark}\\multicritério};
+\node[capbox, below=of qp2] (c5) {Capítulo~5\\\emph{Framework} de\\decisão, avaliado};
+\node[capbox, below=of qp3] (c6) {Capítulo~6\\Destilação\\distribucional};
+
+\draw[lig] (qp1) -- (c4);
+\draw[lig] (qp2) -- (c5);
+\draw[lig] (qp3) -- (c6);
+\draw[enc] (qp1.east) -- node[rot] {empate e\\novo líder} (qp2.west);
+\draw[enc] (qp2.east) -- node[rot] {obstáculo:\\latência} (qp3.west);
+\end{tikzpicture}
+\end{document}

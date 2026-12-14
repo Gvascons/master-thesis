@@ -1,0 +1,830 @@
+%% ============================================================================
+%% APÊNDICE A: TABELAS SUPLEMENTARES
+%% Seções A.1 a A.4 geradas a partir dos artefatos versionados do projeto
+%% (results/aggregated/test_results.csv, results/latency/*.csv,
+%% configs/models.yaml, results/raw/<modelo>_<conjunto>.json); a da A.5 vem
+%% de results/distillation/{paper_retention,bootstrap_lines}.csv.
+%% Nenhum valor transcrito à mão. Montado em 13/12/2026.
+%% ============================================================================
+\chapter{Tabelas suplementares}
+\label{app:suplementares}
+
+Este apêndice reúne os valores por conjunto de dados que os
+Capítulos~\ref{chap:benchmark} a~\ref{chap:destilacao} resumem em
+colocações, medianas e figuras. Todas as tabelas são lidas diretamente
+dos artefatos do protocolo, indicados na legenda de cada uma. Os números
+estão com vírgula decimal; nas tabelas de hiperparâmetros,
+$a\mathrm{e}{-n}$ denota $a \times 10^{-n}$.
+
+%% ----------------------------------------------------------------------------
+\section{Métrica primária por modelo e conjunto de dados}
+\label{app:tabelas}
+
+As Tabelas~\ref{tab:app-binaria} a~\ref{tab:app-regressao} dão a
+métrica primária de cada tarefa (Seção~\ref{sec:met-metricas}) no
+\emph{hold-out} intocado, para os 14 modelos: AUC na classificação
+binária, log-loss na multiclasse e RMSE na regressão, na escala em que a
+coleção fornece o alvo. São os valores de que saem as colocações médias
+e os testes do Capítulo~\ref{chap:benchmark}. As 250 combinações medidas
+estão todas aqui; as duas ausentes são as dos modelos de fundação no
+\texttt{helena}. As diferenças dentro de uma coluna devem ser lidas com a
+incerteza de uma única partição de teste, que vai de $\pm$0,005 de AUC
+no \texttt{adult} a $\pm$0,073 no \texttt{credit\_g}
+(Tabela~\ref{tab:met-limitacoes}).
+
+\begin{table}[htbp]
+\centering
+\caption[Classificação binária: AUC no \emph{hold-out}]{Classificação binária: AUC no \emph{hold-out} (AUC, maior é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. Fonte: elaboração própria, a partir de \texttt{results/\allowbreak aggregated/\allowbreak test\_\allowbreak results.\allowbreak csv}.}
+\label{tab:app-binaria}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\textbf{Modelo} & \rotatebox{90}{\texttt{adult}} & \rotatebox{90}{\texttt{amazon\_employee}} & \rotatebox{90}{\texttt{bank\_marketing}} & \rotatebox{90}{\texttt{cardiovascular\_disease}} & \rotatebox{90}{\texttt{credit\_g}} & \rotatebox{90}{\texttt{give\_me\_some\_credit}} & \rotatebox{90}{\texttt{higgs}} & \rotatebox{90}{\texttt{magictelescope}} & \rotatebox{90}{\texttt{phoneme}} & \rotatebox{90}{\texttt{telco\_customer\_churn}} \\
+\midrule
+XGBoost & 0{,}9301 & 0{,}8401 & 0{,}9339 & 0{,}8002 & 0{,}7667 & 0{,}8640 & 0{,}8117 & 0{,}9297 & 0{,}9429 & 0{,}8465 \\
+LightGBM & 0{,}9299 & 0{,}8435 & 0{,}9292 & 0{,}8001 & 0{,}7656 & 0{,}8640 & 0{,}8111 & 0{,}9284 & 0{,}9416 & 0{,}8446 \\
+CatBoost & 0{,}9297 & \textbf{0{,}8869} & 0{,}9333 & 0{,}8001 & 0{,}7720 & 0{,}8646 & 0{,}8107 & 0{,}9314 & 0{,}9454 & 0{,}8431 \\
+\addlinespace[2pt]
+MLP & 0{,}9128 & 0{,}8208 & 0{,}9294 & 0{,}7981 & 0{,}7744 & 0{,}8212 & 0{,}8133 & 0{,}9291 & 0{,}9213 & 0{,}8391 \\
+RealMLP & 0{,}9190 & 0{,}8068 & 0{,}9303 & 0{,}7980 & 0{,}7362 & 0{,}8625 & 0{,}8140 & 0{,}9366 & 0{,}9482 & 0{,}8417 \\
+FT-Transformer & 0{,}9165 & 0{,}7835 & 0{,}9357 & 0{,}7993 & \textbf{0{,}7873} & 0{,}8270 & 0{,}8096 & 0{,}9278 & 0{,}9362 & 0{,}8465 \\
+SAINT & 0{,}9201 & 0{,}7793 & 0{,}9326 & 0{,}7998 & 0{,}7651 & 0{,}8273 & 0{,}8119 & 0{,}9338 & 0{,}9358 & 0{,}8460 \\
+STab & 0{,}9172 & 0{,}6769 & 0{,}9344 & 0{,}7991 & 0{,}7695 & 0{,}8274 & 0{,}8184 & 0{,}9278 & 0{,}9138 & 0{,}8413 \\
+TabNet & 0{,}9121 & 0{,}7888 & 0{,}9268 & 0{,}7805 & 0{,}7462 & 0{,}8175 & 0{,}8059 & 0{,}9352 & 0{,}9232 & 0{,}8314 \\
+TabM & 0{,}9161 & 0{,}8108 & 0{,}9369 & 0{,}7991 & 0{,}7837 & 0{,}8268 & 0{,}8193 & 0{,}9328 & 0{,}9388 & 0{,}8425 \\
+KAN & 0{,}9151 & 0{,}8171 & 0{,}9274 & 0{,}7979 & 0{,}7494 & 0{,}8190 & 0{,}8018 & 0{,}9165 & 0{,}8952 & 0{,}8456 \\
+TabKAN & 0{,}9140 & 0{,}8125 & 0{,}9252 & 0{,}7955 & 0{,}7770 & 0{,}8187 & 0{,}7908 & 0{,}9139 & 0{,}8939 & 0{,}8421 \\
+\addlinespace[2pt]
+TabPFN & 0{,}9204 & 0{,}8317 & 0{,}9397 & 0{,}7997 & 0{,}7746 & 0{,}8638 & 0{,}8111 & 0{,}9452 & 0{,}9529 & \textbf{0{,}8490} \\
+TabFM & \textbf{0{,}9322} & 0{,}8604 & \textbf{0{,}9442} & \textbf{0{,}8023} & 0{,}7763 & \textbf{0{,}8678} & \textbf{0{,}8403} & \textbf{0{,}9566} & \textbf{0{,}9717} & 0{,}8233 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Classificação multiclasse: log-loss no \emph{hold-out}]{Classificação multiclasse: log-loss no \emph{hold-out} (log-loss, menor é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. O sinal ``--'' marca as combinações estruturalmente ausentes: o \texttt{helena} tem 100 classes, acima do limite de 10 dos modelos de fundação. Fonte: elaboração própria, a partir de \texttt{results/\allowbreak aggregated/\allowbreak test\_\allowbreak results.\allowbreak csv}.}
+\label{tab:app-multiclasse}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Modelo} & \rotatebox{90}{\texttt{covertype}} & \rotatebox{90}{\texttt{helena}} & \rotatebox{90}{\texttt{jannis}} \\
+\midrule
+XGBoost & 0{,}1934 & 2{,}6010 & 0{,}6801 \\
+LightGBM & 0{,}2009 & 2{,}6265 & 0{,}6836 \\
+CatBoost & 0{,}2035 & 2{,}5800 & 0{,}6836 \\
+\addlinespace[2pt]
+MLP & 0{,}2118 & 2{,}5260 & 0{,}6874 \\
+RealMLP & 0{,}1894 & 2{,}5144 & 0{,}6817 \\
+FT-Transformer & 0{,}2076 & 2{,}5420 & 0{,}6774 \\
+SAINT & 0{,}2289 & 2{,}6090 & 0{,}6887 \\
+STab & 0{,}1786 & 2{,}5342 & 0{,}6698 \\
+TabNet & 0{,}2423 & 2{,}6758 & 0{,}7027 \\
+TabM & 0{,}2067 & \textbf{2{,}5097} & 0{,}6572 \\
+KAN & 0{,}2496 & 2{,}6376 & 0{,}7080 \\
+TabKAN & 0{,}2577 & 2{,}7187 & 0{,}7257 \\
+\addlinespace[2pt]
+TabPFN & 0{,}1644 & -- & 0{,}6583 \\
+TabFM & \textbf{0{,}0966} & -- & \textbf{0{,}5709} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Regressão: RMSE no \emph{hold-out}]{Regressão: RMSE no \emph{hold-out} (RMSE, menor é melhor), por modelo e conjunto. Em negrito, o melhor de cada conjunto. Fonte: elaboração própria, a partir de \texttt{results/\allowbreak aggregated/\allowbreak test\_\allowbreak results.\allowbreak csv}.}
+\label{tab:app-regressao}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Modelo} & \rotatebox{90}{\texttt{california\_housing}} & \rotatebox{90}{\texttt{kin8nm}} & \rotatebox{90}{\texttt{online\_news}} & \rotatebox{90}{\texttt{wine\_quality}} & \rotatebox{90}{\texttt{year\_prediction}} \\
+\midrule
+XGBoost & 0{,}2637 & 0{,}1117 & 0{,}8308 & 0{,}5975 & 8{,}6801 \\
+LightGBM & 0{,}2641 & 0{,}1075 & 0{,}8320 & 0{,}6131 & 8{,}6727 \\
+CatBoost & 0{,}2653 & 0{,}0859 & 0{,}8331 & 0{,}6005 & 8{,}6949 \\
+\addlinespace[2pt]
+MLP & 0{,}3002 & 0{,}0821 & 0{,}8523 & 0{,}6629 & 9{,}3563 \\
+RealMLP & 0{,}2801 & \textbf{0{,}0630} & 0{,}8401 & 0{,}6728 & 8{,}6269 \\
+FT-Transformer & 0{,}2851 & 0{,}0677 & 0{,}8432 & 0{,}6774 & 8{,}8727 \\
+SAINT & 0{,}2873 & 0{,}0653 & 0{,}8464 & 0{,}6869 & 8{,}8207 \\
+STab & 0{,}2905 & 0{,}0820 & 0{,}8415 & 0{,}7077 & 8{,}8357 \\
+TabNet & 0{,}3326 & 0{,}0808 & 0{,}8594 & 0{,}6993 & 8{,}8622 \\
+TabM & 0{,}2798 & 0{,}0656 & 0{,}8482 & 0{,}6607 & 8{,}9224 \\
+KAN & 0{,}3371 & 0{,}1513 & 0{,}8457 & 0{,}6597 & 8{,}7864 \\
+TabKAN & 0{,}3324 & 0{,}1526 & 0{,}8460 & 0{,}6941 & 8{,}8662 \\
+\addlinespace[2pt]
+TabPFN & 0{,}2570 & 0{,}0667 & 0{,}8284 & 0{,}6129 & 8{,}5952 \\
+TabFM & \textbf{0{,}2346} & 0{,}0652 & \textbf{0{,}8269} & \textbf{0{,}5747} & \textbf{8{,}3634} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{Custos por modelo}
+\label{app:custos}
+
+A Tabela~\ref{tab:app-custos} reúne os três eixos de custo da
+Seção~\ref{sec:met-custo} por modelo: o tempo de treino do modelo final,
+o tempo da busca de hiperparâmetros e a latência de inferência. É a
+base da Seção~\ref{sec:cap5-custos}. Os tempos de treino e de ajuste
+são medianas entre conjuntos; a latência é medida em três conjuntos, e
+as razões entre modelos mudam de um para outro, por isso nenhum fator
+deve ser citado sem o conjunto. Os modelos de fundação não têm busca de
+hiperparâmetros nem treino na tarefa, e o seu ``treino'' é o tempo da
+chamada de ajuste da biblioteca.
+
+\begin{table}[htbp]
+\centering
+\caption[Custos por modelo]{Custos por modelo. Treino: mediana, entre os conjuntos em que o modelo opera, do tempo de ajuste do modelo final. Ajuste: mediana do tempo da busca de hiperparâmetros, sem o \texttt{adult} (Seção~\ref{sec:met-protocolo}). Latência: mediana de 5 passagens sobre o \emph{hold-out} inteiro, em lote, cada modelo no seu dispositivo (Seção~\ref{sec:met-custo}); o \texttt{adult} é o conjunto de referência, e os outros dois são a medição de controle. Fonte: elaboração própria, a partir de \texttt{results/\allowbreak aggregated/\allowbreak test\_\allowbreak results.\allowbreak csv}, \texttt{results/\allowbreak latency/\allowbreak latency\_\allowbreak adult.\allowbreak csv} e \texttt{results/\allowbreak latency/\allowbreak latency\_\allowbreak multi.\allowbreak csv}.}
+\label{tab:app-custos}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Tempo (s)}} & \multicolumn{3}{c}{\textbf{Latência (\us/linha)}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}
+\textbf{Modelo} & \textbf{Conjuntos} & \textbf{Treino} & \textbf{Ajuste} & \texttt{adult} & \texttt{credit\_g} & \texttt{cardiovascular\_disease} \\
+\midrule
+XGBoost & 18 & 0{,}69 & 157 & 0{,}33 & 1{,}14 & 0{,}30 \\
+LightGBM & 18 & 0{,}66 & 104 & 1{,}91 & 2{,}00 & 1{,}05 \\
+CatBoost & 18 & 3{,}76 & 646 & 1{,}43 & 3{,}09 & 0{,}91 \\
+\addlinespace[2pt]
+MLP & 18 & 12{,}95 & 1.117 & 2{,}37 & 2{,}25 & 2{,}37 \\
+RealMLP & 18 & 36{,}90 & 1.352 & 1{,}52 & 37{,}06 & 0{,}93 \\
+FT-Transformer & 18 & 87{,}22 & 4.505 & 28{,}87 & 4{,}89 & 10{,}27 \\
+SAINT & 18 & 202{,}19 & 9.831 & 44{,}69 & 78{,}41 & 12{,}98 \\
+STab & 18 & 198{,}85 & 14.622 & 8.645 & 2.645 & 632{,}27 \\
+TabNet & 18 & 64{,}97 & 5.928 & 17{,}09 & 31{,}29 & 13{,}58 \\
+TabM & 18 & 33{,}76 & 2.242 & 3{,}48 & 2{,}67 & 1{,}73 \\
+KAN & 18 & 11{,}94 & 767 & 3{,}07 & 4{,}12 & 3{,}04 \\
+TabKAN & 18 & 9{,}15 & 690 & 2{,}32 & 2{,}90 & 2{,}52 \\
+\addlinespace[2pt]
+TabPFN & 17 & 1{,}35 & -- & 7.416 & 839{,}67 & 45.578 \\
+TabFM & 17 & 0{,}18 & -- & 43.262 & 3.510 & 74.220 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{Espaços de busca}
+\label{app:espacos-busca}
+
+As Tabelas~\ref{tab:app-busca-gbdt} a~\ref{tab:app-busca-kan}
+transcrevem os espaços de busca dos 12 modelos ajustados, com os nomes
+dos parâmetros como estão no arquivo de configuração. A busca segue a
+Seção~\ref{sec:met-protocolo}: amostrador TPE com interrupção pela
+mediana, validação cruzada interna de 3 dobras sobre o \emph{pool},
+100 tentativas para os GBDTs e 25 para as redes; no \texttt{adult}, os
+7 modelos de rede mais antigos usaram 100 tentativas. ``int'' e
+``float'' indicam amostragem uniforme no intervalo fechado, em escala
+logarítmica quando marcado ``log''; ``cat.'' indica escolha entre os
+valores listados.
+
+O regime de treino fora da busca é comum a cada família. Os GBDTs param
+depois de 50 rodadas sem melhora num conjunto de validação. As redes
+treinam por até 200 épocas, com lotes de 256 linhas e parada depois de
+20 épocas sem melhora da perda de validação, com as três exceções
+da Seção~\ref{sec:met-protocolo} (TabNet, STab e RealMLP). No KAN, ficam
+fixos a ordem 3 do \emph{spline}, a função-base SiLU e o intervalo da
+grade $[-2;\ 2]$ depois de uma normalização por camada; no TabKAN, a
+variante de Chebyshev é fixa, e as faixas seguem as do artigo original,
+reduzidas para o orçamento de 25 tentativas. O TabPFN e o TabFM não têm
+espaço de busca: a política de contexto e de \emph{ensemble} dos dois
+está na Seção~\ref{sec:met-protocolo} e é a mesma em todos os conjuntos.
+
+\begin{table}[htbp]
+\centering
+\caption[Espaços de busca: GBDTs]{Espaços de busca de hiperparâmetros: GBDTs, com 100 tentativas. Fonte: elaboração própria, a partir de \texttt{configs/\allowbreak models.\allowbreak yaml}.}
+\label{tab:app-busca-gbdt}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Modelo} & \textbf{Parâmetro} & \textbf{Tipo} & \textbf{Espaço} \\
+\midrule
+XGBoost & \texttt{n\_estimators} & int & $[100;\ 2.000]$ \\
+ & \texttt{max\_depth} & int & $[3;\ 12]$ \\
+ & \texttt{learning\_rate} & float, log & $[0{,}005;\ 0{,}3]$ \\
+ & \texttt{subsample} & float & $[0{,}5;\ 1]$ \\
+ & \texttt{colsample\_bytree} & float & $[0{,}5;\ 1]$ \\
+ & \texttt{min\_child\_weight} & float & $[1;\ 10]$ \\
+ & \texttt{reg\_alpha} & float, log & $[10^{-8};\ 10]$ \\
+ & \texttt{reg\_lambda} & float, log & $[10^{-8};\ 10]$ \\
+\addlinespace[3pt]
+LightGBM & \texttt{n\_estimators} & int & $[100;\ 2.000]$ \\
+ & \texttt{max\_depth} & int & $[3;\ 12]$ \\
+ & \texttt{learning\_rate} & float, log & $[0{,}005;\ 0{,}3]$ \\
+ & \texttt{num\_leaves} & int & $[16;\ 256]$ \\
+ & \texttt{subsample} & float & $[0{,}5;\ 1]$ \\
+ & \texttt{colsample\_bytree} & float & $[0{,}5;\ 1]$ \\
+ & \texttt{min\_child\_samples} & int & $[5;\ 100]$ \\
+ & \texttt{reg\_alpha} & float, log & $[10^{-8};\ 10]$ \\
+ & \texttt{reg\_lambda} & float, log & $[10^{-8};\ 10]$ \\
+\addlinespace[3pt]
+CatBoost & \texttt{iterations} & int & $[100;\ 2.000]$ \\
+ & \texttt{depth} & int & $[3;\ 10]$ \\
+ & \texttt{learning\_rate} & float, log & $[0{,}005;\ 0{,}3]$ \\
+ & \texttt{l2\_leaf\_reg} & float & $[1;\ 10]$ \\
+ & \texttt{bagging\_temperature} & float & $[0;\ 1]$ \\
+ & \texttt{random\_strength} & float & $[0;\ 10]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Espaços de busca: redes do tipo MLP]{Espaços de busca de hiperparâmetros: redes do tipo MLP, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{configs/\allowbreak models.\allowbreak yaml}.}
+\label{tab:app-busca-mlp}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Modelo} & \textbf{Parâmetro} & \textbf{Tipo} & \textbf{Espaço} \\
+\midrule
+MLP & \texttt{n\_blocks} & int & $[1;\ 4]$ \\
+ & \texttt{d\_hidden} & cat. & \{$64$; $128$; $256$; $512$\} \\
+ & \texttt{dropout} & float & $[0;\ 0{,}5]$ \\
+ & \texttt{learning\_rate} & float, log & $[10^{-5};\ 0{,}001]$ \\
+ & \texttt{weight\_decay} & float, log & $[10^{-6};\ 0{,}001]$ \\
+\addlinespace[3pt]
+RealMLP & \texttt{learning\_rate} & float, log & $[0{,}02;\ 0{,}3]$ \\
+ & \texttt{hidden\_width} & cat. & \{$64$; $256$; $512$\} \\
+ & \texttt{n\_hidden\_layers} & int & $[1;\ 5]$ \\
+ & \texttt{dropout} & cat. & \{$0$; $0{,}15$; $0{,}3$\} \\
+ & \texttt{weight\_decay} & cat. & \{$0$; $0{,}02$\} \\
+ & \texttt{activation} & cat. & \{\texttt{selu}; \texttt{mish}; \texttt{relu}\} \\
+ & \texttt{num\_emb\_type} & cat. & \{\texttt{none}; \texttt{pbld}; \texttt{pl}; \texttt{plr}\} \\
+ & \texttt{add\_front\_scale} & cat. & \{\texttt{true}; \texttt{false}\} \\
+ & \texttt{ls\_eps} & cat. & \{$0$; $0{,}1$\} \\
+\addlinespace[3pt]
+TabM & \texttt{arch\_type} & cat. & \{\texttt{tabm}; \texttt{tabm-mini}\} \\
+ & \texttt{k} & int & $[8;\ 64]$ \\
+ & \texttt{d\_block} & cat. & \{$128$; $256$; $512$\} \\
+ & \texttt{n\_blocks} & int & $[1;\ 4]$ \\
+ & \texttt{dropout} & float & $[0;\ 0{,}5]$ \\
+ & \texttt{learning\_rate} & float, log & $[10^{-5};\ 0{,}001]$ \\
+ & \texttt{weight\_decay} & float, log & $[10^{-6};\ 0{,}001]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Espaços de busca: redes com atenção]{Espaços de busca de hiperparâmetros: redes com atenção, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{configs/\allowbreak models.\allowbreak yaml}.}
+\label{tab:app-busca-atencao}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Modelo} & \textbf{Parâmetro} & \textbf{Tipo} & \textbf{Espaço} \\
+\midrule
+FT-Transformer & \texttt{n\_blocks} & int & $[1;\ 6]$ \\
+ & \texttt{d\_block} & cat. & \{$64$; $128$; $192$; $256$\} \\
+ & \texttt{attention\_n\_heads} & cat. & \{$4$; $8$\} \\
+ & \texttt{attention\_dropout} & float & $[0;\ 0{,}5]$ \\
+ & \texttt{ffn\_d\_hidden\_multiplier} & float & $[1{,}333;\ 2{,}666]$ \\
+ & \texttt{ffn\_dropout} & float & $[0;\ 0{,}5]$ \\
+ & \texttt{residual\_dropout} & float & $[0;\ 0{,}2]$ \\
+ & \texttt{learning\_rate} & float, log & $[10^{-5};\ 0{,}001]$ \\
+ & \texttt{weight\_decay} & float, log & $[10^{-6};\ 0{,}001]$ \\
+\addlinespace[3pt]
+SAINT & \texttt{depth} & int & $[1;\ 6]$ \\
+ & \texttt{heads} & cat. & \{$4$; $8$\} \\
+ & \texttt{dim} & cat. & \{$32$; $64$; $128$; $256$\} \\
+ & \texttt{attn\_dropout} & float & $[0;\ 0{,}4]$ \\
+ & \texttt{ff\_dropout} & float & $[0;\ 0{,}4]$ \\
+ & \texttt{learning\_rate} & float, log & $[10^{-5};\ 0{,}001]$ \\
+ & \texttt{weight\_decay} & float, log & $[10^{-6};\ 0{,}001]$ \\
+\addlinespace[3pt]
+STab & \texttt{depth} & int & $[2;\ 7]$ \\
+ & \texttt{dim} & cat. & \{$64$; $96$; $128$; $192$; $256$\} \\
+ & \texttt{heads} & cat. & \{$4$; $8$\} \\
+ & \texttt{attn\_dropout} & float & $[0;\ 0{,}3]$ \\
+ & \texttt{ff\_dropout} & float & $[0;\ 0{,}3]$ \\
+ & \texttt{cases} & cat. & \{$4$; $8$; $16$\} \\
+ & \texttt{learning\_rate} & float, log & $[10^{-5};\ 0{,}001]$ \\
+ & \texttt{weight\_decay} & float, log & $[10^{-5};\ 0{,}001]$ \\
+\addlinespace[3pt]
+TabNet & \texttt{n\_d} & cat. & \{$8$; $16$; $32$; $64$\} \\
+ & \texttt{n\_a} & cat. & \{$8$; $16$; $32$; $64$\} \\
+ & \texttt{n\_steps} & int & $[3;\ 10]$ \\
+ & \texttt{gamma} & float & $[1;\ 2]$ \\
+ & \texttt{lambda\_sparse} & float, log & $[10^{-6};\ 0{,}001]$ \\
+ & \texttt{learning\_rate} & float, log & $[0{,}005;\ 0{,}05]$ \\
+ & \texttt{mask\_type} & cat. & \{\texttt{sparsemax}; \texttt{entmax}\} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Espaços de busca: redes de Kolmogorov--Arnold]{Espaços de busca de hiperparâmetros: redes de Kolmogorov--Arnold, com 25 tentativas. Fonte: elaboração própria, a partir de \texttt{configs/\allowbreak models.\allowbreak yaml}.}
+\label{tab:app-busca-kan}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Modelo} & \textbf{Parâmetro} & \textbf{Tipo} & \textbf{Espaço} \\
+\midrule
+KAN & \texttt{n\_layers} & int & $[1;\ 3]$ \\
+ & \texttt{d\_hidden} & cat. & \{$32$; $64$; $128$; $256$\} \\
+ & \texttt{grid\_size} & cat. & \{$3$; $5$; $10$; $20$\} \\
+ & \texttt{learning\_rate} & float, log & $[10^{-4};\ 0{,}01]$ \\
+ & \texttt{weight\_decay} & float, log & $[10^{-6};\ 0{,}001]$ \\
+ & \texttt{reg\_lambda} & float, log & $[10^{-8};\ 0{,}01]$ \\
+\addlinespace[3pt]
+TabKAN & \texttt{n\_layers} & int & $[1;\ 4]$ \\
+ & \texttt{d\_hidden} & cat. & \{$16$; $32$; $64$; $128$\} \\
+ & \texttt{degree} & int & $[2;\ 5]$ \\
+ & \texttt{learning\_rate} & float, log & $[10^{-4};\ 0{,}01]$ \\
+ & \texttt{weight\_decay} & cat. & \{$0$; $10^{-6}$; $10^{-5}$; $10^{-4}$\} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{Hiperparâmetros escolhidos}
+\label{app:hp-escolhidos}
+
+As Tabelas~\ref{tab:app-hp-xgboost} a~\ref{tab:app-hp-tabkan} dão, para
+cada modelo ajustado, a configuração vencedora da busca em cada
+conjunto, a mesma que o ajuste final usou. Os conjuntos aparecem na
+ordem binária, multiclasse e regressão. Duas leituras saem delas. A
+busca não converge para uma configuração única por modelo: taxas de
+aprendizado e regularizações variam em ordens de grandeza entre
+conjuntos. E alguns valores encostam no limite do espaço, como
+\texttt{n\_estimators} perto do teto de 2.000, o que indica onde um
+espaço mais largo poderia ajudar (Seção~\ref{sec:met-protocolo}).
+Configurações idênticas entre conjuntos de um mesmo modelo são
+esperadas: com a semente fixa, o TPE propõe a mesma sequência de
+candidatos, e o mesmo candidato pode vencer em mais de um conjunto.
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: XGBoost]{Hiperparâmetros escolhidos do XGBoost: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak xgboost\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-xgboost}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{n\_estimators}} & \rotatebox{90}{\texttt{max\_depth}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{subsample}} & \rotatebox{90}{\texttt{colsample\_bytree}} & \rotatebox{90}{\texttt{min\_child\_weight}} & \rotatebox{90}{\texttt{reg\_alpha}} & \rotatebox{90}{\texttt{reg\_lambda}} \\
+\midrule
+\texttt{adult} & 1144 & 8 & 0{,}035 & 0{,}955 & 0{,}529 & 1{,}969 & $1{,}9\mathrm{e}{-8}$ & 0{,}386 \\
+\texttt{amazon\_employee} & 218 & 11 & 0{,}019 & 0{,}777 & 0{,}521 & 1{,}019 & $2{,}4\mathrm{e}{-6}$ & 0{,}156 \\
+\texttt{bank\_marketing} & 1152 & 9 & 0{,}015 & 0{,}781 & 0{,}767 & 2{,}325 & 2{,}007 & 0{,}385 \\
+\texttt{cardiovascular\_disease} & 1359 & 4 & 0{,}04 & 0{,}658 & 0{,}802 & 3{,}642 & 0{,}521 & $4{,}2\mathrm{e}{-8}$ \\
+\texttt{credit\_g} & 1998 & 8 & 0{,}064 & 0{,}556 & 0{,}879 & 6{,}66 & 0{,}067 & 0{,}464 \\
+\texttt{give\_me\_some\_credit} & 1761 & 9 & 0{,}012 & 0{,}525 & 0{,}713 & 8{,}755 & $3{,}0\mathrm{e}{-4}$ & $1{,}6\mathrm{e}{-4}$ \\
+\texttt{higgs} & 1767 & 12 & $7{,}4\mathrm{e}{-3}$ & 0{,}771 & 0{,}764 & 9{,}099 & $4{,}3\mathrm{e}{-7}$ & $2{,}9\mathrm{e}{-5}$ \\
+\texttt{magictelescope} & 1231 & 6 & 0{,}013 & 0{,}776 & 0{,}967 & 1{,}213 & 0{,}017 & $1{,}1\mathrm{e}{-7}$ \\
+\texttt{phoneme} & 1526 & 11 & $9{,}5\mathrm{e}{-3}$ & 0{,}836 & 0{,}845 & 1{,}138 & $2{,}5\mathrm{e}{-8}$ & $2{,}4\mathrm{e}{-5}$ \\
+\texttt{telco\_customer\_churn} & 1801 & 4 & 0{,}025 & 0{,}5 & 0{,}666 & 8{,}2 & $2{,}3\mathrm{e}{-6}$ & 0{,}496 \\
+\addlinespace[2pt]
+\texttt{covertype} & 804 & 12 & 0{,}04 & 0{,}858 & 0{,}99 & 2{,}703 & $4{,}6\mathrm{e}{-3}$ & $5{,}7\mathrm{e}{-8}$ \\
+\texttt{helena} & 1933 & 8 & $5{,}6\mathrm{e}{-3}$ & 0{,}588 & 0{,}782 & 7{,}825 & $5{,}9\mathrm{e}{-7}$ & $4{,}6\mathrm{e}{-6}$ \\
+\texttt{jannis} & 1846 & 10 & $5{,}6\mathrm{e}{-3}$ & 0{,}881 & 0{,}73 & 9{,}244 & $6{,}2\mathrm{e}{-5}$ & $1{,}7\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 1668 & 9 & $7{,}4\mathrm{e}{-3}$ & 0{,}818 & 0{,}833 & 2{,}58 & $1{,}9\mathrm{e}{-8}$ & 0{,}041 \\
+\texttt{kin8nm} & 1907 & 11 & 0{,}019 & 0{,}519 & 0{,}904 & 9{,}032 & $3{,}9\mathrm{e}{-6}$ & 9{,}956 \\
+\texttt{online\_news} & 977 & 8 & $9{,}6\mathrm{e}{-3}$ & 0{,}836 & 0{,}5 & 8{,}543 & $3{,}1\mathrm{e}{-7}$ & 6{,}691 \\
+\texttt{wine\_quality} & 1562 & 12 & $6{,}3\mathrm{e}{-3}$ & 0{,}648 & 0{,}687 & 1{,}598 & $5{,}3\mathrm{e}{-5}$ & $3{,}7\mathrm{e}{-4}$ \\
+\texttt{year\_prediction} & 1836 & 10 & 0{,}01 & 0{,}784 & 0{,}806 & 4{,}319 & 0{,}018 & 5{,}906 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: LightGBM]{Hiperparâmetros escolhidos do LightGBM: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak lightgbm\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-lightgbm}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{n\_estimators}} & \rotatebox{90}{\texttt{max\_depth}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{num\_leaves}} & \rotatebox{90}{\texttt{subsample}} & \rotatebox{90}{\texttt{colsample\_bytree}} & \rotatebox{90}{\texttt{min\_child\_samples}} & \rotatebox{90}{\texttt{reg\_alpha}} & \rotatebox{90}{\texttt{reg\_lambda}} \\
+\midrule
+\texttt{adult} & 1903 & 12 & 0{,}018 & 50 & 0{,}874 & 0{,}519 & 5 & $2{,}2\mathrm{e}{-6}$ & $1{,}4\mathrm{e}{-6}$ \\
+\texttt{amazon\_employee} & 812 & 12 & 0{,}1 & 160 & 0{,}578 & 0{,}578 & 10 & 0{,}625 & $2{,}6\mathrm{e}{-3}$ \\
+\texttt{bank\_marketing} & 741 & 12 & $7{,}0\mathrm{e}{-3}$ & 117 & 0{,}5 & 0{,}504 & 11 & $1{,}7\mathrm{e}{-7}$ & $1{,}6\mathrm{e}{-3}$ \\
+\texttt{cardiovascular\_disease} & 1215 & 4 & 0{,}024 & 206 & 0{,}917 & 0{,}585 & 30 & 3{,}712 & 0{,}493 \\
+\texttt{credit\_g} & 1446 & 3 & 0{,}265 & 216 & 0{,}606 & 0{,}591 & 22 & $5{,}5\mathrm{e}{-6}$ & $5{,}3\mathrm{e}{-4}$ \\
+\texttt{give\_me\_some\_credit} & 1579 & 9 & 0{,}026 & 33 & 0{,}927 & 0{,}717 & 74 & 0{,}013 & 2{,}122 \\
+\texttt{higgs} & 1303 & 12 & 0{,}014 & 250 & 0{,}817 & 0{,}66 & 70 & 2{,}846 & 0{,}727 \\
+\texttt{magictelescope} & 1809 & 5 & 0{,}06 & 197 & 0{,}652 & 0{,}971 & 20 & $2{,}6\mathrm{e}{-4}$ & $6{,}9\mathrm{e}{-7}$ \\
+\texttt{phoneme} & 1609 & 10 & 0{,}152 & 125 & 0{,}591 & 0{,}974 & 7 & 0{,}017 & 0{,}03 \\
+\texttt{telco\_customer\_churn} & 1838 & 4 & 0{,}196 & 135 & 0{,}533 & 0{,}51 & 85 & 3{,}067 & $2{,}6\mathrm{e}{-6}$ \\
+\addlinespace[2pt]
+\texttt{covertype} & 762 & 11 & 0{,}047 & 256 & 0{,}628 & 0{,}719 & 10 & 0{,}548 & $5{,}0\mathrm{e}{-3}$ \\
+\texttt{helena} & 1716 & 9 & 0{,}013 & 149 & 0{,}615 & 0{,}516 & 59 & 0{,}015 & 6{,}557 \\
+\texttt{jannis} & 1569 & 10 & 0{,}014 & 126 & 0{,}583 & 0{,}601 & 50 & 2{,}562 & 1{,}983 \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 812 & 10 & 0{,}02 & 101 & 0{,}763 & 0{,}8 & 9 & $5{,}5\mathrm{e}{-4}$ & $5{,}3\mathrm{e}{-7}$ \\
+\texttt{kin8nm} & 1845 & 10 & 0{,}056 & 211 & 0{,}971 & 0{,}959 & 100 & 0{,}335 & 4{,}978 \\
+\texttt{online\_news} & 1414 & 11 & $6{,}2\mathrm{e}{-3}$ & 173 & 0{,}823 & 0{,}509 & 13 & 0{,}019 & $1{,}8\mathrm{e}{-4}$ \\
+\texttt{wine\_quality} & 1832 & 9 & 0{,}022 & 212 & 0{,}898 & 0{,}556 & 5 & $7{,}0\mathrm{e}{-3}$ & 0{,}143 \\
+\texttt{year\_prediction} & 1818 & 12 & 0{,}011 & 248 & 0{,}814 & 0{,}673 & 74 & 0{,}879 & $1{,}2\mathrm{e}{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: CatBoost]{Hiperparâmetros escolhidos do CatBoost: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak catboost\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-catboost}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{iterations}} & \rotatebox{90}{\texttt{depth}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{l2\_leaf\_reg}} & \rotatebox{90}{\texttt{bagging\_temperature}} & \rotatebox{90}{\texttt{random\_strength}} \\
+\midrule
+\texttt{adult} & 1513 & 5 & 0{,}029 & 1{,}321 & 0{,}547 & 7{,}325 \\
+\texttt{amazon\_employee} & 522 & 8 & 0{,}045 & 2{,}2 & 0{,}415 & 7{,}776 \\
+\texttt{bank\_marketing} & 1834 & 7 & 0{,}026 & 1{,}088 & 0{,}543 & 7{,}751 \\
+\texttt{cardiovascular\_disease} & 1874 & 7 & 0{,}035 & 3{,}464 & 0{,}674 & 4{,}582 \\
+\texttt{credit\_g} & 1139 & 4 & 0{,}265 & 7{,}976 & 0{,}939 & 8{,}948 \\
+\texttt{give\_me\_some\_credit} & 1935 & 8 & 0{,}011 & 7{,}334 & 0{,}666 & 2{,}607 \\
+\texttt{higgs} & 1976 & 9 & 0{,}016 & 9{,}699 & 0{,}502 & 0{,}271 \\
+\texttt{magictelescope} & 1618 & 6 & 0{,}032 & 1{,}334 & 0{,}271 & 7{,}902 \\
+\texttt{phoneme} & 1239 & 10 & 0{,}069 & 3{,}251 & 0{,}508 & 3{,}503 \\
+\texttt{telco\_customer\_churn} & 1579 & 3 & 0{,}237 & 4{,}928 & 0{,}604 & 8{,}843 \\
+\addlinespace[2pt]
+\texttt{covertype} & 1997 & 10 & 0{,}14 & 3{,}038 & 0{,}135 & 0{,}278 \\
+\texttt{helena} & 1997 & 6 & 0{,}026 & 2{,}421 & 0{,}372 & 5{,}543 \\
+\texttt{jannis} & 1928 & 9 & 0{,}027 & 9{,}994 & 0{,}161 & 1{,}082 \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 1711 & 8 & 0{,}047 & 9{,}998 & $4{,}1\mathrm{e}{-3}$ & 1{,}083 \\
+\texttt{kin8nm} & 1909 & 9 & 0{,}048 & 5{,}747 & 0{,}053 & 1{,}853 \\
+\texttt{online\_news} & 1900 & 9 & 0{,}017 & 4{,}915 & 0{,}779 & 8{,}56 \\
+\texttt{wine\_quality} & 1946 & 10 & 0{,}044 & 2{,}364 & 0{,}111 & 8{,}796 \\
+\texttt{year\_prediction} & 1891 & 10 & 0{,}044 & 8{,}284 & 0{,}702 & 0{,}599 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: MLP]{Hiperparâmetros escolhidos do MLP: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak mlp\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-mlp}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{n\_blocks}} & \rotatebox{90}{\texttt{d\_hidden}} & \rotatebox{90}{\texttt{dropout}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{weight\_decay}} \\
+\midrule
+\texttt{adult} & 4 & 512 & 0{,}399 & $2{,}8\mathrm{e}{-4}$ & $1{,}6\mathrm{e}{-5}$ \\
+\texttt{amazon\_employee} & 3 & 256 & 0{,}084 & $3{,}2\mathrm{e}{-5}$ & $2{,}2\mathrm{e}{-4}$ \\
+\texttt{bank\_marketing} & 2 & 128 & 0{,}313 & $2{,}5\mathrm{e}{-4}$ & $1{,}8\mathrm{e}{-4}$ \\
+\texttt{cardiovascular\_disease} & 4 & 256 & 0{,}485 & $7{,}7\mathrm{e}{-4}$ & $9{,}0\mathrm{e}{-5}$ \\
+\texttt{credit\_g} & 1 & 512 & 0{,}235 & $8{,}5\mathrm{e}{-4}$ & $1{,}1\mathrm{e}{-4}$ \\
+\texttt{give\_me\_some\_credit} & 2 & 256 & 0{,}493 & $3{,}5\mathrm{e}{-4}$ & $3{,}9\mathrm{e}{-6}$ \\
+\texttt{higgs} & 4 & 256 & 0{,}498 & $7{,}8\mathrm{e}{-4}$ & $1{,}1\mathrm{e}{-4}$ \\
+\texttt{magictelescope} & 3 & 512 & 0{,}351 & $5{,}8\mathrm{e}{-4}$ & $2{,}8\mathrm{e}{-5}$ \\
+\texttt{phoneme} & 3 & 512 & 0{,}326 & $8{,}6\mathrm{e}{-4}$ & $4{,}6\mathrm{e}{-5}$ \\
+\texttt{telco\_customer\_churn} & 1 & 512 & 0{,}136 & $4{,}5\mathrm{e}{-4}$ & $1{,}2\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{covertype} & 3 & 512 & 0{,}337 & $8{,}6\mathrm{e}{-4}$ & $2{,}1\mathrm{e}{-4}$ \\
+\texttt{helena} & 3 & 256 & 0{,}369 & $4{,}4\mathrm{e}{-4}$ & $2{,}2\mathrm{e}{-4}$ \\
+\texttt{jannis} & 4 & 256 & 0{,}485 & $7{,}7\mathrm{e}{-4}$ & $9{,}0\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 4 & 512 & 0{,}208 & $4{,}9\mathrm{e}{-4}$ & $2{,}2\mathrm{e}{-4}$ \\
+\texttt{kin8nm} & 3 & 512 & 0{,}322 & $8{,}6\mathrm{e}{-4}$ & $1{,}1\mathrm{e}{-6}$ \\
+\texttt{online\_news} & 4 & 64 & 0{,}214 & $7{,}8\mathrm{e}{-4}$ & $1{,}0\mathrm{e}{-6}$ \\
+\texttt{wine\_quality} & 3 & 512 & 0{,}153 & $1{,}2\mathrm{e}{-4}$ & $2{,}3\mathrm{e}{-4}$ \\
+\texttt{year\_prediction} & 1 & 512 & 0{,}136 & $4{,}5\mathrm{e}{-4}$ & $1{,}2\mathrm{e}{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: RealMLP]{Hiperparâmetros escolhidos do RealMLP: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak realmlp\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-realmlp}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{hidden\_width}} & \rotatebox{90}{\texttt{n\_hidden\_layers}} & \rotatebox{90}{\texttt{dropout}} & \rotatebox{90}{\texttt{weight\_decay}} & \rotatebox{90}{\texttt{activation}} & \rotatebox{90}{\texttt{num\_emb\_type}} & \rotatebox{90}{\texttt{add\_front\_scale}} & \rotatebox{90}{\texttt{ls\_eps}} \\
+\midrule
+\texttt{adult} & 0{,}274 & 512 & 5 & 0{,}3 & 0{,}02 & selu & pbld & true & 0{,}1 \\
+\texttt{amazon\_employee} & 0{,}022 & 64 & 2 & 0{,}15 & 0 & selu & none & false & 0{,}1 \\
+\texttt{bank\_marketing} & 0{,}289 & 64 & 3 & 0 & 0{,}02 & mish & pl & true & 0 \\
+\texttt{cardiovascular\_disease} & 0{,}078 & 512 & 2 & 0{,}3 & 0{,}02 & selu & pl & false & 0 \\
+\texttt{credit\_g} & 0{,}039 & 256 & 1 & 0{,}3 & 0 & selu & plr & true & 0{,}1 \\
+\texttt{give\_me\_some\_credit} & 0{,}063 & 512 & 2 & 0{,}3 & 0{,}02 & relu & pl & false & 0 \\
+\texttt{higgs} & 0{,}1 & 512 & 4 & 0 & 0{,}02 & mish & none & true & 0{,}1 \\
+\texttt{magictelescope} & 0{,}034 & 512 & 2 & 0{,}3 & 0{,}02 & selu & pbld & false & 0 \\
+\texttt{phoneme} & 0{,}071 & 512 & 4 & 0 & 0{,}02 & mish & pl & false & 0 \\
+\texttt{telco\_customer\_churn} & 0{,}033 & 64 & 1 & 0{,}3 & 0{,}02 & mish & plr & true & 0 \\
+\addlinespace[2pt]
+\texttt{covertype} & 0{,}122 & 512 & 2 & 0 & 0{,}02 & mish & pbld & false & 0 \\
+\texttt{helena} & 0{,}024 & 512 & 4 & 0{,}3 & 0{,}02 & relu & none & true & 0{,}1 \\
+\texttt{jannis} & 0{,}139 & 256 & 5 & 0 & 0{,}02 & relu & pl & true & 0 \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 0{,}125 & 512 & 2 & 0{,}3 & 0{,}02 & relu & pl & true & 0 \\
+\texttt{kin8nm} & 0{,}035 & 512 & 3 & 0{,}3 & 0 & selu & pbld & false & 0{,}1 \\
+\texttt{online\_news} & 0{,}074 & 512 & 2 & 0{,}3 & 0{,}02 & relu & pl & true & 0{,}1 \\
+\texttt{wine\_quality} & 0{,}089 & 512 & 2 & 0{,}15 & 0{,}02 & selu & pl & false & 0 \\
+\texttt{year\_prediction} & 0{,}029 & 512 & 4 & 0{,}3 & 0{,}02 & relu & none & true & 0{,}1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: FT-Transformer]{Hiperparâmetros escolhidos do FT-Transformer: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak ft\_transformer\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-ft-transformer}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{n\_blocks}} & \rotatebox{90}{\texttt{d\_block}} & \rotatebox{90}{\texttt{attention\_n\_heads}} & \rotatebox{90}{\texttt{attention\_dropout}} & \rotatebox{90}{\texttt{ffn\_d\_hidden\_multiplier}} & \rotatebox{90}{\texttt{ffn\_dropout}} & \rotatebox{90}{\texttt{residual\_dropout}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{weight\_decay}} \\
+\midrule
+\texttt{adult} & 3 & 256 & 4 & 0{,}177 & 1{,}937 & 0{,}021 & 0{,}024 & $3{,}2\mathrm{e}{-5}$ & $3{,}8\mathrm{e}{-4}$ \\
+\texttt{amazon\_employee} & 2 & 256 & 8 & 0{,}22 & 2{,}049 & 0{,}24 & 0{,}028 & $1{,}2\mathrm{e}{-4}$ & $8{,}3\mathrm{e}{-5}$ \\
+\texttt{bank\_marketing} & 5 & 192 & 4 & 0{,}013 & 1{,}477 & 0{,}016 & 0{,}127 & $4{,}3\mathrm{e}{-5}$ & $3{,}4\mathrm{e}{-5}$ \\
+\texttt{cardiovascular\_disease} & 6 & 128 & 8 & 0{,}053 & 2{,}425 & 0{,}236 & 0{,}131 & $1{,}5\mathrm{e}{-4}$ & $4{,}7\mathrm{e}{-4}$ \\
+\texttt{credit\_g} & 1 & 192 & 8 & 0{,}2 & 1{,}553 & 0{,}144 & 0{,}076 & $3{,}3\mathrm{e}{-4}$ & $6{,}2\mathrm{e}{-5}$ \\
+\texttt{give\_me\_some\_credit} & 4 & 128 & 4 & 0{,}299 & 1{,}344 & 0{,}08 & 0{,}056 & $1{,}5\mathrm{e}{-4}$ & $1{,}9\mathrm{e}{-5}$ \\
+\texttt{higgs} & 5 & 192 & 8 & 0{,}081 & 2{,}242 & 0{,}04 & 0{,}093 & $1{,}4\mathrm{e}{-4}$ & $8{,}5\mathrm{e}{-6}$ \\
+\texttt{magictelescope} & 4 & 64 & 8 & 0{,}306 & 2{,}079 & 0{,}495 & $4{,}4\mathrm{e}{-3}$ & $9{,}6\mathrm{e}{-4}$ & $9{,}8\mathrm{e}{-4}$ \\
+\texttt{phoneme} & 6 & 256 & 4 & 0{,}047 & 2{,}481 & 0{,}267 & 0{,}057 & $3{,}7\mathrm{e}{-4}$ & $1{,}2\mathrm{e}{-6}$ \\
+\texttt{telco\_customer\_churn} & 3 & 128 & 8 & 0{,}163 & 2{,}306 & 0{,}319 & 0{,}177 & $8{,}8\mathrm{e}{-5}$ & $2{,}3\mathrm{e}{-6}$ \\
+\addlinespace[2pt]
+\texttt{covertype} & 1 & 256 & 4 & 0{,}077 & 2{,}198 & $6{,}8\mathrm{e}{-3}$ & 0{,}109 & $1{,}6\mathrm{e}{-4}$ & $1{,}3\mathrm{e}{-6}$ \\
+\texttt{helena} & 2 & 256 & 4 & 0{,}227 & 2{,}453 & 0{,}092 & $2{,}8\mathrm{e}{-4}$ & $2{,}5\mathrm{e}{-5}$ & $1{,}5\mathrm{e}{-5}$ \\
+\texttt{jannis} & 2 & 128 & 4 & 0{,}389 & 2{,}415 & 0{,}241 & 0{,}016 & $3{,}9\mathrm{e}{-5}$ & $5{,}9\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 2 & 256 & 8 & 0{,}195 & 1{,}73 & 0{,}11 & 0{,}021 & $3{,}0\mathrm{e}{-5}$ & $5{,}6\mathrm{e}{-5}$ \\
+\texttt{kin8nm} & 4 & 128 & 8 & 0{,}211 & 1{,}407 & 0{,}088 & 0{,}051 & $1{,}3\mathrm{e}{-4}$ & $3{,}0\mathrm{e}{-6}$ \\
+\texttt{online\_news} & 5 & 64 & 8 & 0{,}244 & 1{,}732 & 0{,}05 & 0{,}1 & $3{,}4\mathrm{e}{-4}$ & $4{,}9\mathrm{e}{-4}$ \\
+\texttt{wine\_quality} & 5 & 64 & 8 & 0{,}23 & 2{,}425 & 0{,}21 & 0{,}069 & $4{,}3\mathrm{e}{-4}$ & $8{,}1\mathrm{e}{-5}$ \\
+\texttt{year\_prediction} & 2 & 64 & 8 & 0{,}206 & 2{,}025 & 0{,}105 & 0{,}083 & $6{,}2\mathrm{e}{-4}$ & $4{,}7\mathrm{e}{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: SAINT]{Hiperparâmetros escolhidos do SAINT: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak saint\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-saint}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{depth}} & \rotatebox{90}{\texttt{heads}} & \rotatebox{90}{\texttt{dim}} & \rotatebox{90}{\texttt{attn\_dropout}} & \rotatebox{90}{\texttt{ff\_dropout}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{weight\_decay}} \\
+\midrule
+\texttt{adult} & 5 & 4 & 32 & 0{,}029 & 0{,}034 & $1{,}6\mathrm{e}{-4}$ & $1{,}1\mathrm{e}{-5}$ \\
+\texttt{amazon\_employee} & 3 & 4 & 64 & $6{,}0\mathrm{e}{-3}$ & 0{,}09 & $8{,}3\mathrm{e}{-4}$ & $3{,}0\mathrm{e}{-6}$ \\
+\texttt{bank\_marketing} & 6 & 4 & 128 & 0{,}053 & 0{,}254 & $1{,}8\mathrm{e}{-5}$ & $4{,}5\mathrm{e}{-4}$ \\
+\texttt{cardiovascular\_disease} & 5 & 8 & 64 & 0{,}157 & 0{,}047 & $9{,}3\mathrm{e}{-5}$ & $3{,}0\mathrm{e}{-5}$ \\
+\texttt{credit\_g} & 6 & 4 & 256 & 0{,}162 & 0{,}039 & $1{,}2\mathrm{e}{-4}$ & $2{,}8\mathrm{e}{-5}$ \\
+\texttt{give\_me\_some\_credit} & 1 & 4 & 32 & 0{,}326 & 0{,}283 & $2{,}9\mathrm{e}{-4}$ & $2{,}1\mathrm{e}{-4}$ \\
+\texttt{higgs} & 5 & 4 & 256 & 0{,}039 & 0{,}177 & $2{,}4\mathrm{e}{-5}$ & $9{,}5\mathrm{e}{-4}$ \\
+\texttt{magictelescope} & 6 & 4 & 64 & 0{,}178 & 0{,}041 & $4{,}5\mathrm{e}{-5}$ & $3{,}1\mathrm{e}{-6}$ \\
+\texttt{phoneme} & 5 & 8 & 64 & 0{,}128 & 0{,}082 & $8{,}9\mathrm{e}{-4}$ & $1{,}1\mathrm{e}{-5}$ \\
+\texttt{telco\_customer\_churn} & 5 & 8 & 128 & 0{,}237 & 0{,}097 & $1{,}3\mathrm{e}{-4}$ & $1{,}5\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{covertype} & 4 & 8 & 64 & 0{,}112 & 0{,}03 & $1{,}1\mathrm{e}{-4}$ & $7{,}3\mathrm{e}{-4}$ \\
+\texttt{helena} & 6 & 4 & 256 & $9{,}2\mathrm{e}{-3}$ & 0{,}222 & $1{,}1\mathrm{e}{-5}$ & $1{,}7\mathrm{e}{-4}$ \\
+\texttt{jannis} & 6 & 8 & 128 & $6{,}4\mathrm{e}{-3}$ & 0{,}218 & $1{,}0\mathrm{e}{-5}$ & $1{,}0\mathrm{e}{-4}$ \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 4 & 8 & 64 & 0{,}274 & $5{,}1\mathrm{e}{-3}$ & $6{,}2\mathrm{e}{-5}$ & $1{,}3\mathrm{e}{-5}$ \\
+\texttt{kin8nm} & 5 & 4 & 256 & 0{,}088 & 0{,}08 & $5{,}1\mathrm{e}{-5}$ & $3{,}6\mathrm{e}{-6}$ \\
+\texttt{online\_news} & 5 & 4 & 64 & 0{,}077 & 0{,}162 & $5{,}7\mathrm{e}{-5}$ & $1{,}4\mathrm{e}{-4}$ \\
+\texttt{wine\_quality} & 4 & 8 & 256 & 0{,}05 & 0{,}038 & $3{,}9\mathrm{e}{-4}$ & $2{,}6\mathrm{e}{-5}$ \\
+\texttt{year\_prediction} & 4 & 8 & 64 & $6{,}0\mathrm{e}{-3}$ & 0{,}034 & $6{,}8\mathrm{e}{-4}$ & $1{,}9\mathrm{e}{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: STab]{Hiperparâmetros escolhidos do STab: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak stab\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-stab}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{depth}} & \rotatebox{90}{\texttt{dim}} & \rotatebox{90}{\texttt{heads}} & \rotatebox{90}{\texttt{attn\_dropout}} & \rotatebox{90}{\texttt{ff\_dropout}} & \rotatebox{90}{\texttt{cases}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{weight\_decay}} \\
+\midrule
+\texttt{adult} & 5 & 256 & 4 & 0{,}087 & 0{,}129 & 4 & $6{,}3\mathrm{e}{-4}$ & $1{,}3\mathrm{e}{-5}$ \\
+\texttt{amazon\_employee} & 3 & 192 & 4 & 0{,}079 & 0{,}041 & 16 & $2{,}3\mathrm{e}{-4}$ & $9{,}5\mathrm{e}{-4}$ \\
+\texttt{bank\_marketing} & 5 & 256 & 8 & 0{,}215 & 0{,}116 & 4 & $2{,}5\mathrm{e}{-4}$ & $2{,}7\mathrm{e}{-4}$ \\
+\texttt{cardiovascular\_disease} & 4 & 128 & 4 & 0{,}074 & 0{,}042 & 4 & $2{,}6\mathrm{e}{-4}$ & $1{,}8\mathrm{e}{-5}$ \\
+\texttt{credit\_g} & 5 & 192 & 4 & 0{,}205 & 0{,}132 & 8 & $6{,}6\mathrm{e}{-4}$ & $3{,}3\mathrm{e}{-5}$ \\
+\texttt{give\_me\_some\_credit} & 4 & 96 & 8 & 0{,}191 & 0{,}259 & 4 & $4{,}6\mathrm{e}{-4}$ & $2{,}6\mathrm{e}{-4}$ \\
+\texttt{higgs} & 5 & 192 & 4 & 0{,}205 & 0{,}132 & 8 & $6{,}6\mathrm{e}{-4}$ & $3{,}3\mathrm{e}{-5}$ \\
+\texttt{magictelescope} & 7 & 256 & 4 & 0{,}15 & 0{,}075 & 8 & $9{,}9\mathrm{e}{-4}$ & $2{,}3\mathrm{e}{-4}$ \\
+\texttt{phoneme} & 6 & 256 & 4 & 0{,}064 & 0{,}092 & 4 & $9{,}8\mathrm{e}{-4}$ & $1{,}2\mathrm{e}{-5}$ \\
+\texttt{telco\_customer\_churn} & 4 & 128 & 4 & 0{,}108 & 0{,}024 & 4 & $2{,}8\mathrm{e}{-4}$ & $2{,}6\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{covertype} & 5 & 192 & 4 & 0{,}205 & 0{,}132 & 8 & $6{,}6\mathrm{e}{-4}$ & $3{,}3\mathrm{e}{-5}$ \\
+\texttt{helena} & 3 & 96 & 8 & 0{,}242 & 0{,}19 & 4 & $6{,}1\mathrm{e}{-4}$ & $1{,}2\mathrm{e}{-4}$ \\
+\texttt{jannis} & 6 & 256 & 4 & 0{,}169 & 0{,}267 & 4 & $5{,}6\mathrm{e}{-4}$ & $7{,}0\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 6 & 256 & 4 & 0{,}019 & 0{,}093 & 8 & $5{,}9\mathrm{e}{-4}$ & $8{,}8\mathrm{e}{-5}$ \\
+\texttt{kin8nm} & 6 & 256 & 4 & 0{,}141 & 0{,}064 & 4 & $9{,}8\mathrm{e}{-4}$ & $3{,}4\mathrm{e}{-4}$ \\
+\texttt{online\_news} & 5 & 128 & 4 & 0{,}06 & 0{,}052 & 4 & $1{,}0\mathrm{e}{-3}$ & $5{,}8\mathrm{e}{-5}$ \\
+\texttt{wine\_quality} & 7 & 256 & 4 & 0{,}168 & 0{,}074 & 8 & $9{,}6\mathrm{e}{-4}$ & $1{,}7\mathrm{e}{-4}$ \\
+\texttt{year\_prediction} & 3 & 96 & 4 & 0{,}142 & $6{,}3\mathrm{e}{-3}$ & 8 & $1{,}0\mathrm{e}{-3}$ & $3{,}8\mathrm{e}{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: TabNet]{Hiperparâmetros escolhidos do TabNet: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak tabnet\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-tabnet}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{n\_d}} & \rotatebox{90}{\texttt{n\_a}} & \rotatebox{90}{\texttt{n\_steps}} & \rotatebox{90}{\texttt{gamma}} & \rotatebox{90}{\texttt{lambda\_sparse}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{mask\_type}} \\
+\midrule
+\texttt{adult} & 16 & 8 & 4 & 1{,}026 & $2{,}9\mathrm{e}{-6}$ & 0{,}013 & entmax \\
+\texttt{amazon\_employee} & 32 & 8 & 4 & 1{,}104 & $5{,}1\mathrm{e}{-5}$ & 0{,}019 & entmax \\
+\texttt{bank\_marketing} & 8 & 8 & 9 & 1{,}86 & $8{,}6\mathrm{e}{-6}$ & 0{,}037 & entmax \\
+\texttt{cardiovascular\_disease} & 64 & 64 & 3 & 1{,}641 & $3{,}8\mathrm{e}{-6}$ & 0{,}031 & entmax \\
+\texttt{credit\_g} & 8 & 16 & 6 & 1{,}102 & $2{,}7\mathrm{e}{-4}$ & $6{,}9\mathrm{e}{-3}$ & entmax \\
+\texttt{give\_me\_some\_credit} & 64 & 16 & 4 & 1{,}62 & $1{,}1\mathrm{e}{-6}$ & 0{,}05 & entmax \\
+\texttt{higgs} & 8 & 16 & 7 & 1{,}638 & $1{,}0\mathrm{e}{-4}$ & 0{,}019 & entmax \\
+\texttt{magictelescope} & 32 & 16 & 3 & 1{,}018 & $1{,}0\mathrm{e}{-4}$ & 0{,}011 & entmax \\
+\texttt{phoneme} & 32 & 16 & 3 & 1{,}185 & $6{,}7\mathrm{e}{-5}$ & 0{,}01 & entmax \\
+\texttt{telco\_customer\_churn} & 8 & 64 & 8 & 1{,}016 & $3{,}1\mathrm{e}{-4}$ & 0{,}037 & entmax \\
+\addlinespace[2pt]
+\texttt{covertype} & 64 & 32 & 5 & 1{,}366 & $2{,}3\mathrm{e}{-5}$ & 0{,}03 & entmax \\
+\texttt{helena} & 32 & 64 & 3 & 1{,}059 & $8{,}1\mathrm{e}{-5}$ & $7{,}1\mathrm{e}{-3}$ & entmax \\
+\texttt{jannis} & 32 & 16 & 3 & 1{,}018 & $1{,}0\mathrm{e}{-4}$ & 0{,}011 & entmax \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 32 & 16 & 3 & 1{,}018 & $1{,}0\mathrm{e}{-4}$ & 0{,}011 & entmax \\
+\texttt{kin8nm} & 8 & 16 & 3 & 1{,}538 & $1{,}1\mathrm{e}{-6}$ & $1{,}0\mathrm{e}{-2}$ & entmax \\
+\texttt{online\_news} & 64 & 32 & 5 & 1{,}543 & $2{,}6\mathrm{e}{-6}$ & 0{,}032 & entmax \\
+\texttt{wine\_quality} & 32 & 16 & 3 & 1{,}241 & $2{,}7\mathrm{e}{-4}$ & $8{,}7\mathrm{e}{-3}$ & entmax \\
+\texttt{year\_prediction} & 8 & 32 & 9 & 1{,}896 & $9{,}0\mathrm{e}{-6}$ & $6{,}4\mathrm{e}{-3}$ & entmax \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: TabM]{Hiperparâmetros escolhidos do TabM: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak tabm\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-tabm}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{arch\_type}} & \rotatebox{90}{\texttt{k}} & \rotatebox{90}{\texttt{d\_block}} & \rotatebox{90}{\texttt{n\_blocks}} & \rotatebox{90}{\texttt{dropout}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{weight\_decay}} \\
+\midrule
+\texttt{adult} & tabm & 40 & 512 & 4 & 0{,}079 & $1{,}6\mathrm{e}{-4}$ & $6{,}5\mathrm{e}{-5}$ \\
+\texttt{amazon\_employee} & tabm & 21 & 256 & 3 & 0{,}291 & $9{,}7\mathrm{e}{-4}$ & $2{,}1\mathrm{e}{-4}$ \\
+\texttt{bank\_marketing} & tabm & 43 & 256 & 3 & 0{,}499 & $3{,}9\mathrm{e}{-4}$ & $3{,}7\mathrm{e}{-4}$ \\
+\texttt{cardiovascular\_disease} & tabm & 31 & 256 & 2 & 0{,}202 & $4{,}5\mathrm{e}{-4}$ & $3{,}4\mathrm{e}{-4}$ \\
+\texttt{credit\_g} & tabm & 19 & 256 & 2 & 0{,}074 & $2{,}8\mathrm{e}{-4}$ & $9{,}7\mathrm{e}{-4}$ \\
+\texttt{give\_me\_some\_credit} & tabm & 28 & 256 & 3 & 0{,}3 & $5{,}7\mathrm{e}{-4}$ & $4{,}3\mathrm{e}{-5}$ \\
+\texttt{higgs} & tabm & 35 & 512 & 4 & 0{,}386 & $7{,}6\mathrm{e}{-4}$ & $9{,}2\mathrm{e}{-5}$ \\
+\texttt{magictelescope} & tabm & 43 & 512 & 3 & 0{,}443 & $5{,}7\mathrm{e}{-4}$ & $5{,}8\mathrm{e}{-5}$ \\
+\texttt{phoneme} & tabm & 32 & 512 & 4 & 0{,}189 & $9{,}7\mathrm{e}{-4}$ & $2{,}4\mathrm{e}{-4}$ \\
+\texttt{telco\_customer\_churn} & tabm & 45 & 256 & 3 & 0{,}205 & $2{,}2\mathrm{e}{-4}$ & $1{,}7\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{covertype} & tabm & 18 & 512 & 4 & 0{,}139 & $3{,}8\mathrm{e}{-4}$ & $3{,}0\mathrm{e}{-4}$ \\
+\texttt{helena} & tabm & 30 & 512 & 3 & 0{,}332 & $8{,}7\mathrm{e}{-4}$ & $8{,}3\mathrm{e}{-5}$ \\
+\texttt{jannis} & tabm & 32 & 512 & 4 & 0{,}365 & $6{,}3\mathrm{e}{-4}$ & $7{,}0\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{california\_housing} & tabm & 41 & 512 & 4 & 0{,}335 & $1{,}0\mathrm{e}{-3}$ & $2{,}6\mathrm{e}{-4}$ \\
+\texttt{kin8nm} & tabm & 45 & 512 & 4 & 0{,}14 & $3{,}6\mathrm{e}{-4}$ & $5{,}4\mathrm{e}{-5}$ \\
+\texttt{online\_news} & tabm & 33 & 512 & 3 & 0{,}345 & $9{,}6\mathrm{e}{-4}$ & $9{,}7\mathrm{e}{-4}$ \\
+\texttt{wine\_quality} & tabm & 17 & 256 & 3 & 0{,}072 & $9{,}9\mathrm{e}{-4}$ & $4{,}8\mathrm{e}{-4}$ \\
+\texttt{year\_prediction} & tabm & 40 & 256 & 4 & $7{,}9\mathrm{e}{-3}$ & $2{,}5\mathrm{e}{-4}$ & $7{,}3\mathrm{e}{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: KAN]{Hiperparâmetros escolhidos do KAN: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak kan\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-kan}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{n\_layers}} & \rotatebox{90}{\texttt{d\_hidden}} & \rotatebox{90}{\texttt{grid\_size}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{weight\_decay}} & \rotatebox{90}{\texttt{reg\_lambda}} \\
+\midrule
+\texttt{adult} & 1 & 64 & 5 & $6{,}6\mathrm{e}{-4}$ & $4{,}5\mathrm{e}{-5}$ & $7{,}6\mathrm{e}{-8}$ \\
+\texttt{amazon\_employee} & 2 & 64 & 10 & $2{,}5\mathrm{e}{-4}$ & $1{,}4\mathrm{e}{-6}$ & $9{,}0\mathrm{e}{-7}$ \\
+\texttt{bank\_marketing} & 3 & 128 & 5 & $3{,}4\mathrm{e}{-3}$ & $3{,}9\mathrm{e}{-4}$ & $5{,}7\mathrm{e}{-5}$ \\
+\texttt{cardiovascular\_disease} & 1 & 128 & 5 & $4{,}9\mathrm{e}{-4}$ & $1{,}1\mathrm{e}{-4}$ & $1{,}9\mathrm{e}{-3}$ \\
+\texttt{credit\_g} & 1 & 32 & 20 & $3{,}3\mathrm{e}{-3}$ & $6{,}9\mathrm{e}{-5}$ & $1{,}7\mathrm{e}{-6}$ \\
+\texttt{give\_me\_some\_credit} & 2 & 32 & 5 & $4{,}6\mathrm{e}{-4}$ & $1{,}1\mathrm{e}{-4}$ & $2{,}2\mathrm{e}{-4}$ \\
+\texttt{higgs} & 3 & 128 & 3 & $8{,}1\mathrm{e}{-3}$ & $9{,}0\mathrm{e}{-5}$ & $1{,}7\mathrm{e}{-8}$ \\
+\texttt{magictelescope} & 1 & 128 & 3 & $1{,}2\mathrm{e}{-3}$ & $4{,}4\mathrm{e}{-5}$ & $6{,}4\mathrm{e}{-5}$ \\
+\texttt{phoneme} & 1 & 128 & 20 & $4{,}5\mathrm{e}{-4}$ & $3{,}5\mathrm{e}{-5}$ & $2{,}6\mathrm{e}{-7}$ \\
+\texttt{telco\_customer\_churn} & 1 & 32 & 5 & $6{,}8\mathrm{e}{-3}$ & $1{,}8\mathrm{e}{-5}$ & $1{,}9\mathrm{e}{-3}$ \\
+\addlinespace[2pt]
+\texttt{covertype} & 3 & 128 & 3 & $6{,}4\mathrm{e}{-4}$ & $2{,}9\mathrm{e}{-5}$ & $8{,}1\mathrm{e}{-5}$ \\
+\texttt{helena} & 1 & 256 & 5 & $3{,}7\mathrm{e}{-4}$ & $6{,}5\mathrm{e}{-5}$ & $1{,}2\mathrm{e}{-8}$ \\
+\texttt{jannis} & 3 & 128 & 3 & $6{,}2\mathrm{e}{-3}$ & $3{,}3\mathrm{e}{-4}$ & $3{,}4\mathrm{e}{-5}$ \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 3 & 128 & 5 & $8{,}1\mathrm{e}{-3}$ & $8{,}9\mathrm{e}{-4}$ & $2{,}8\mathrm{e}{-3}$ \\
+\texttt{kin8nm} & 3 & 128 & 3 & $4{,}2\mathrm{e}{-3}$ & $1{,}1\mathrm{e}{-4}$ & $5{,}7\mathrm{e}{-5}$ \\
+\texttt{online\_news} & 1 & 64 & 10 & $5{,}2\mathrm{e}{-4}$ & $3{,}8\mathrm{e}{-6}$ & $3{,}5\mathrm{e}{-7}$ \\
+\texttt{wine\_quality} & 2 & 256 & 20 & $5{,}7\mathrm{e}{-3}$ & $4{,}2\mathrm{e}{-4}$ & $3{,}9\mathrm{e}{-8}$ \\
+\texttt{year\_prediction} & 3 & 128 & 3 & $1{,}2\mathrm{e}{-4}$ & $3{,}8\mathrm{e}{-6}$ & $2{,}1\mathrm{e}{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption[Hiperparâmetros escolhidos: TabKAN]{Hiperparâmetros escolhidos do TabKAN: configuração vencedora da busca em cada conjunto, a que o ajuste final usou. Fonte: elaboração própria, a partir do campo \texttt{best\_params} de \texttt{results/\allowbreak raw/\allowbreak tabkan\_\allowbreak <conjunto>.\allowbreak json}.}
+\label{tab:app-hp-tabkan}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Conjunto} & \rotatebox{90}{\texttt{n\_layers}} & \rotatebox{90}{\texttt{d\_hidden}} & \rotatebox{90}{\texttt{degree}} & \rotatebox{90}{\texttt{learning\_rate}} & \rotatebox{90}{\texttt{weight\_decay}} \\
+\midrule
+\texttt{adult} & 2 & 16 & 2 & $8{,}7\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-6}$ \\
+\texttt{amazon\_employee} & 1 & 64 & 2 & $1{,}2\mathrm{e}{-4}$ & $1{,}0\mathrm{e}{-5}$ \\
+\texttt{bank\_marketing} & 2 & 16 & 2 & $8{,}7\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-6}$ \\
+\texttt{cardiovascular\_disease} & 3 & 32 & 2 & $5{,}9\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-4}$ \\
+\texttt{credit\_g} & 1 & 32 & 4 & $8{,}9\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-4}$ \\
+\texttt{give\_me\_some\_credit} & 2 & 16 & 2 & $1{,}3\mathrm{e}{-4}$ & 0 \\
+\texttt{higgs} & 3 & 32 & 2 & $6{,}8\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-4}$ \\
+\texttt{magictelescope} & 1 & 32 & 2 & $3{,}1\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-4}$ \\
+\texttt{phoneme} & 3 & 128 & 3 & $1{,}5\mathrm{e}{-4}$ & 0 \\
+\texttt{telco\_customer\_churn} & 4 & 128 & 4 & $3{,}5\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-6}$ \\
+\addlinespace[2pt]
+\texttt{covertype} & 3 & 128 & 5 & $5{,}6\mathrm{e}{-4}$ & $1{,}0\mathrm{e}{-6}$ \\
+\texttt{helena} & 1 & 128 & 2 & $1{,}0\mathrm{e}{-4}$ & $1{,}0\mathrm{e}{-5}$ \\
+\texttt{jannis} & 3 & 16 & 2 & $2{,}6\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-4}$ \\
+\addlinespace[2pt]
+\texttt{california\_housing} & 2 & 16 & 2 & $8{,}7\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-6}$ \\
+\texttt{kin8nm} & 2 & 16 & 2 & $8{,}7\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-6}$ \\
+\texttt{online\_news} & 1 & 32 & 2 & $1{,}7\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-4}$ \\
+\texttt{wine\_quality} & 3 & 128 & 2 & $5{,}6\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-4}$ \\
+\texttt{year\_prediction} & 4 & 32 & 2 & $2{,}2\mathrm{e}{-3}$ & $1{,}0\mathrm{e}{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{Destilação distribucional por conjunto}
+\label{app:destil-retencao}
+
+A Tabela~\ref{tab:destil-retencao} dá, por conjunto, os valores por trás
+da Figura~\ref{fig:destil-forest} (Seção~\ref{sec:destil-dist}), com os
+hiperparâmetros herdados do \emph{benchmark}. A retenção é positiva em
+16 dos 20 conjuntos, com mediana de 0,19, o valor superior da faixa
+entre 0,12 e 0,19 relatada no Capítulo~\ref{chap:destilacao}; o valor
+inferior vem do cenário com aluno e controle reajustados, que não está
+nesta tabela. Pelo intervalo do ganho, há 12 vitórias claras, 1 vitória
+na margem (o \texttt{online\_news}, com limite inferior em 0,0), 3
+empates com estimativa positiva (\texttt{cps88wages},
+\texttt{space\_ga} e \texttt{miami\_housing}), 1 empate com estimativa
+negativa (\texttt{health\_insurance}) e 3 derrotas claras
+(\texttt{diamonds\_real}, \texttt{wine\_quality} e \texttt{fifa}). O
+\texttt{cps88wages} mostra por que a retenção não é lida sozinha: ela é
+de 0,47, mas o ganho é de 0,1\%, com intervalo que inclui o zero.
+
+\begin{table}[htbp]
+\centering
+\caption[Destilação distribucional por conjunto]{Resultado da destilação
+distribucional por conjunto (média de 3 sementes), ordenado pela
+retenção. Ganho: redução relativa do CRPS sobre o controle. IC por
+\emph{bootstrap} sobre as linhas do \emph{hold-out}. $^\dagger$Conjunto de
+alvo binarizado (Tabela~\ref{tab:met-datasets}). Fonte: elaboração
+própria, a partir de \texttt{paper\_retention.csv} e
+\texttt{bootstrap\_lines.csv}.}
+\label{tab:destil-retencao}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Conjunto} & \textbf{CRPS ctrl} & \textbf{CRPS dest.} & \textbf{CRPS prof.} & \textbf{Ganho (\%)} & \textbf{IC 95\% (\%)} & \textbf{Retenção} \\
+\midrule
+\texttt{pumadyn32nh} & 0,0130 & 0,0124 & 0,0124 & $+$4,7 & [3,7; 5,7] & $+$1,057 \\
+\texttt{california\_housing}$^\dagger$ & 0,1802 & 0,1086 & 0,0691 & $+$39,7 & [37,1; 42,3] & $+$0,644 \\
+\texttt{abalone} & 1,154 & 1,098 & 1,060 & $+$4,9 & [3,0; 6,7] & $+$0,595 \\
+\texttt{fps\_benchmark} & 0,4651 & 0,3855 & 0,3128 & $+$17,1 & [15,1; 19,0] & $+$0,523 \\
+\texttt{cpu\_activity} & 1,294 & 1,178 & 1,061 & $+$9,0 & [6,4; 11,6] & $+$0,500 \\
+\texttt{cps88wages} & 160,8 & 160,6 & 160,4 & $+$0,1 & [$-$0,1; 0,3] & $+$0,465 \\
+\texttt{year\_prediction} & 4,558 & 4,427 & 4,246 & $+$2,9 & [2,6; 3,2] & $+$0,419 \\
+\texttt{online\_news} & 0,4555 & 0,4540 & 0,4497 & $+$0,3 & [0,0; 0,6] & $+$0,255 \\
+\texttt{sarcos} & 1,270 & 1,163 & 0,7961 & $+$8,4 & [7,4; 9,4] & $+$0,225 \\
+\texttt{kings\_county} & 50.516 & 48.969 & 43.262 & $+$3,1 & [1,5; 4,6] & $+$0,213 \\
+\texttt{grid\_stability} & 0,0043 & 0,0038 & 0,0017 & $+$10,3 & [8,6; 12,0] & $+$0,170 \\
+\texttt{kin8nm} & 0,0682 & 0,0644 & 0,0380 & $+$5,7 & [4,4; 7,0] & $+$0,128 \\
+\texttt{physiochemical\_protein} & 1,785 & 1,736 & 1,212 & $+$2,8 & [1,9; 3,6] & $+$0,086 \\
+\texttt{video\_transcoding} & 0,3053 & 0,2974 & 0,2138 & $+$2,6 & [0,1; 5,0] & $+$0,086 \\
+\texttt{space\_ga} & 0,0601 & 0,0592 & 0,0488 & $+$1,5 & [$-$0,9; 3,8] & $+$0,078 \\
+\texttt{miami\_housing} & 31.999 & 31.931 & 27.882 & $+$0,2 & [$-$1,9; 2,3] & $+$0,016 \\
+\texttt{health\_insurance} & 7,273 & 7,311 & 7,122 & $-$0,5 & [$-$1,3; 0,2] & $-$0,255 \\
+\texttt{diamonds\_real} & 192,5 & 195,5 & 183,1 & $-$1,5 & [$-$2,4; $-$0,6] & $-$0,315 \\
+\texttt{wine\_quality} & 0,3277 & 0,3652 & 0,2891 & $-$11,4 & [$-$14,6; $-$8,5] & $-$0,970 \\
+\texttt{fifa} & 2.837 & 2.893 & 2.795 & $-$1,9 & [$-$3,8; $-$0,1] & $-$1,287 \\
+\bottomrule
+\end{tabular}
+\end{table}

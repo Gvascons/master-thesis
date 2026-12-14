@@ -1,0 +1,672 @@
+%% ============================================================================
+%% CAPÍTULO 4: O BENCHMARK MULTICRITÉRIO  -> responde à QP1
+%% Números com origem nos artefatos versionados do repositório (results/).
+%% ============================================================================
+\chapter{O \emph{benchmark} multicritério}
+\label{chap:benchmark}
+\label{sec:cap5-cobertura}
+
+Este capítulo responde à QP1: o empate de desempenho preditivo entre as
+famílias sobrevive a um protocolo rigoroso e à chegada da geração de
+2026 de modelos de fundação? Dos 14 modelos nos 18 conjuntos de dados,
+sob o protocolo do Capítulo~\ref{chap:metodologia}, 250 das 252 células
+foram preenchidas. As duas ausências são exclusões estruturais: o
+\texttt{helena}, com 100 classes, excede o limite de classes dos dois
+modelos de fundação (Seção~\ref{sec:met-modelos}). Essas ausências são
+informação sobre o modelo, e não dado faltante; o
+Capítulo~\ref{chap:framework} as usa como critério de decisão.
+
+O capítulo lê as duas grades da Seção~\ref{sec:met-modelos}, o núcleo
+de 11 modelos e a grade completa de 14, na ordem: o empate no núcleo
+(Seção~\ref{sec:cap5-ato1}), os custos (Seção~\ref{sec:cap5-ato2}), as
+inversões condicionais (Seção~\ref{sec:cap5-ato3}), a grade completa
+(Seção~\ref{sec:cap5-ato4}), a instância (Seção~\ref{sec:cap5-ato5}) e a
+síntese (Seção~\ref{sec:cap5-sintese}).
+
+%% ----------------------------------------------------------------------------
+\section{O empate estatístico do núcleo de 11 modelos}
+\label{sec:cap5-ato1}
+
+Na classificação binária ($N = 10$ conjuntos), o teste de Friedman
+(Seção~\ref{sec:fund-estatistica}) rejeita a igualdade das colocações dos
+11 modelos ($\chi^2_F = 31{,}3$, $p = 5{,}2 \times 10^{-4}$; correção de
+Iman-Davenport $F_F = 4{,}10$, $p = 1{,}1 \times 10^{-4}$). O resultado
+é estatisticamente significativo: existem diferenças reais em algum
+lugar da grade. O teste não diz onde.
+
+O pós-teste de Nemenyi não separa o grupo do topo. Com $k = 11$ e
+$N = 10$, a diferença crítica é de 4,77 posições, e a barra superior da
+Figura~\ref{fig:cap5-cd} liga o líder em colocação média, o TabPFN
+(3,2), que já é um modelo de fundação, até o MLP (7,9). Estar sob a
+mesma barra não significa ser igual (Seção~\ref{sec:fund-est-testes}):
+com muitos modelos e poucos conjuntos, a diferença crítica é larga por
+construção.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/cd_diagram_binary_11.pdf}
+\caption[Diagrama de diferença crítica do núcleo de 11
+modelos]{Diagrama de diferença crítica (Nemenyi) da classificação
+binária no núcleo de 11 modelos ($N = 10$ conjuntos; DC = 4,77; menor
+colocação é melhor). A barra superior liga o TabPFN (3,20) ao MLP
+(7,90). Fonte: elaboração própria.}
+\label{fig:cap5-cd}
+\end{figure}
+
+\textbf{O que os testes par a par medem.} Um par mostra por que o
+limite é de poder, e não de efeito. O TabPFN vence o TabNet nos 10
+conjuntos binários, com vantagem média de 0,022 de AUC, e o valor-p do
+Wilcoxon sem ajuste, 0,00195, é o menor possível com 10 conjuntos.
+Com a correção de Holm sobre os 55 pares do núcleo, nenhum par pode ser
+confirmado, nem o mais desigual (Tabela~\ref{tab:met-poder}). As
+diferenças medidas existem e têm duas escalas. Contra os três GBDTs, a
+diferença média de AUC do TabPFN é de até 0,003 em módulo ($+0{,}0022$ contra o XGBoost, $+0{,}0030$ contra o LightGBM e
+$-0{,}0029$ contra o CatBoost); contra as sete redes do núcleo, vai de
+0,008 (TabM) a 0,026 (STab). O Friedman rejeita mesmo assim porque
+compara os 11 modelos de uma vez, sem pagar a multiplicidade dos 55
+pares: faltam conjuntos para localizar as diferenças, e não diferenças.
+
+A leitura de equivalência vem, por isso, da análise bayesiana com região
+de equivalência prática de $\pm 0{,}01$ de AUC
+(Seção~\ref{sec:fund-est-rope}). Pelo critério brando, 8 dos 10 modelos
+que não lideram são praticamente equivalentes ao TabPFN, o MLP logo
+acima do corte ($E[\theta] = 0{,}508$); pelo estrito, só os três GBDTs:
+XGBoost (0,999), LightGBM (0,992) e CatBoost (0,957). Nenhum modelo
+chega a 0,95 de superioridade sobre o líder, e só o TabNet chega a 0,95
+de inferioridade (0,982). Só o estrito sustenta que os três GBDTs e o
+TabPFN são praticamente equivalentes em AUC dentro de um ponto
+percentual, no limite adotado; para os
+outros cinco, o brando diz apenas que a equivalência é mais provável
+que as duas alternativas somadas.
+
+A Tabela~\ref{tab:cap5-rope} mostra quanto essa conclusão depende do
+raio: com 0,005, a contagem estrita cai a zero. O empate vale,
+portanto, para raios a partir de 0,01, enfraquece com 0,005 e é mais
+firme para os GBDTs do que para as redes: pela massa esperada, o
+XGBoost passa do corte de 0,5 mesmo com 0,005 (0,65), e o CatBoost fica
+no limite (0,54). Valem as duas ressalvas da
+Seção~\ref{sec:met-estatistica}: o prior puxa para a equivalência, e o
+raio e os cortes foram fixados depois de iniciada a análise.
+
+\begin{table}[htbp]
+\centering
+\caption[Sensibilidade da equivalência ao raio]{Quantos dos 10 modelos
+que não lideram o núcleo são praticamente equivalentes ao TabPFN na
+classificação binária, por raio da região de equivalência e por
+critério. Fonte: elaboração própria, a partir de
+\texttt{bayes\_tabpfn\_nucleo.csv}.}
+\label{tab:cap5-rope}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Critério} & \textbf{Raio 0,005} & \textbf{Raio 0,01} & \textbf{Raio 0,02} \\
+\midrule
+Brando ($E[\theta] > 0{,}5$) & 2 & 8 & 10 \\
+Estrito ($\geq 0{,}95$) & 0 & 3 & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A contagem de vitórias mostra o mesmo empate.
+O TabPFN vence o XGBoost em 5 dos 10 conjuntos binários, o LightGBM em
+5 e o CatBoost em 6, e o tamanho de efeito pareado contra o XGBoost é
+pequeno ($d_z = 0{,}28$; Seção~\ref{sec:fund-est-pvalor}). Esse é o ponto de comparação para a
+Seção~\ref{sec:cap5-ato4}: ``empate'' e, adiante, ``consistente'' saem
+da mesma régua.
+
+\textbf{No núcleo de 11 modelos, o topo da classificação binária é um
+empate estatístico.} A máxima de que o \emph{boosting} sempre
+vence, apoiada na vantagem das árvores medida por
+\citet{grinsztajn2022} e já relativizada por \citet{mcelfresh2023}, não
+encontra nesta geração margem de desempenho que a sustente. O
+empate é medido na binária; na regressão ($N = 5$) e na multiclasse
+($N = 3$), a leitura é descritiva (Tabela~\ref{tab:met-poder}).
+
+Se o topo empata, falta explicar a variação de colocação que existe. A
+decomposição da Seção~\ref{sec:fund-est-postos}, aplicada às posições
+do núcleo na classificação binária, atribui ao modelo $\eta^2 = 0{,}31$
+da variação total: 0,20 é diferença entre famílias e 0,11 é diferença
+entre modelos da mesma família, de modo que a família responde por
+64,5\% da parte do modelo. O resíduo, 0,69, é a parte em que o mesmo
+modelo muda de posição de um conjunto para outro; com uma medição por
+célula, ele junta a interação entre modelo e conjunto e o ruído. A
+colocação média prevê, portanto, menos de um terço da variação. O eixo
+``GBDT contra redes'' é uma abstração fraca porque família e modelo
+somados são pequenos diante do resíduo, e a parte da família é ainda
+limitada mecanicamente pelas famílias desiguais do núcleo (3 GBDTs, 7
+redes e 1 modelo de fundação). A pergunta prática passa a ser ``qual
+modelo, sob quais restrições?''.
+
+Se o topo empata, a base não. O TabNet \citep{arik2021} é o pior modelo
+do núcleo nas três tarefas, com colocações médias de 9,6 (binária),
+10,67 (multiclasse) e 9,2 (regressão). Na métrica por conjunto
+(Apêndice~\ref{app:suplementares}), o caso mais visível de vantagem
+nítida é o CatBoost no
+\texttt{amazon\_employee}, de alta cardinalidade categórica, onde os
+modelos de atenção ficam no fim; a codificação em colunas de zeros e uns e o teto
+de 50 categorias por coluna (Seção~\ref{sec:met-preproc}) são
+explicações candidatas, não causas testadas.
+
+%% ----------------------------------------------------------------------------
+\section{Os eixos de custo}
+\label{sec:cap5-ato2}
+\label{sec:cap5-custos}
+
+Se o desempenho preditivo empata, a decisão entre os modelos do topo
+precisa de outros eixos, e neles os modelos diferem muito. O tempo
+mediano de treino do modelo final varia cerca de 300 vezes entre os
+modelos treinados: de 0,66~s (LightGBM) e 0,69~s (XGBoost) a cerca de
+200~s (SAINT e STab). Os modelos de fundação invertem esse eixo: sem
+treino na tarefa, o ``treino'' custa 0,18~s no TabFM e 1,35~s no
+TabPFN, e o ajuste custa zero.
+
+O custo de ajuste, que multiplica o de treino pelo número de tentativas
+e de dobras, separa ainda mais. Em medianas entre os conjuntos, sem o
+\texttt{adult} (Seção~\ref{sec:met-protocolo}), ele vai de 104~s
+(LightGBM) a 646~s (CatBoost) nos GBDTs e de 1.117~s (MLP) a 2.242~s
+(TabM) nas redes do tipo MLP. As redes com atenção são as mais caras,
+de 4.505~s (FT-Transformer) a 14.622~s (STab), de 43 a 140 vezes o
+ajuste do LightGBM. Mesmo com esse tempo de busca maior, nenhuma rede
+supera o melhor GBDT na colocação média da classificação binária, nem
+no núcleo (XGBoost 4,0 contra TabM 5,5; Figura~\ref{fig:cap5-cd})
+nem na grade de 14 (Tabela~\ref{tab:cap5-ranks}); o que fariam com mais
+tentativas não foi medido. A afirmação vale para a binária; na multiclasse, as redes recentes lideram fora da família de
+fundação (Seção~\ref{sec:cap5-ato3}).
+
+As maiores diferenças estão na latência de inferência, medida com o
+protocolo da Seção~\ref{sec:met-custo}. A
+Figura~\ref{fig:cap5-latencia} mostra quatro faixas. O XGBoost serve a
+0,33~\us/linha. A faixa rápida reúne os outros GBDTs, as redes do tipo
+MLP e as duas KANs, de 1,4 (CatBoost) a 3,5~\us/linha (TabM): rede
+profunda não é sinônimo de serviço caro, e a arquitetura decide. A
+atenção custa dezenas de microssegundos (TabNet 17, FT-Transformer 29,
+SAINT 45). O extremo fica com os paradigmas pesados na inferência:
+TabPFN com 7.416, STab com 8.645 (64 passagens estocásticas) e TabFM com
+43.262~\us/linha. Os modelos de fundação carregam o conjunto de treino
+como contexto em cada predição, pelo mecanismo da
+Figura~\ref{fig:fund-latencia}. As razões sobre o XGBoost no
+\texttt{adult} são de 22.473 vezes (TabPFN) e 131.097 vezes (TabFM),
+de quatro a cinco ordens de grandeza. A razão depende do conjunto: nos
+três medidos, a do TabFM vai de 3.079 vezes (\texttt{credit\_g}) a
+247.402 vezes (\texttt{cardiovascular\_disease}). Nenhum fator deve ser
+citado sem o conjunto. A medição é em lote amortizado; o serviço de uma
+linha isolada tende a estreitar as diferenças, mas não foi medido.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/inference_time_pt_dissertacao.pdf}
+\caption[Latência de inferência no \texttt{adult}]{Latência de
+inferência no \texttt{adult}, em \us\ por linha (mediana de 5
+passagens, escala logarítmica; cores por família). Fonte: elaboração
+própria.}
+\label{fig:cap5-latencia}
+\end{figure}
+
+Nenhum eixo isolado decide; o instrumento é a fronteira de Pareto
+(Seção~\ref{sec:fund-selecao}) no plano de colocação contra custo
+(Figura~\ref{fig:cap5-pareto}). Com o custo de treino resumido pela
+mediana sobre os 18 conjuntos (17 para os modelos de fundação), a
+fronteira do núcleo é \{LightGBM, XGBoost, TabPFN\}; no plano de
+latência, ela se reduz a \{XGBoost, TabPFN\}. Toda a aprendizagem
+profunda clássica fica dominada nos dois planos. Na grade completa, a
+fronteira de treino se reduz ao próprio TabFM, que combina a melhor
+colocação com o menor tempo mediano de treino; na de latência, ela é
+\{XGBoost, TabPFN, TabFM\}. A composição depende de como se resumem o
+desempenho e o custo. Com a AUC média no lugar da colocação, a fronteira
+de treino do núcleo ganha o CatBoost e a de latência troca o TabPFN pelo
+CatBoost. Com a mediana de treino só das binárias, o LightGBM fica mais
+caro que o XGBoost e sai da fronteira de treino do núcleo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/pareto_binary_pt_dissertacao.pdf}
+\caption[Fronteiras de Pareto: colocação e custo]{Fronteiras de Pareto
+no plano de colocação média binária contra custo: (a)~tempo mediano de
+treino sobre os 18 conjuntos (17 para os modelos de fundação);
+(b)~latência de inferência no \texttt{adult}. O eixo da colocação é
+invertido (acima e à esquerda é melhor). As estrelas marcam a fronteira
+da grade de 14, e a linha tracejada liga a do núcleo de 11, com as
+colocações recalculadas dentro do núcleo. Fonte: elaboração própria.}
+\label{fig:cap5-pareto}
+\end{figure}
+
+Essa dupla leitura é o achado central do capítulo: no plano de treino,
+os modelos de fundação ocupam o canto ótimo, e no de latência o
+resultado se inverte. Treino de segundos e ajuste nulo saem ao preço de
+uma latência quatro a cinco ordens de grandeza maior no
+\texttt{adult}, o que motiva o eixo de restrições do \emph{framework}
+(Capítulo~\ref{chap:framework}) e a pergunta da destilação
+(Capítulo~\ref{chap:destilacao}).
+
+%% ----------------------------------------------------------------------------
+\section{Inversões condicionais e o eixo de tamanho}
+\label{sec:cap5-ato3}
+\label{sec:cap5-reversals}
+
+O empate é um resultado agregado, e condicionar na estrutura da tarefa
+e no tamanho da amostra revela inversões reais. A
+Tabela~\ref{tab:cap5-desbalanceamento} divide os 10 conjuntos binários
+pela razão entre a classe majoritária e a minoritária, em três faixas.
+Na grade completa, a colocação média dos GBDTs melhora à medida que o
+desbalanceamento cresce, a das redes piora, e os modelos de fundação
+ficam à frente nas três faixas, sem tendência definida. Com 3, 4 e 3
+conjuntos por faixa, a tabela mostra uma direção descritiva, não um
+teste.
+
+\begin{table}[htbp]
+\centering
+\caption[Colocação média por família e faixa de
+desbalanceamento]{Colocação média por família e faixa de
+desbalanceamento nos 10 conjuntos binários (grade de 14; menor é
+melhor). Fonte: elaboração própria, com os cortes do caderno
+\texttt{07\_segmented\_robustness}.}
+\label{tab:cap5-desbalanceamento}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Família} & \textbf{Leve ($<$ 2:1)} & \textbf{Moderada (2 a 5:1)} & \textbf{Severa ($\geq$ 5:1)} \\
+\midrule
+GBDT & 6,6 & 5,5 & 4,6 \\
+Redes profundas & 8,7 & 8,9 & 9,6 \\
+Modelos de fundação & 3,3 & 4,1 & 2,7 \\
+\midrule
+Conjuntos na faixa & 3 & 4 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na multiclasse, as redes mais recentes (STab e TabM, ambas com colocação
+média de 3,67 na grade completa) tomam dos GBDTs a posição clássica de
+topo; o melhor GBDT, o XGBoost, fica em 6,0. A leitura é descritiva,
+com duas ressalvas: nenhum teste tem poder com $N = 3$, e nessa grade os
+modelos de fundação contam só 2 conjuntos, por causa do
+\texttt{helena}. No núcleo e nas três tarefas, o TabPFN combina a melhor
+colocação média com a melhor pior colocação sobre os 17 conjuntos em
+que opera; só na classificação, o pior caso do XGBoost é igual ou
+melhor.
+
+Falta a pergunta mais frequente do praticante: quem vence no
+\emph{seu} volume de dados. As curvas de aprendizado,
+um dos dois estudos de apoio (Seção~\ref{sec:met-custo};
+Figura~\ref{fig:cap5-curvas}), descrevem
+esse eixo e mostram três coisas. Primeiro, a troca de liderança entre
+GBDTs e redes existe, mas depende do conjunto. As redes passam os GBDTs
+em 3 de 5 conjuntos e não devolvem a liderança: o TabM no
+\texttt{higgs} e no \texttt{jannis}, e o RealMLP sozinho no
+\texttt{year\_prediction}, por 0,4\% a 1,4\% do RMSE a partir de 1.000
+linhas (0,8\% no \emph{pool} inteiro), margem que a escala da figura
+não mostra. Sem o \texttt{year\_prediction}, cujo alvo não foi
+padronizado para as redes (Tabela~\ref{tab:met-limitacoes}), são 2 de
+4. No \texttt{adult}, o GBDT assume a frente perto de 4.000 linhas; no
+\texttt{give\_me\_some\_credit}, lidera do início ao fim. Não há,
+portanto, um tamanho crítico universal a recomendar.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/learning_curves_pt_dissertacao.pdf}
+\caption[Curvas de aprendizado]{Curvas de aprendizado de 6 modelos em 5
+conjuntos, de 500 linhas ao \emph{pool} inteiro (o TabPFN para em 32
+mil no \texttt{higgs}, no \texttt{jannis} e no
+\texttt{year\_prediction}, e no \texttt{give\_me\_some\_credit} usa
+acima de 50 mil as 4 subamostras do \emph{benchmark}; 3 sementes;
+faixas de $\pm$1 desvio-padrão).
+Cada painel indica a sua métrica e a direção. Fonte: elaboração
+própria.}
+\label{fig:cap5-curvas}
+\end{figure}
+
+Segundo, com até 4.000 linhas o TabPFN tem a melhor métrica nos cinco
+conjuntos: tirando a média da métrica sobre os tamanhos varridos até
+4.000 e ordenando os modelos por ela, o TabPFN fica com colocação 1,0,
+contra 2,8 do XGBoost. Com a ordem inversa de agregação (ordenar em cada
+tamanho e depois tirar a média), os valores são 1,1 e 2,95, com a mesma
+conclusão. Isso é subamostragem \emph{dentro} de cada conjunto, e não
+confina a vantagem dos modelos de fundação aos conjuntos pequenos
+(Seção~\ref{sec:cap5-ato5}). Terceiro, a varredura cobre 6 dos 14
+modelos e 5 dos 18 conjuntos: ela qualifica o eixo de tamanho, mas não
+reordena a grade. As inversões não devolvem uma família vencedora
+única; a resposta passa a depender de restrições verificáveis
+antes do treino, que um \emph{framework} de decisão pode codificar.
+
+%% ----------------------------------------------------------------------------
+\section{A geração de 2026 desloca o topo}
+\label{sec:cap5-ato4}
+\label{sec:cap5-shift}
+
+A grade completa muda o resultado: surge um líder consistente, que os
+testes, de baixo poder, não confirmam como separado.
+
+\textbf{O efeito medido.} O TabFM, avaliado sem ajuste por conjunto,
+tem a melhor colocação média nas três tarefas
+(Tabela~\ref{tab:cap5-ranks}) e é o melhor modelo em 13 dos 17
+conjuntos em que opera. Uma das quatro exceções, o
+\texttt{telco\_customer\_churn}, depende do tratamento da coluna
+\texttt{TotalCharges}, que só penaliza o TabFM
+(Tabela~\ref{tab:met-limitacoes}). O TabPFN é o segundo consistente, e os dois
+modelos de fundação ocupam os dois primeiros lugares em todas as
+tarefas. Na multiclasse, as colocações dos modelos de fundação (1,00 e
+2,50) são médias sobre 2 conjuntos, o \texttt{covertype} e o
+\texttt{jannis}, contra 3 dos demais modelos. Nesses dois conjuntos, a margem é a mais visível da
+grade: no \texttt{covertype}, o TabFM chega a uma log-loss de 0,0966,
+contra 0,1644 do segundo, o TabPFN; no \texttt{jannis}, a 0,5709,
+contra 0,6572 do segundo, o TabM, que ali fica à frente do TabPFN
+(0,6583). O \texttt{covertype} foi subamostrado a 100 mil linhas, um
+teto fixado antes da entrada dos modelos de fundação e igual para
+todos; o que os modelos ajustados alcançariam no conjunto inteiro não
+foi medido.
+
+\begin{table}[htbp]
+\centering
+\caption[Colocação média por tarefa na grade completa]{Colocação média
+por tarefa: os três modelos da extensão de 2026 (TabFM, KAN e TabKAN)
+diante de duas referências do núcleo, o TabPFN e o melhor modelo fora
+da família de fundação ($k = 14$; menor é melhor; negrito: melhor da
+coluna). $^{*}$Na multiclasse, as colocações dos modelos de fundação
+são médias sobre 2 conjuntos, sem o \texttt{helena}; as dos demais,
+sobre 3. Fonte: elaboração própria.}
+\label{tab:cap5-ranks}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & \textbf{Binária} & \textbf{Multiclasse} & \textbf{Regressão} \\
+\midrule
+\textbf{TabFM}      & \textbf{2,7} & \textbf{1,00}$^{*}$ & \textbf{1,2} \\
+TabPFN              & 4,2          & 2,50$^{*}$          & 3,0 \\
+Melhor fora da família de fundação & XGBoost 5,0 & STab e TabM 3,67 & XGBoost 5,0 \\
+KAN                 & 11,0         & 12,0                & 9,8 \\
+TabKAN              & 11,4         & 13,3                & 11,8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A contagem par a par dá a medida da consistência. Na binária, o TabFM
+vence o XGBoost, o LightGBM e o TabPFN em 9 dos 10 conjuntos, e o
+CatBoost em 8; na regressão, vence cada GBDT e o TabPFN em 5 de 5, e o
+RealMLP em 4 de 5. O contraste com a Seção~\ref{sec:cap5-ato1} é o
+ponto do capítulo: o TabPFN, da mesma família, vence os GBDTs em 5, 5 e
+6 de 10. ``Mesma família'' não estende ao TabPFN a leitura do TabFM.
+
+\textbf{O tamanho do efeito.} Contra o XGBoost na binária, a vantagem
+média do TabFM é de 0,0109 de AUC (mediana de 0,0099), e o tamanho de
+efeito pareado é $d_z = 0{,}68$, com intervalo de confiança de 95\% de
+0,05 a 1,90 por \emph{bootstrap} sobre os conjuntos
+(Seção~\ref{sec:fund-est-ic}). A vantagem aparece
+em quase todos os conjuntos, mas é pequena: fica praticamente em cima
+do raio de equivalência de 0,01.
+
+\textbf{Por que não se confirma.} Com $k = 14$ e $N = 10$, a diferença
+crítica de Nemenyi é de 6,27 posições, quase metade do eixo
+(Figura~\ref{fig:cap5-cd14}), e o Wilcoxon com Holm sobre os 91 pares
+não poderia rejeitar nenhum (Tabela~\ref{tab:met-poder}). A
+multiplicidade não é a única razão. Com o TabFM como controle, a
+rejeição se torna possível, e mesmo assim nenhum par rejeita a 5\%: o
+menor valor-p ajustado é o do TabNet (0,0039 sem ajuste; 0,051 com
+Holm), e contra o XGBoost são 0,037 e 0,22. Essa leitura é
+exploratória, porque o controle foi escolhido depois de ver o TabFM
+liderar. Na análise bayesiana com raio de 0,01, contra o XGBoost a
+superioridade do TabFM é a região mais provável em 0,67 das amostras, e
+a equivalência em 0,33 ($E[\theta]$ de equivalência de 0,40); contra o
+CatBoost, a região mais provável é a equivalência (0,64). O TabFM só
+atinge superioridade pelo critério estrito contra KAN, MLP, SAINT,
+TabKAN e TabNet.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/cd_diagram_binary_pt.pdf}
+\caption[Diagrama de diferença crítica da grade de 14
+modelos]{Diagrama de diferença crítica (Nemenyi) da classificação
+binária na grade de 14 modelos ($N = 10$ conjuntos; DC = 6,27). A
+diferença crítica cobre quase metade do eixo, e o instrumento não tem
+poder para separar o TabFM do grupo do topo. Fonte: elaboração
+própria.}
+\label{fig:cap5-cd14}
+\end{figure}
+
+\textbf{O que o teste global diz.} Na grade de 14, o Friedman também
+rejeita a igualdade ($\chi^2_F = 56{,}1$, $p = 2{,}6 \times 10^{-7}$;
+$F_F = 6{,}84$, $p = 1{,}2 \times 10^{-9}$). A grade da extensão não
+está entre os quatro testes confirmatórios
+(Seção~\ref{sec:met-estatistica}), e a rejeição é relatada como apoio:
+as diferenças existem, e o que falta, com 10 conjuntos, é poder para
+localizá-las par a par. O
+Capítulo~\ref{chap:metodologia} estima que, se as colocações se
+mantivessem, seriam necessários pelo menos 75 conjuntos para que a
+diferença crítica ficasse abaixo da distância observada entre o TabFM e
+o XGBoost, um piso otimista (Seção~\ref{sec:met-estatistica}).
+
+A ordem do topo é robusta às variações descritivas. Na regressão, sem o
+\texttt{california\_\allowbreak housing} de alvo binarizado
+(Tabela~\ref{tab:met-datasets}), os líderes não mudam (TabFM 1,25;
+TabPFN 3,25). Na binária, a estatística KS, usual em crédito, dá a mesma
+ordem no topo que a AUC (TabFM 3,0; TabPFN 4,8; XGBoost 5,0). Na
+regressão, o MAE e o R\textsuperscript{2} preservam os dois primeiros
+lugares. A literatura aponta na mesma direção, com limites. No
+TabArena \citep{tabarena2025}, os modelos de fundação lideram nos
+conjuntos dentro dos seus limites de tamanho, mas o grupo do topo nunca
+se separa estatisticamente e sempre inclui um GBDT. \citet{ye2025tabpfnv2}
+veem a vantagem do TabPFN em conjuntos com menos de 10 mil exemplos e a
+veem sumir nos grandes; aqui, só 3 dos 10 conjuntos binários ficam
+abaixo desse tamanho. O TabFM foi avaliado na versão fixada v1.0.1,
+cujo relatório técnico \citep{kong2026} não passou por revisão por
+pares, e os resultados se referem a essa versão. Quanto ao que o
+pré-treino já viu, o \emph{checkpoint} de classificação do TabPFN,
+afinado em dados reais que incluem o \texttt{higgs}, quase não muda a
+AUC quando trocado pelo só sintético (Tabela~\ref{tab:met-limitacoes}),
+e o TabFM declara pré-treino só sintético \citep{kong2026}.
+
+O empate da Seção~\ref{sec:cap5-ato1} descreve, portanto, a geração
+anterior: os GBDTs foram superados em colocação média, sem separação
+estatística, por um modelo pré-treinado usado sem ajuste, associação que
+descreve o que foi medido, e não um mecanismo testado. E o líder em
+desempenho preditivo é o modelo mais lento da grade na inferência
+(43.262 contra 0,33~\us/linha do XGBoost no \texttt{adult}), o que
+muda a pergunta de ``qual família vence?'' para ``a latência do modelo
+de fundação cabe no uso?''.
+
+A mesma extensão traz um teste independente das redes de
+Kolmogorov-Arnold, com resultado negativo. A KAN e a TabKAN ocupam o
+terço inferior nas três tarefas (Tabela~\ref{tab:cap5-ranks}), e a
+TabKAN fica atrás até do TabNet na multiclasse e na regressão. As
+afirmações dos artigos originais \citep{kan2024,tabkan2025} não se
+reproduzem nas implementações deste trabalho, sob este protocolo. A
+TabKAN foi reimplementada, e a KAN teve a normalização e o intervalo da
+grade adaptados (Seção~\ref{sec:met-modelos}); um resultado fraco
+confunde, portanto, o método com a implementação. Uma explicação
+compatível, não testada aqui, é que as comparações originais usaram
+linhas de base pouco ajustadas, o que concorda com a crítica de
+paridade de custo \citep{kancritical2024} e com \citet{poeta2024},
+cujos resultados favoráveis vieram sem GBDTs e com treino de dez
+épocas. Até onde alcança a verificação datada deste trabalho, este é o
+primeiro teste da família contra a grade completa de GBDTs, redes e
+modelos de fundação num \emph{benchmark} tabular multicritério. As duas
+KANs estão na faixa rápida de latência (2,3 a 3,1~\us/linha): o
+problema é o desempenho, não o custo.
+
+%% ----------------------------------------------------------------------------
+\section{Complementaridade por instância}
+\label{sec:cap5-ato5}
+
+As colocações médias dizem \emph{quem} vence, mas não \emph{onde}. Esta
+seção compara as previsões linha a linha do XGBoost, do TabPFN e do
+TabFM no \emph{hold-out} dos 17 conjuntos em que os três coexistem. Este é o
+segundo estudo de apoio (Seção~\ref{sec:met-custo}), e o desenho foi
+pré-registrado (Tabela~\ref{tab:met-registro}, 22/10) com
+quatro hipóteses direcionais e os seus critérios de falseamento:
+\begin{itemize}
+  \item \textbf{H-C1:} os rótulos previstos concordam muito (mediana
+    acima de 0,85);
+  \item \textbf{H-C2:} o ganho do modelo de fundação se concentra onde o
+    XGBoost está incerto;
+  \item \textbf{H-C3:} o ganho é desproporcional na classe minoritária;
+  \item \textbf{H-C4:} a vantagem encolhe com o tamanho do \emph{pool}.
+\end{itemize}
+As previsões vêm dos modelos finais reajustados com o protocolo exato
+do \emph{benchmark} (mesmos hiperparâmetros, partição e semente), sob
+um portão de sanidade que exigia diferença de no
+máximo $10^{-3}$ entre a métrica recalculada e a registrada. As 52
+células do portão passaram, 42 com diferença exatamente nula. A
+\emph{margem} do XGBoost numa linha é $|\hat p - 0{,}5|$, a distância
+da probabilidade prevista até o limiar; margem baixa indica incerteza. O \emph{saldo} de um par é o número de linhas
+discordantes que o modelo de fundação acerta menos o número que o
+XGBoost acerta, por mil linhas de teste. Cada par é testado pelo
+McNemar exato (Seção~\ref{sec:fund-est-ic}); a H-C2 e a H-C3 são
+julgadas por um teste do sinal unilateral sobre os 10 conjuntos
+binários (Seção~\ref{sec:fund-est-testes}), e a H-C4 por uma
+correlação de Spearman (Seção~\ref{sec:fund-est-ic}) negativa entre o
+tamanho do \emph{pool} e a vantagem, sobre os 17 conjuntos.
+
+A H-C1 se confirma: a
+concordância mediana dos rótulos é de 0,950 entre o XGBoost e o TabPFN
+e de 0,936 entre o XGBoost e o TabFM. A disputa se restringe a um
+pequeno conjunto de linhas discordantes, de 0,6\% a 15,5\% por conjunto,
+e nele o resultado é assimétrico e muito heterogêneo
+(Figura~\ref{fig:cap5-complementaridade}a). O McNemar rejeita o empate
+a 1\% em 14 dos 24 pares de classificação, e o saldo mediano é de
+$+6{,}6$ por mil para o TabFM e de $+2{,}8$ para o TabPFN. O TabFM vence
+as discordâncias com folga no \texttt{jannis} ($+59{,}6$),
+\texttt{magictelescope} ($+43{,}3$), \texttt{phoneme} ($+37{,}9$),
+\texttt{covertype} ($+33{,}7$) e \texttt{higgs} ($+26{,}0$), mas as
+\emph{perde} no \texttt{telco\_customer\_churn} ($-29{,}8$). Essa perda
+foi medida com o pré-processamento publicado, em que o
+\texttt{TotalCharges} entra como categórico e que penaliza só o TabFM;
+com a coluna numérica, a AUC dele passa do último lugar (0,8233) ao
+melhor do conjunto (0,8515) (Tabela~\ref{tab:met-limitacoes}). A
+análise por instância não foi repetida com a coluna numérica. O TabPFN,
+por sua vez, perde as discordâncias no \texttt{adult} ($-8{,}2$). A
+vitória agregada dos modelos de fundação não é dominância uniforme, e
+sim uma soma de vitórias locais grandes e derrotas locais reais.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/complementarity_pt_dissertacao.pdf}
+\caption[Complementaridade por instância]{Complementaridade por
+instância no \emph{hold-out}: (a)~saldo de vitórias do modelo de
+fundação contra o XGBoost por 1.000 linhas (asterisco: McNemar com
+$p < 0{,}01$); (b)~saldo por quintil da margem do XGBoost nos 10
+conjuntos binários. Fonte: elaboração própria.}
+\label{fig:cap5-complementaridade}
+\label{fig:cap5-compl}
+\end{figure}
+
+As três hipóteses de mecanismo foram \textbf{refutadas pelos critérios
+registrados}: os testes do sinal da H-C2 e da H-C3 não rejeitam, e a
+correlação da H-C4 não é negativa. Nenhum teste rejeita, tampouco, na
+direção oposta. A H-C2 vale em 5 de 10 conjuntos binários para o TabPFN
+e em 7 de 10 para o TabFM ($p = 0{,}17$, que não rejeita). No quintil
+em que o XGBoost está mais incerto, porém, o saldo mediano do TabFM é de
+$+19{,}5$ por mil, contra cerca de zero nos outros quintis
+(Figura~\ref{fig:cap5-complementaridade}b), com grande dispersão. A
+H-C3 fica em 6 de 10 e 8 de 10, e o teste do sinal do TabFM dá
+$p = 0{,}055$, que não rejeita. O caso extremo é o
+\texttt{amazon\_employee}, com desbalanceamento de 16,3:1: o saldo do
+TabFM é de $+266$ por mil linhas da classe minoritária, contra $-10$
+na majoritária, mas isso não se generaliza para os outros conjuntos. A
+H-C4 se apoiava num pré-treino em tabelas de até 16.384 linhas. A
+correlação entre o tamanho do \emph{pool} e a vantagem na métrica
+principal, sobre os 17 conjuntos, é de $+0{,}14$
+(TabPFN) e $+0{,}26$ (TabFM): o sinal descritivo é \emph{contrário} à
+hipótese, e o teste não rejeita ($p = 0{,}59$ e $0{,}31$). Os dados
+não mostram a vantagem encolhendo com o tamanho, nem crescendo: o maior
+saldo está no \texttt{jannis}, o 5º maior conjunto, e os seguintes,
+num médio e num pequeno (\texttt{magictelescope} e \texttt{phoneme}).
+A preocupação de que o modelo de fundação só funcione com poucos dados
+não encontra apoio aqui.
+
+As mesmas previsões traduzem os saldos em termos operacionais, no
+limiar padrão de 0,5 e com a classe minoritária como classe de
+interesse (Tabela~\ref{tab:cap5-operacional}). No
+\texttt{amazon\_employee}, as acurácias de classificação são quase
+indistinguíveis (0,943 a 0,949), mas o \emph{recall} da classe
+minoritária vai de 0,032 (XGBoost) a 0,214 (TabPFN) e 0,298 (TabFM), ao
+preço de alguma precisão na minoritária (0,706 contra 0,621). De cada
+100 pedidos que deveriam ser negados, o XGBoost detecta 3, o TabPFN,
+21, e o TabFM, 30. No \texttt{telco}, com o pré-processamento publicado, a escolha da
+métrica inverte o veredito: o TabFM perde as discordâncias e a acurácia
+de classificação (0,771 contra 0,801), mas tem o maior \emph{recall} da
+minoritária (0,663 contra 0,570) e a maior acurácia balanceada (0,737
+contra 0,727). Na acurácia balanceada, o TabFM é o melhor dos três em
+9 dos 10 conjuntos binários. Nenhum desses números ordena modelos,
+porque o limiar não foi otimizado e o custo de cada erro pertence à
+aplicação. Eles mostram que, quando o falso negativo é o erro caro, a
+acurácia de classificação pode esconder a diferença que importa.
+
+\begin{table}[htbp]
+\centering
+\caption[Leitura operacional no limiar de 0,5]{Leitura operacional no
+limiar de 0,5, com a classe minoritária como classe de interesse, em
+dois conjuntos binários (pré-processamento publicado no
+\texttt{telco}). $^{a}$Na classe minoritária. Fonte: elaboração própria, a partir de
+\texttt{secondary\_metrics\_holdout.csv}.}
+\label{tab:cap5-operacional}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Conjunto} & \textbf{Modelo} & \textbf{Ac. de classif.} & \textbf{Precisão$^{a}$} & \textbf{\emph{Recall}$^{a}$} & \textbf{Ac. balanceada} \\
+\midrule
+\texttt{amazon} & XGBoost & 0,943 & 0,706 & 0,032 & 0,515 \\
+ & TabPFN & 0,948 & 0,659 & 0,214 & 0,603 \\
+ & TabFM & 0,949 & 0,621 & 0,298 & 0,643 \\
+\midrule
+\texttt{telco} & XGBoost & 0,801 & 0,642 & 0,570 & 0,727 \\
+ & TabPFN & 0,802 & 0,678 & 0,484 & 0,700 \\
+ & TabFM & 0,771 & 0,559 & 0,663 & 0,737 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na regressão, a leitura por instância é descritiva. O erro absoluto do
+modelo de fundação é menor que o do XGBoost em mais da metade das
+linhas em 9 dos 10 pares, mas os erros são co-ordenados (Spearman de
+0,33 a 0,95 por conjunto; mediana de 0,83): os modelos acham difíceis
+as mesmas linhas, e a vantagem é um encolhimento quase uniforme do erro.
+O modelo de fundação não acrescenta, portanto, uma habilidade universal
+nos ``casos difíceis'', e sim um viés indutivo que favorece alguns
+conjuntos, tipicamente os densos, numéricos e multiclasse, e prejudica
+outros. Esse perfil é descritivo e \emph{a posteriori}, não uma regra
+de roteamento: com concordância mediana acima de 0,93 e uma vantagem
+cujo sinal muda entre conjuntos, a escolha é por conjunto, não por
+instância.
+
+%% ----------------------------------------------------------------------------
+\section{Síntese: a resposta à QP1}
+\label{sec:cap5-sintese}
+
+A resposta à QP1 tem quatro partes, separadas pela força da evidência.
+
+\textbf{Medido.} No núcleo de 11 modelos, o topo da classificação
+binária é um empate, liderado por um modelo de fundação, o TabPFN, que
+vence os GBDTs em 5, 5 e 6 de 10 conjuntos. Com o TabFM, surge um líder
+consistente: melhor colocação média nas três tarefas (na multiclasse,
+sobre 2 conjuntos), melhor modelo em 13 dos 17 conjuntos em que opera,
+vitória sobre o XGBoost em 9 de 10 binários, com vantagem pequena
+($d_z = 0{,}68$; 0,011 de AUC). A interação entre modelo e conjunto,
+somada ao ruído, responde por 0,69 da variação das colocações. Na
+instância, a diferença vem de poucas linhas discordantes, que o TabFM
+ganha em uns conjuntos e perde em outros, e as três hipóteses de
+mecanismo pré-registradas foram refutadas.
+
+\textbf{Confirmado.} No núcleo de 11 modelos, o teste de Friedman
+rejeita a igualdade: há diferenças estatisticamente significativas
+entre eles. Na grade de 14, o mesmo teste também rejeita, como leitura
+de apoio.
+
+\textbf{Sustentado pelo critério estrito, com raio fixado depois e
+sensível a ele.} A equivalência prática dos três GBDTs com o TabPFN no
+núcleo, dentro de 0,01 de AUC. Com raio de 0,005, a contagem estrita
+cai a 0 de 10.
+
+\textbf{Não confirmável com este número de conjuntos.} A separação par
+a par do topo, nas duas grades. A multiclasse ($N = 3$) e a regressão
+($N = 5$) ficam no plano descritivo.
+
+No custo, o empate nunca existiu: no \texttt{adult}, o líder em
+desempenho preditivo serve a 43.262~\us/linha, contra 0,33 do XGBoost. As
+conclusões valem dentro de quatro limites, declarados onde se aplicam:
+poucos conjuntos por tarefa; diferença crítica larga na grade completa;
+latência medida em lote, cada modelo no seu dispositivo; e o TabFM numa
+versão fixada, anterior à revisão por pares do seu relatório técnico.
+O Capítulo~\ref{chap:framework} converte esses resultados num \emph{framework}
+de decisão por restrições e o avalia, e o
+Capítulo~\ref{chap:destilacao} investiga se a latência do modelo de
+fundação pode ser reduzida por destilação.

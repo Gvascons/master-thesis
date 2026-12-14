@@ -1,0 +1,332 @@
+%% ============================================================================
+%% CAPÍTULO 7: CONCLUSÃO
+%% Números com origem nos artefatos versionados do repositório (results/).
+%% ============================================================================
+\chapter{Conclusão}
+\label{chap:conclusao}
+
+Este capítulo é a discussão geral da dissertação. Ele responde às três
+questões de pesquisa com os números finais dos
+Capítulos~\ref{chap:benchmark}, \ref{chap:framework}
+e~\ref{chap:destilacao}, retoma as contribuições anunciadas no
+Capítulo~\ref{chap:intro}, traduz os resultados em recomendações ao
+praticante e consolida as limitações e os trabalhos futuros. Cada
+resposta separa o que foi medido, o que um teste declarado confirmou e
+o que este número de conjuntos de dados não permite confirmar.
+
+%% ----------------------------------------------------------------------------
+\section{Respostas às questões de pesquisa}
+\label{sec:conc-finais}
+
+\textbf{QP1. Medindo com cuidado, as famílias empatam em desempenho
+preditivo, e o empate resiste à geração de 2026?} No núcleo de 11
+modelos, o topo da classificação binária é um empate. O teste de
+Friedman encontra diferenças estatisticamente significativas entre os
+modelos, mas os testes par a par não separam os primeiros colocados, e
+o líder do núcleo, o TabPFN, um modelo de fundação, vence os GBDTs em
+cerca de metade dos conjuntos (5, 5 e 6 de 10). Pelo critério estrito
+da análise bayesiana, os três GBDTs são equivalentes na prática ao
+TabPFN dentro de 0,01 de AUC; esse limite foi fixado depois do início
+da análise, e com metade dele a equivalência estrita desaparece. Com a
+geração de 2026, o empate dá lugar a um líder consistente, sem
+separação confirmada. O TabFM tem a melhor colocação média nas três
+tarefas (na multiclasse, sobre os 2 conjuntos em que opera), é o melhor modelo em 13 dos 17 conjuntos em que opera e vence
+o XGBoost em 9 de 10 conjuntos binários, mas a vantagem é pequena
+(0,011 de AUC em média) e os testes par a par não a confirmam como separação: com 10 conjuntos
+binários e a correção sobre os 91 pares, nem poderiam, e, com o TabFM
+tomado como controle numa leitura exploratória, também não rejeitam. Na multiclasse e na
+regressão, com 3 e 5 conjuntos, a leitura é descritiva. No custo, o
+empate nunca existiu: no conjunto de referência, o líder serve com uma
+latência cerca de cinco ordens de grandeza maior que a do XGBoost.
+
+\textbf{QP2. Com 18 conjuntos, é possível aprender a escolher o modelo,
+que instrumento os resultados sustentam, e como a resposta muda quando
+a decisão pesa o desempenho preditivo contra o custo?} A parte aprendida do
+\emph{framework} foi tratada como um teste. A pergunta era se as
+características de um conjunto, medidas antes do treino, preveem a
+família vencedora. O teste foi um roteador avaliado sempre num conjunto
+que não viu. A resposta é não, nesta escala: o roteador acerta 2 de 18
+conjuntos, contra 8 de 18 da regra que sempre indica a família que mais
+vence, no estudo com 11 modelos, e 13 de 18 contra 14 de 18 no estudo
+com 14; nenhuma das quatro classes de roteador testadas supera essa
+regra. A decisão foi não incluir preditor algum no \emph{framework}, e
+recomendar por regra fixa. Entre as regras fixas, descritas nos mesmos
+conjuntos, ``modelo de fundação primeiro'' é a que perde menos na
+métrica principal. A versão que credita à família o melhor dos seus
+modelos em cada conjunto é um teto; a regra executável ``sempre o
+TabFM'' escolhe o melhor modelo em pelo menos metade dos conjuntos, mas
+tem um pior caso real, o último lugar no
+\texttt{telco\_\allowbreak customer\_\allowbreak churn}, sensível a um
+detalhe do pré-processamento. Quando a decisão pesa também a latência,
+a recomendação muda cedo: com 10\% a 20\% do peso na latência, na
+normalização por posições adotada no desenho, e com um pouco mais nas
+normalizações alternativas, sempre com uma parcela minoritária. O
+instrumento que os dados sustentam é um fluxograma de quatro restrições
+verificáveis antes do treino, com a latência em primeiro lugar. Ele é
+uma síntese dos três estudos, e não uma política avaliada.
+
+\textbf{QP3. O que um modelo de fundação caro consegue ensinar a um
+modelo barato na regressão, a que custo e sob que condições?} Com o
+TabPFN-2.5 como único professor e um XGBoost de 19 quantis como aluno,
+a resposta é um avanço medido e modesto. O valor médio não se
+transfere: o aluno que imita as médias do professor supera o controle
+em só 4 de 20 conjuntos, e a hipótese registrada é refutada. A forma da
+distribuição se transfere em parte. O aluno que imita os 19 quantis
+supera o controle em 16 de 20 conjuntos, resultado estatisticamente
+significativo no teste do sinal com a correção sequencial, exigida
+porque o teste foi fixado numa leitura intermediária. A retenção
+mediana fica entre 0,12 e 0,19, conforme os hiperparâmetros, e o ganho
+mediano, entre 1,4\% e 2,8\%. Os testes registrados do E1 e do E3 também
+são estatisticamente significativos: o aluno supera as alternativas
+clássicas em configuração padrão em 17 de 20 conjuntos e reduz o custo
+de uma decisão de reserva em 18 de 20, este último uma reexpressão do
+mesmo ganho. Três limites acompanham o resultado: a cobertura dos
+intervalos do aluno fica na faixa registrada em só 10 de 20 conjuntos;
+contra a melhor alternativa sem professor escolhida conjunto a
+conjunto, o aluno vence em 12 de 20, e o teste não rejeita o empate; e
+a dominância de latência registrada não se confirma. O aluno serve a
+cerca de $10^2$~\us/linha. As condições verificáveis se condensam numa
+regra de quando destilar, derivada nos mesmos 20 conjuntos.
+
+\textbf{Leitura conjunta.} As três respostas apontam na mesma direção.
+A vantagem dos modelos de fundação em desempenho preditivo é
+consistente entre os conjuntos, mas pequena diante do que este número
+de conjuntos consegue separar; a diferença de custo é grande e não depende de teste
+algum. Por isso a decisão entre famílias se resolve melhor por
+restrições verificáveis, como a latência, do que por uma previsão de
+qual família vai vencer, que os dados não sustentam. A destilação
+reduz essa diferença de custo só em parte, e só no regime em que foi
+medida.
+
+%% ----------------------------------------------------------------------------
+\section{Contribuições}
+\label{sec:conc-contribuicoes}
+
+As contribuições são as cinco anunciadas na
+Seção~\ref{sec:intro-contribuicoes}, agora com o estatuto que os
+capítulos lhes deram. Nenhuma propõe um mecanismo novo de aprendizado;
+todas estão na medição sob protocolo uniforme e na avaliação relatada
+de forma aberta.
+\begin{enumerate}
+  \item \textbf{Um \emph{benchmark} multicritério da era dos modelos de
+    fundação}, com 14 modelos em 18 conjuntos e 250 das 252 combinações
+    medidas, que mostra o empate do núcleo e a chegada do TabFM como
+    liderança consistente, e não como separação confirmada, ao lado de
+    uma diferença de latência de cerca de cinco ordens de grandeza.
+  \item \textbf{Uma avaliação das redes de Kolmogorov--Arnold feita
+    fora dos grupos que as propuseram}: sob protocolo uniforme, o KAN e
+    o TabKAN ficam no terço inferior nas três tarefas, numa leitura
+    descritiva, embora sejam baratos para servir.
+  \item \textbf{Um \emph{framework} de decisão avaliado, e não apenas
+    descrito.} O roteador foi um teste que respondeu a uma pergunta: as
+    características do conjunto não preveem a família vencedora sob
+    validação fora da amostra, nesta escala, e por isso o
+    \emph{framework} recomenda por regra fixa. As regras fixas foram
+    comparadas de forma descritiva, e o E2 localizou o peso da latência
+    em que a recomendação muda.
+  \item \textbf{Destilação da distribuição prevista por um modelo de
+    fundação tabular}, medida contra um controle de mesma arquitetura:
+    transferência pontual refutada, transferência distribucional
+    modesta e medida, e uma regra de quando destilar. Não é a primeira
+    destilação de um modelo de fundação tabular
+    (Seção~\ref{sec:rel-destilacao}); a contribuição é essa composição,
+    com controle, registro e as condições de uso.
+  \item \textbf{Infraestrutura reprodutível e conduta registrada}:
+    versões, sementes e dados fixados, artefatos versionados, hipóteses
+    centrais registradas antes dos experimentos e erros corrigidos em
+    registros públicos, sem apagar o histórico.
+\end{enumerate}
+
+%% ----------------------------------------------------------------------------
+\section{Recomendações ao praticante}
+\label{sec:conc-conselhos}
+
+Os resultados se convertem em dois instrumentos, usados em sequência. O
+primeiro é o fluxograma do Capítulo~\ref{chap:framework}
+(Figura~\ref{fig:flowchart-14}), com quatro perguntas feitas antes de
+treinar qualquer modelo: se a latência exige microssegundos por linha,
+a família de fundação sai na forma nativa; se a tarefa tem mais de 10
+classes, ela sai por limite de arquitetura; se a regulação exige
+explicações auditáveis, a recomendação são os GBDTs; e, sem restrição
+ativa, o modelo de fundação vem primeiro, comparado com um GBDT
+ajustado antes de ser adotado. O segundo é a regra de quando destilar
+da Seção~\ref{sec:destil-regra}, para a regressão em que a latência
+exclui o professor mas a decisão depende da forma da distribuição.
+Antes de destilar, ela pede três verificações baratas: uma
+transformação do alvo como diagnóstico, um modelo distribucional nativo
+forte, como uma QRF padrão, e a medida da vantagem do professor numa
+única rotulagem. Onde um único membro do professor já roda na latência
+do aluno, encolher o \emph{ensemble} pode bastar.
+
+A Tabela~\ref{tab:conc-perfis} cruza os dois instrumentos em perfis de
+uso. A maior parte das condições se verifica antes de qualquer treino;
+as linhas da classe rara e da vantagem do professor pedem antes uma
+medição barata e declarada. Várias recomendações apontam, de propósito,
+para um modelo pior na métrica principal, quase sempre um GBDT. No
+núcleo, essa troca custa pouco: os GBDTs são praticamente equivalentes
+ao líder em AUC, dentro de um ponto percentual, no limite adotado.
+
+\begin{table}[htbp]
+\centering
+\caption[Perfis de uso: condição, recomendação e evidência]{Perfis de
+uso: condição verificável, recomendação e evidência. Fonte: elaboração
+própria.}
+\label{tab:conc-perfis}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\linewidth}>{\raggedright\arraybackslash}p{0.24\linewidth}>{\raggedright\arraybackslash}p{0.46\linewidth}}
+\toprule
+\textbf{Condição} & \textbf{Recomendação} & \textbf{Evidência} \\
+\midrule
+Nenhuma restrição ativa; latência tolerante &
+Modelo de fundação primeiro (TabPFN maduro; TabFM fronteira), comparado a um GBDT ajustado &
+O teto da família escolhe o melhor modelo em pelo menos metade dos
+conjuntos; ``sempre o TabFM'' também, com último lugar num conjunto;
+melhor em 13 dos 17 conjuntos em que opera, sem separação estatística
+(Seções~\ref{sec:resultado-positivo} e~\ref{sec:cap5-ato4}) \\
+\addlinespace[2pt]
+Latência de microssegundos por linha &
+GBDT nativo (o aluno destilado, a cerca de $10^2$~\us/linha, só cabe em orçamentos dessa ordem) &
+Cerca de cinco ordens de grandeza de diferença no conjunto de
+referência; a recomendação muda com uma minoria do peso na latência
+(Seções~\ref{sec:cap5-custos} e~\ref{sec:regret-ponderado}) \\
+\addlinespace[2pt]
+Explicações auditáveis exigidas (regulação) &
+GBDT &
+Latência baixa e explicações por atribuição aceitas na prática
+regulada (juízo qualitativo, declarado); sem destilação, porque o aluno
+aprende de um professor opaco (Seção~\ref{sec:arcabouco-resultante}) \\
+\addlinespace[2pt]
+Limite de arquitetura (mais de 10 classes) &
+GBDT ou rede recente, conforme a tarefa &
+O \texttt{helena} (100 classes) exclui os dois modelos de fundação; na
+multiclasse, as redes recentes ficam à frente dos GBDTs, numa leitura
+descritiva com 3 conjuntos (Seção~\ref{sec:cap5-ato3}) \\
+\addlinespace[2pt]
+Classe rara com falso negativo caro &
+Modelo de fundação no limiar padrão, \emph{ou} reotimizar o limiar do GBDT; comparar o \emph{recall} com precisão igualada &
+Medido num conjunto (\texttt{amazon\_employee}): acurácias de
+classificação quase iguais, mas, de cada 100 casos da classe rara, o
+TabFM detecta 30 e o XGBoost, 3 (Seção~\ref{sec:cap5-ato5}) \\
+\addlinespace[2pt]
+Regressão com decisões nas caudas e orçamento de cerca de $10^2$~\us/linha &
+Aluno destilado, depois da checagem com a QRF &
+Vence o controle em 16 de 20 conjuntos; retenção mediana entre 0,12 e
+0,19, conforme os hiperparâmetros; menor custo de reserva em 18 de 20;
+cobertura na faixa em só 10 de 20; nada no eixo pontual
+(Seções~\ref{sec:destil-dist} e~\ref{sec:destil-e3}) \\
+\addlinespace[2pt]
+Vantagem pequena do professor, um membro do professor já na latência do aluno, ou um modelo distribucional nativo forte &
+\emph{Não} destilar: QRF primeiro, ou encolher o \emph{ensemble} (o logaritmo do alvo antes, como diagnóstico) &
+A QRF padrão vence o aluno em 3 de 20 conjuntos; no \texttt{kin8nm}, um
+único membro do professor tem latência comparável à do aluno
+(Seções~\ref{sec:destil-e1} e~\ref{sec:destil-fronteira}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{Limitações e ameaças à validade}
+\label{sec:conc-limitacoes}
+
+As limitações do desenho estão na Tabela~\ref{tab:met-limitacoes}, e
+as de cada estudo, no capítulo correspondente. Esta seção as consolida
+em seis temas e diz o que cada um limita nas conclusões.
+
+\textbf{Poucos conjuntos e baixo poder.} É o limite principal. Com 10,
+3 e 5 conjuntos por tarefa e até 14 modelos, os testes par a par não
+separam o topo, e a multiclasse e a regressão ficam no plano
+descritivo. Se as colocações se mantivessem, seriam necessários pelo
+menos 75 conjuntos para que a diferença crítica separasse o TabFM do
+XGBoost na classificação binária, um piso otimista, porque o líder foi
+destacado justamente por ter liderado
+(Seção~\ref{sec:met-estatistica}). A leitura bayesiana não se resolve
+só com mais conjuntos, porque o efeito observado está perto do limite
+de equivalência. O mesmo limite explica por que o roteador é dito não
+aprendível \emph{nesta escala}, com 17 exemplos por rodada, e por que a
+regra de quando destilar não tem teste fora dos 20 conjuntos em que foi
+derivada. O que mitigaria esse limite é um \emph{benchmark} vivo, que
+acumule conjuntos sob o mesmo protocolo.
+
+\textbf{Latência por \emph{proxy} e num só regime.} A latência foi
+medida em lote, cada modelo no seu dispositivo, numa única máquina, e o
+E2 usa as posições de latência do conjunto de referência como
+\emph{proxy} para todos. A troca do \emph{proxy} por dois outros
+conjuntos mantém a virada, mas a faixa de 10\% a 20\% é uma afirmação
+sobre posições, e não sobre microssegundos, e depende da normalização
+(Seção~\ref{sec:regret-ponderado}). Nada disso se transfere para
+serviço linha a linha nem para outro equipamento.
+
+\textbf{Protocolo não aninhado.} A busca de hiperparâmetros não é
+aninhada, e só o \emph{hold-out} intocado alimenta resultados, numa
+única partição (Seção~\ref{sec:met-protocolo}). A destilação herda os
+hiperparâmetros do \emph{benchmark}, e o re-ajuste mostra que essa
+escolha superestima a magnitude: é por isso que a retenção é dada como
+faixa, entre 0,12 e 0,19, e não como um número só.
+
+\textbf{Um professor só.} A destilação usa só o TabPFN-2.5, só na
+regressão, e nenhum braço destila de um professor sem pré-treino; o
+ganho medido não separa o conhecimento prévio do professor do efeito de
+regredir sobre alvos suavizados. O TabFM, cuja saída de regressão é
+pontual, não serviu de professor distribucional. No \emph{benchmark}, o TabFM foi avaliado numa versão fixada, anterior
+à revisão por pares do seu relatório técnico, e o TabICLv2 e o
+TabPFN-3, anteriores ao fechamento do elenco, não foram incluídos, uma
+limitação do elenco (Tabela~\ref{tab:met-limitacoes}). As conclusões
+também são datadas: o TabPFN-3.5 é posterior ao elenco, e a diferença
+entre os estudos com 11 e com 14 modelos mostra quanto uma geração nova
+muda a leitura.
+
+\textbf{Licenças.} Os dois modelos de fundação têm licenças não
+comerciais, e a do TabPFN-2.5 proíbe usar as suas saídas para treinar
+ou destilar um modelo competitivo com ele
+(Tabela~\ref{tab:fund-fichas}). O aluno destilado é relatado como
+resultado de pesquisa, e servir em produção o líder ou o aluno depende
+de rever esses termos.
+
+\textbf{Desvios do registro.} Algumas decisões foram tomadas ou
+registradas depois de ver dados, e o texto declara cada uma com a
+correção correspondente. O teste do sinal da destilação foi fixado numa
+leitura intermediária, e o valor-p confirmatório é o da correção
+sequencial. Três desvios da destilação, entre eles os hiperparâmetros
+herdados, foram registrados num adendo posterior aos resultados. O E2 é
+uma análise registrada, e não um pré-registro, e o seu desenho foi
+escrito com as latências já medidas. Os critérios da análise bayesiana
+foram fixados depois do início da análise, com a sensibilidade
+relatada. Dos quatro conjuntos elegíveis deixados fora da destilação, um teve a
+justificativa derrubada por uma errata e outro não tem justificativa
+registrada; medidos depois, os quatro mantêm o veredito. Não se aplica correção de multiplicidade entre experimentos:
+os três testes do sinal confirmatórios da destilação resistem à
+correção de Holm, mas, numa família que incluísse os instrumentos
+suplementares, o resultado principal ficaria em 0,057, logo acima de 5\%
+(Seção~\ref{sec:destil-limitacoes}).
+
+%% ----------------------------------------------------------------------------
+\section{Trabalhos futuros}
+\label{sec:conc-futuros}
+
+Cada item responde a uma das limitações acima.
+\begin{itemize}
+  \item Manter o \emph{benchmark} vivo, acumulando conjuntos e modelos
+    da próxima geração sob o mesmo protocolo, no estilo do TabArena
+    \citep{tabarena2025}, para dar aos testes par a par e ao roteador o
+    número de conjuntos que hoje falta.
+  \item Repetir o protocolo distribucional com professores mais novos
+    (TabPFN-3 e 3.5 \citep{tabpfn3-2026,tabpfn35tr2026}), para testar se
+    a retenção cresce com a força do professor, e acrescentar um braço
+    com professor sem pré-treino.
+  \item Validar o portão de vantagem na versão medida fora da dobra, a
+    que o praticante de fato calcularia, e testar a regra de quando
+    destilar em conjuntos novos.
+  \item Aplicar a calibração conformal no aluno além do piloto de cinco
+    conjuntos, contra a rota conformal do lado do professor
+    \citep{park2026}, para atacar a cobertura que falha em metade dos
+    conjuntos.
+  \item Acrescentar a quantização da atenção \citep{kubler2026} como
+    quarto braço da fronteira de serviço, nos mesmos \emph{hold-outs}.
+  \item Estender o E2 a mais critérios, a latências medidas por
+    conjunto e a funções de utilidade obtidas de praticantes.
+\end{itemize}
+
+O protocolo é público, com sementes, artefatos e erratas versionados,
+para que quem vier depois possa reavaliar estas conclusões a baixo custo
+quando os modelos, os dados ou o equipamento mudarem.

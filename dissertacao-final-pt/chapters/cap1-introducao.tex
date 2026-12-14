@@ -1,0 +1,408 @@
+%% ============================================================================
+%% CAPÍTULO 1: INTRODUÇÃO
+%% Números com origem nos artefatos versionados do repositório (results/).
+%% ============================================================================
+\chapter{Introdução}
+\label{chap:intro}
+
+\section{Contexto e motivação}
+\label{sec:intro-contexto}
+
+Grande parte dos dados com que empresas e instituições tomam decisões
+está organizada em tabelas. Cada linha descreve um caso, como um
+cliente, um imóvel ou um pedido de crédito, e cada coluna descreve um
+atributo desse caso, como a idade, a renda, a área construída ou o tipo
+de contrato. Colunas de naturezas diferentes convivem na mesma tabela:
+números em unidades distintas ao lado de categorias sem ordem natural.
+Essa heterogeneidade distingue os dados tabulares das imagens e dos
+textos. Numa imagem, cada ponto só faz sentido junto dos vizinhos, e
+num texto a ordem das palavras carrega o sentido; as arquiteturas de
+redes neurais que se impuseram nessas áreas foram desenhadas para
+explorar essa vizinhança e essa ordem. Numa tabela, trocar as colunas de
+lugar não altera o problema, e não há estrutura desse tipo para uma
+arquitetura explorar. A observação explica por que a vantagem dessas
+arquiteturas não se repete em tabelas, mas não explica, por si só, por
+que outro método fica à frente, já que uma rede neural densa comum
+também ignora a ordem das colunas.
+
+Por mais de uma década, o método de referência em dados tabulares foi o
+\emph{gradient boosting} de árvores de decisão. Uma árvore de decisão
+prevê por meio de perguntas simples, cada uma sobre uma única coluna e
+um limiar, como ``a renda é maior que três mil reais?''. O
+\emph{gradient boosting} soma centenas de árvores pequenas, e cada nova
+árvore é treinada para corrigir os erros que as anteriores ainda
+cometem. As implementações mais usadas são o XGBoost
+\citep{chen2016}, o LightGBM \citep{ke2017} e o CatBoost
+\citep{prokhorenkova2018}. Desse domínio nasceu uma máxima repetida na
+prática de aprendizado de máquina: ``em dados tabulares, o
+\emph{gradient boosting} sempre vence''. Um estudo sistemático
+\citep{grinsztajn2022} associou a vantagem das árvores sobre redes
+neurais treinadas do zero a três propriedades frequentes em tabelas,
+discutidas na Seção~\ref{sec:rel-benchmarks}. Avaliações em escala
+maior \citep{mcelfresh2023} qualificaram esse veredito sem invertê-lo:
+em boa parte dos conjuntos de dados, a diferença entre as árvores e as
+redes bem ajustadas é pequena, e o vencedor alterna de um conjunto para
+outro. Para o praticante, a máxima virou um atalho de decisão: diante
+de uma tabela, usar o XGBoost e seguir adiante.
+
+Considere, porém, a decisão que a máxima pretende resolver. Uma equipe
+de ciência de dados precisa escolher o modelo que vai decidir
+concessões de crédito em produção, problema da família dos conjuntos
+\texttt{credit\_g} e
+\texttt{give\_\allowbreak me\_\allowbreak some\_\allowbreak credit}
+deste estudo. Em outro cenário, a equipe precisa escolher o modelo que
+vai estimar preços acompanhados de intervalos de previsão, como nos
+conjuntos imobiliários \texttt{miami\_housing} e \texttt{kings\_county}
+do estudo de destilação. Um intervalo de previsão é uma faixa de
+valores que deve conter o valor real numa proporção declarada dos
+casos, por exemplo em 80\% deles. Em 2026, essa equipe encontra opções
+que a máxima não previa. Além das implementações consolidadas de
+\emph{gradient boosting}, há redes neurais profundas desenhadas para
+tabelas que afirmam ter alcançado as árvores, como o RealMLP
+\citep{realmlp2024} e o TabM \citep{tabm2025}, e redes de
+Kolmogorov--Arnold (KAN), uma família recente que troca os pesos fixos
+das conexões por funções aprendidas e que chegou com alegações fortes
+de superioridade \citep{kan2024,tabkan2025}. A opção mais recente são
+os modelos de fundação tabulares, como o TabPFN
+\citep{hollmann2025,priorlabs2025} e o TabFM
+\citep{tabfm2026,kong2026}. Um modelo de fundação tabular é uma rede
+neural pré-treinada uma única vez, sobretudo em grandes quantidades de
+tabelas sintéticas geradas por computador, e que, depois disso, não é
+treinada na tabela do usuário. No momento da previsão, o conjunto de
+treino inteiro entra na rede como contexto, junto com a linha a prever,
+e o modelo responde consultando esses exemplos, num processo chamado
+aprendizado em contexto (Seção~\ref{sec:fund-fm}).
+
+Cada grupo de autores publica números favoráveis ao próprio método,
+medidos sob protocolos e orçamentos de ajuste diferentes e, cada vez
+mais, sem revisão por pares. O ajuste, aqui, é a busca pelas
+configurações de cada modelo (por exemplo, a profundidade das árvores
+ou a taxa de aprendizado) que funcionam melhor em cada conjunto de
+dados, e um modelo que recebe mais tentativas de ajuste tende a parecer
+melhor. Falta à equipe evidência produzida sob um protocolo único e um
+procedimento para transformá-la numa escolha.
+
+Esta dissertação produz as duas coisas. Neste texto, \emph{desempenho preditivo} é o
+resultado de cada modelo na métrica principal da sua tarefa, que muda
+conforme a tarefa (Seção~\ref{sec:fund-tabular}); a métrica que conta a
+fração de acertos é chamada \emph{acurácia de classificação}, e a
+\emph{colocação média} de um modelo é a média das posições que ele ocupa
+na ordenação dos modelos em cada conjunto de dados. Os resultados não
+sustentam a máxima em dois pontos. O primeiro está nos onze modelos que entraram no estudo antes da extensão de 2026. Na
+classificação binária, o teste que compara todos de uma vez encontra
+diferenças estatisticamente significativas entre eles, mas os primeiros
+colocados ficam próximos demais para apontar um vencedor, e o modelo de
+melhor colocação média já é um modelo de fundação, o TabPFN. O segundo
+ponto é o deslocamento do topo pelo TabFM, modelo de fundação que
+entrou na extensão de 2026: ele é o melhor
+modelo em 13 dos 17 conjuntos de dados em que opera e tem a melhor
+colocação média nas três tarefas. A vantagem é medida e consistente. Comparado conjunto a conjunto com
+cada adversário, o TabFM fica à frente do XGBoost, do LightGBM e do
+TabPFN em 9 dos 10 conjuntos de classificação binária e do CatBoost em
+8 de 10; na regressão, fica à frente de cada um desses quatro modelos
+nos 5 conjuntos.
+Essa vantagem não chega a ser uma separação estatística confirmada, e o
+motivo está no desenho. Cada conjunto de dados é uma única observação,
+e a classificação binária tem 10 conjuntos para 91 comparações possíveis
+entre pares de modelos. Depois da correção necessária para fazer tantas
+comparações de uma vez, nenhuma delas poderia ser confirmada, nem mesmo
+se um modelo vencesse o outro nos 10 conjuntos; na regressão, com 5
+conjuntos, nem uma comparação isolada poderia. Esse limite vem do
+número de conjuntos diante do número de comparações, e por isso a falta
+de confirmação não informa se a diferença existe. A análise
+bayesiana, que não depende do número de comparações, também não a
+confirma, por um motivo diferente: na classificação binária, a vantagem
+média do TabFM sobre o XGBoost é de 0,011 na métrica principal dessa
+tarefa, a AUC (Seção~\ref{sec:fund-tabular}), praticamente igual ao
+limite de 0,01 que o estudo adota para tratar uma diferença como
+desprezível, adaptado do limite de 1\% de acurácia proposto por
+\citet{benavoli2017}. Separar os melhores modelos tabulares é difícil
+mesmo com muito mais dados: um \emph{benchmark} com 51 conjuntos também
+não separa estatisticamente o grupo do topo \citep{tabarena2025}. Em
+conjuntos de até 10 mil linhas, a vantagem do TabPFN v2, da mesma
+família, sobre o \emph{gradient boosting} foi confirmada por teste estatístico, pelos próprios autores, em
+estudos com 29 e com 273 conjuntos
+\citep{hollmann2025,ye2025tabpfnv2}. A vantagem do TabFM medida aqui
+vai na mesma direção, inclusive nos conjuntos maiores, que são a maioria
+dos binários deste trabalho e onde aquela confirmação não se aplica.
+
+O custo muda a natureza da decisão. A latência é o tempo que um modelo
+já treinado leva para produzir uma previsão, medida aqui em
+microssegundos por linha, com o conjunto de teste processado em lote e
+cada modelo no dispositivo em que costuma ser servido (as árvores em
+processador; as redes neurais e os modelos de fundação em placa
+gráfica). Uma ordem de grandeza corresponde a um fator de dez. No
+conjunto de referência (\texttt{adult}), o líder em desempenho preditivo é cerca de
+cinco ordens de grandeza mais lento para servir que o XGBoost, um fator
+da ordem de cem mil. Uma diferença desse tamanho dispensa teste
+estatístico para ser lida; nos dois conjuntos medidos como controle, a
+ordem dos modelos por latência se mantém estável. A pergunta prática passa a ser se a latência do
+líder cabe no caso de uso e, se não couber, o que pode ser feito.
+
+Essa pergunta dá à dissertação a sua terceira linha de trabalho. A
+lentidão decorre do próprio mecanismo do modelo de fundação: como o
+conjunto de treino entra como contexto, ele acompanha o modelo em cada
+previsão. Custos dessa natureza podem, em princípio, ser transferidos
+para outro modelo. A destilação de conhecimento \citep{hinton2015}
+treina um modelo rápido, chamado \emph{aluno}, para imitar as respostas
+de um modelo caro, chamado \emph{professor}; depois do treino, apenas o
+aluno é servido. Para modelos de fundação tabulares, esse caminho já
+foi estabelecido na classificação \citep{pocketfm2026}, e um trabalho
+contemporâneo o estende à regressão em que se prevê um único valor
+\citep{jeong2026}. Em muitas aplicações, porém, um único valor não
+basta: quem precifica um imóvel ou estima um prazo precisa saber também
+quão longe do valor previsto o resultado pode ficar. Nesses casos, o
+modelo prevê a \emph{distribuição} do alvo, isto é, a faixa de valores
+possíveis e a chance de cada um, descrita por um conjunto de
+\emph{quantis}. O quantil de 90\%, por exemplo, é o valor abaixo do
+qual o alvo deve ficar em 90\% dos casos, e os intervalos de previsão
+são formados por pares de quantis. O que a destilação transfere de um
+modelo de fundação quando o alvo é essa distribuição não tinha resposta
+acadêmica até onde alcançaram as verificações datadas da literatura
+feitas neste trabalho, entre julho e novembro de 2026
+(Seção~\ref{sec:rel-destilacao}).
+
+\section{Problema de pesquisa}
+\label{sec:intro-problema}
+
+O problema se organiza em três camadas, e cada uma se apoia na
+anterior. A primeira é a \emph{falta de evidência comparável}. As
+famílias de modelos tabulares disponíveis em 2026 são o
+\emph{gradient boosting}, as redes neurais profundas, nas suas três
+linhagens (redes densas, arquiteturas de atenção e redes de
+Kolmogorov--Arnold), e os modelos de fundação. Essas famílias ainda não
+tinham sido medidas sob um protocolo único que reunisse três
+exigências. A primeira é separar a escolha das configurações da medição
+final: uma parte de cada conjunto de dados fica guardada antes de
+qualquer escolha e só é usada na medição. A segunda é usar inferência
+estatística capaz de \emph{afirmar} que uma diferença é desprezível na
+prática, e não apenas de deixar de detectá-la. A terceira é medir os
+custos (tempo de treino, custo de ajuste e latência) nas mesmas
+condições do desempenho preditivo. Os \emph{benchmarks} de referência, isto é, as
+comparações sistemáticas de muitos modelos em muitos conjuntos de
+dados, são anteriores à geração de 2026
+\citep{grinsztajn2022,mcelfresh2023}, e os números dessa geração vieram
+sobretudo dos seus próprios autores.
+
+A segunda camada é a \emph{decisão}. Um \emph{benchmark} descreve os
+modelos, mas a equipe ainda precisa escolher um. A literatura de seleção
+de algoritmos \citep{rice1976} sugere aprender uma regra que, a partir
+de características medidas no conjunto de dados antes de qualquer
+treino (número de linhas e de colunas, proporção entre as classes,
+fração de colunas categóricas), prevê qual família de modelos vai
+vencer. Antes de ser recomendada, uma regra assim precisa ser testada
+em conjuntos de dados que não participaram da sua construção, no regime
+realista de algumas dezenas de conjuntos, teste que a literatura
+raramente relata.
+
+A terceira camada é o obstáculo operacional para o qual a evidência e a
+decisão apontam juntas: a latência do novo líder em desempenho preditivo. O
+problema passa a ser determinar o que a destilação consegue e o que não
+consegue transferir de um modelo de fundação tabular na regressão, a
+que custo de serviço e sob que condições verificáveis antes de treinar o
+aluno. O foco central é a regressão que prevê a distribuição do alvo,
+porque é nela que o professor carrega informação que os rótulos não dão
+ao aluno: cada rótulo traz um único valor observado, enquanto o
+professor informa, para cada linha, a faixa de valores plausíveis.
+
+\section{Questões de pesquisa e objetivos}
+\label{sec:intro-qps}
+
+O objetivo geral é produzir evidência comparativa sobre as três
+famílias de modelos tabulares na era dos modelos de fundação, sob um
+protocolo único que separa a escolha da medição, e convertê-la em
+instrumentos de decisão avaliados, o que inclui verificar até onde a
+destilação remove o principal obstáculo operacional da família líder.
+Três questões de pesquisa organizam o trabalho:
+
+\begin{description}
+  \item[QP1.] \emph{Medindo com cuidado, as famílias de modelos empatam
+    em desempenho preditivo? E o empate resiste à geração de modelos de fundação de
+    2026?}
+  \item[QP2.] \emph{Com 18 conjuntos de dados, é possível aprender a
+    escolher o modelo? Se não for, que instrumento de decisão os
+    resultados sustentam, e como a resposta muda quando a decisão pesa
+    o desempenho preditivo contra o custo?}
+  \item[QP3.] \emph{O que um modelo de fundação, caro de servir,
+    consegue ensinar a um modelo barato na regressão, a que custo de
+    serviço e sob que condições verificáveis antes de treinar o aluno?}
+\end{description}
+
+Na QP1, ``medir com cuidado'' tem o sentido do protocolo descrito na
+Seção~\ref{sec:intro-problema}, e o ``empate'' é o estado da literatura
+imediatamente antes deste estudo \citep{mcelfresh2023}. Na QP2, o
+número que importa é o de conjuntos de dados, e não o de linhas: para
+quem quer aprender a escolher um modelo, cada conjunto é um único
+exemplo, e 18 é o tamanho dessa amostra. Na QP3, ``verificável antes
+de treinar'' quer dizer checável antes de investir no treino do aluno, ainda que a
+checagem exija executar o professor uma vez.
+
+As respostas formam uma cadeia (Figura~\ref{fig:intro-qps}). O empate
+e o deslocamento do topo (QP1) tornam inevitável uma decisão que pesa
+mais de um critério (QP2). Essa decisão esbarra num único obstáculo, a
+latência, cuja redução é o objeto da QP3. As hipóteses falseáveis são
+enunciadas nos capítulos em que são testadas. As centrais foram
+\emph{registradas}, isto é, escritas e datadas num documento do projeto
+antes de rodar os experimentos que as testam, junto com o critério que
+decide se cada uma se confirma. Três experimentos complementares, também
+registrados, completam o desenho (Capítulo~\ref{chap:metodologia}).
+
+\begin{figure}[htb]
+\centering
+% Diagrama pré-compilado (fonte editável: tikz-src/tikz-cap1-1.tex).
+\includegraphics{images/tikz-cap1-1.pdf}
+\caption[Questões de pesquisa e capítulos]{Questões de pesquisa e os
+capítulos que as respondem. O novo líder da QP1 tem uma vantagem
+consistente entre os conjuntos de dados, que o número de conjuntos não
+permite confirmar como separação estatística.}
+\label{fig:intro-qps}
+\end{figure}
+
+\section{Contribuições}
+\label{sec:intro-contribuicoes}
+
+As contribuições estão na medição sob um protocolo uniforme e na
+avaliação relatada de forma aberta, fora da amostra sempre que algo é
+aprendido. Nenhum mecanismo novo de aprendizado é proposto.
+
+\begin{enumerate}
+  \item \textbf{Um \emph{benchmark} multicritério da era dos modelos de
+    fundação.} O estudo mede o desempenho preditivo, o tempo de treino, o custo de
+    ajuste e a latência de 14 modelos em 18 conjuntos de dados públicos
+    (10 de classificação binária, 3 de classificação multiclasse e 5 de
+    regressão), com 250 das 252 combinações de modelo e conjunto
+    medidas. As duas ausentes são os dois modelos de
+    fundação no conjunto \texttt{helena}, que tem 100 classes, acima do
+    limite de 10 classes das versões usadas; essas combinações não
+    foram preenchidas com nenhum valor. Nos onze modelos anteriores à
+    extensão de 2026, o topo da classificação binária é um empate
+    estatístico: o teste global encontra diferenças estatisticamente
+    significativas entre os modelos, mas
+    os primeiros colocados não se separam entre si; só o último, o
+    TabNet, fica claramente abaixo do líder. Uma
+    análise bayesiana, definida no Capítulo~\ref{chap:fundamentacao},
+    estima para cada modelo a probabilidade de a sua diferença para o
+    líder do núcleo, o TabPFN, ser desprezível na prática. Por um critério brando, em que
+    essa hipótese só precisa ser mais provável que as alternativas
+    somadas, a equivalência é a hipótese mais provável para
+    8 dos 10 demais modelos; pelo critério estrito, bem mais exigente,
+    só 3 de 10, os três GBDTs, são praticamente equivalentes ao líder. O limite do que conta
+    como desprezível foi fixado depois do início da análise, e o
+    Capítulo~\ref{chap:benchmark} mostra como as contagens mudam com
+    ele. Com a extensão de 2026, o TabFM tem a melhor colocação média nas
+    três tarefas (na multiclasse, sobre os dois conjuntos em que opera)
+    e é o melhor modelo em 13 dos 17 conjuntos em que opera, com
+    uma latência cerca de cinco ordens de grandeza maior que a do
+    XGBoost no conjunto de referência. Essa vantagem é consistente, mas,
+    pelo limite descrito na Seção~\ref{sec:intro-contexto}, não é
+    confirmada como separação estatística e, na classificação binária,
+    fica no limite adotado para uma diferença desprezível: contra o CatBoost, a leitura mais provável da análise
+    bayesiana ainda é a de equivalência na prática. Até onde alcançam as verificações
+    datadas deste trabalho, é a primeira comparação entre o TabPFN e o
+    TabFM sob um protocolo idêntico feita fora dos grupos que os
+    desenvolveram (Capítulo~\ref{chap:benchmark}).
+  \item \textbf{Uma avaliação das redes de Kolmogorov--Arnold feita
+    fora dos grupos que as propuseram.} Até onde alcançam as mesmas verificações, é o
+    primeiro teste dessa família contra o elenco completo de
+    \emph{gradient boosting}, redes profundas e modelos de fundação num
+    \emph{benchmark} multicritério. Sob o protocolo uniforme, com
+    ajuste em condições pareadas, o KAN \citep{kan2024} e o TabKAN
+    \citep{tabkan2025} terminam no terço inferior da classificação nas
+    três tarefas, numa leitura descritiva, embora sejam baratos para servir. As alegações
+    originais não se reproduzem nas versões usadas aqui, que são uma
+    reimplementação do TabKAN e uma adaptação do KAN
+    (Capítulo~\ref{chap:benchmark}).
+  \item \textbf{Um \emph{framework} de decisão avaliado, e não apenas
+    descrito.} A parte aprendida do \emph{framework} é um roteador, uma
+    regra que tenta prever a família vencedora a partir das
+    características do conjunto de dados. Testado sempre num conjunto
+    que não participou do seu treino, o roteador acerta a família
+    vencedora em 2 dos 18 conjuntos, contra 8 de 18 da regra trivial
+    que sempre indica a família que mais vence, no estudo com onze
+    modelos; com os 14 modelos, acerta 13 de 18, contra 14 de 18 da
+    mesma regra. As políticas fixas, que não olham o conjunto de dados,
+    são comparadas de forma descritiva. Com os 14 modelos, a política
+    ``modelo de fundação primeiro'' escolhe o melhor modelo em pelo
+    menos metade dos conjuntos. Esse resultado, porém, credita à política o melhor dos
+    dois modelos de fundação em cada conjunto, escolhido conhecendo o
+    resultado. Uma política \emph{executável}, isto é, que pode ser
+    seguida sem conhecer o resultado, como ``sempre o TabFM'', também
+    escolhe o melhor modelo em pelo menos metade dos conjuntos; no pior conjunto
+    (\texttt{telco\_\allowbreak customer\_\allowbreak churn}), porém, o
+    TabFM fica em último entre os 14 modelos, colocação sensível a um
+    detalhe do pré-processamento. Quando parte do peso da decisão passa
+    do desempenho preditivo para a latência, a recomendação muda: a
+    inversão ocorre com 10\% a 20\% do peso na latência na forma
+    principal de medir a perda, e com pesos maiores nas formas
+    alternativas. O fluxograma que encerra o
+    \emph{framework} é uma síntese desses estudos, e não uma política
+    avaliada (Capítulo~\ref{chap:framework}).
+  \item \textbf{Destilação da distribuição prevista por um modelo de
+    fundação tabular.} A destilação de modelos de fundação tabulares já
+    existe em classificação (Seção~\ref{sec:rel-destilacao}); a
+    contribuição é a sua medida na regressão distribucional, com
+    controle e registro. O professor é o TabPFN-2.5, que rotula cada
+    linha de treino com 19 quantis; o aluno é um XGBoost treinado para
+    reproduzi-los; e o controle é o mesmo XGBoost treinado só com os
+    valores reais. Quando o aluno imita apenas o valor previsto, a
+    destilação não transfere: o seu erro de previsão é menor que o do
+    controle em só 4 de 20
+    conjuntos de regressão, e a hipótese registrada de que reteria pelo
+    menos metade da vantagem do professor é refutada já nos cinco
+    conjuntos centrais (os cinco conjuntos de regressão do
+    \emph{benchmark}) em que foi registrada, nenhum dos quais atinge a
+    metade. Quando o aluno imita a distribuição inteira, ele supera o
+    controle na qualidade da distribuição prevista em 16 de 20
+    conjuntos, resultado estatisticamente
+    significativo no teste confirmatório, já corrigido porque esse teste
+    foi fixado durante a análise, numa leitura intermediária dos
+    resultados. A retenção mediana, a fração da vantagem do professor
+    sobre o controle que o aluno guarda, fica entre 0,12 e 0,19,
+    conforme os hiperparâmetros, e o ganho mediano sobre o controle,
+    entre 1,4\% e 2,8\%; o valor menor de cada faixa vem do cenário em
+    que aluno e controle são reajustados. Duas análises registradas acrescentam resultados
+    também estatisticamente significativos: o aluno supera dois métodos
+    clássicos de previsão de quantis, em configuração padrão, em 17 de 20
+    conjuntos, embora fique à frente em só 12 de 20 quando o adversário
+    é a melhor de quatro alternativas escolhida conhecendo o resultado,
+    e o teste não rejeita o empate; e, numa decisão de reserva em que
+    faltar custa nove vezes mais que sobrar, a reserva calculada pelo
+    aluno tem custo menor ou igual ao do controle em 18 de 20 conjuntos.
+    O avanço é medido e modesto, e tem um limite claro: os
+    intervalos do aluno ficam a até 5 pontos percentuais da proporção
+    prometida em só 10 dos 20 conjuntos, e por isso a hipótese
+    registrada, que exigia as duas coisas, não se confirma. O aluno
+    responde em cerca de cem microssegundos por linha. Os resultados se
+    condensam numa regra sobre quando destilar, verificada só numa
+    versão que usa os próprios dados de teste e derivada nos mesmos 20
+    conjuntos em que é avaliada. Os pesos do TabPFN-2.5 e do TabFM têm
+    licenças não comerciais, que alcançam também o uso das suas saídas,
+    e a do TabPFN-2.5 proíbe ainda usar as saídas para treinar ou
+    destilar um modelo competitivo com ele;\footnote{TABPFN-2.5 License v1.1 e TabFM
+    Non-Commercial License v1.0, conforme as páginas dos modelos no
+    Hugging Face consultadas em 11/12/2026.} por isso, o aluno é
+    relatado como resultado de pesquisa, e servir em produção o líder
+    ou o aluno depende de rever esses termos com os fornecedores
+    (Capítulo~\ref{chap:destilacao}).
+  \item \textbf{Infraestrutura reprodutível e conduta registrada.}
+    Versões, sementes e dados são fixados; todo número remonta a um
+    artefato versionado; as hipóteses centrais foram registradas antes
+    dos experimentos; e os erros encontrados foram corrigidos em
+    registros públicos, sem apagar o histórico
+    (Capítulo~\ref{chap:metodologia}).
+\end{enumerate}
+
+\section{Estrutura da dissertação}
+\label{sec:intro-estrutura}
+
+O Capítulo~\ref{chap:fundamentacao} define o vocabulário técnico na
+ordem em que ele é usado, situa o trabalho na literatura e termina com
+as lacunas que ele ataca. O Capítulo~\ref{chap:metodologia} especifica
+o protocolo comum à parte empírica e declara as limitações do desenho
+antes de qualquer resultado. Os Capítulos~\ref{chap:benchmark},
+\ref{chap:framework} e~\ref{chap:destilacao} respondem, nessa ordem, às
+QP1, QP2 e QP3, e o Capítulo~\ref{chap:conclusao} confronta cada questão
+com a evidência e reúne contribuições, limitações e trabalhos futuros.
+O Apêndice~\ref{app:suplementares} traz as tabelas por conjunto de
+dados: a métrica primária, os custos, os espaços de busca, os
+hiperparâmetros escolhidos e a destilação por conjunto.

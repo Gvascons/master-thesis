@@ -1,0 +1,62 @@
+%% Figura do capítulo 2: por que a previsão do modelo de fundação é mais
+%% lenta que a das árvores. Faixa 1: a linha nova só percorre árvores já
+%% treinadas. Faixa 2: a cada previsão, a linha nova passa pelo Transformer
+%% junto com a tabela de treino inteira, em cada membro do ensemble de
+%% inferência. Esquemática; os dois números são configurações reais do
+%% estudo: 8 membros no ensemble de inferência e contexto de até 50.000
+%% linhas.
+%% Compilar: pdflatex tikz-cap2-latencia.tex && mv tikz-cap2-latencia.pdf ../images/
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb,textcomp}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing,patterns}
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  caixa/.style={draw, rounded corners=2pt, align=center, inner sep=4pt,
+                minimum height=9mm, fill=white},
+  destaque/.style={caixa, fill=black!6},
+  faixa/.style={font=\small\bfseries, align=left, anchor=west, text width=27mm},
+  nota/.style={font=\footnotesize\itshape, anchor=north west},
+  seta/.style={-{Stealth[length=2.2mm]}, semithick},
+  node distance=5mm and 9mm]
+
+% Faixa 1: árvores
+\node[faixa] (f1) at (0,0) {Árvores\\(\emph{\mdseries gradient boosting})};
+\node[caixa, anchor=west] (x1) at (3.0,0) {linha nova $x$};
+\node[destaque, right=of x1] (arv) {árvores já treinadas};
+\node[right=of arv] (y1) {$\hat{y}$};
+\draw[seta] (x1) -- (arv);
+\draw[seta] (arv) -- (y1);
+\node[nota] at ($(x1.south west)+(0,-1mm)$)
+  {a previsão percorre as árvores: o custo não depende do tamanho do treino};
+
+% separador
+\draw[black!30] (0,-1.35) -- (14.4,-1.35);
+
+% Faixa 2: modelo de fundação
+\node[faixa] (f2) at (0,-3.0) {Modelo de\\fundação};
+\node[caixa, anchor=west] (x2) at (3.0,-2.35) {linha nova $x$};
+\node[caixa, below=4mm of x2.south west, anchor=north west] (ctx)
+  {tabela de treino inteira\\(contexto de até 50.000 linhas)};
+\coordinate (tc) at (9.4,-3.05);
+\foreach \d in {2,1} {
+  \node[destaque, minimum width=30mm, minimum height=18mm]
+    at ($(tc)+(\d*1.6mm,\d*1.6mm)$) {};
+}
+\node[destaque, minimum width=30mm, minimum height=18mm, align=center] (tf) at (tc)
+  {Transformer\\(pesos congelados)};
+\node[font=\footnotesize, align=center, anchor=north] (memb) at ($(tf.south)+(0.16,-0.5mm)$)
+  {$\times$ membros do \emph{ensemble} de inferência\\(8 neste estudo)};
+\node[right=7mm of tf, align=center] (y2) {$\hat{y}$\\{\footnotesize(média dos membros)}};
+\draw[seta] (x2.east) -- (x2.east -| tf.west);
+\draw[seta] (ctx.east) -- (ctx.east -| tf.west);
+\draw[seta] ([xshift=3.2mm]tf.east) -- (y2);
+\node[nota] at ($(ctx.west |- memb.south)+(0,-0.5mm)$)
+  {a cada previsão, a linha nova é processada junto com a tabela de treino, em cada membro};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,57 @@
+%% Figura do capítulo 2: (a) regret normalizado e (b) validação deixando um
+%% conjunto de fora (LODO) com 18 conjuntos. Números reais em (a): no
+%% adult, recomendar a família dos modelos de fundação tem regret 0, a do
+%% gradient boosting 0,10 e a do aprendizado profundo 0,60
+%% (dissertacao-en-short, cap6-framework.tex linha 52). Em (b), 18 é o número
+%% de conjuntos do estudo; o conjunto destacado é ilustrativo.
+%% Compilar: pdflatex tikz-cap2-regret.tex && mv tikz-cap2-regret.pdf ../images/
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb,textcomp}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing,patterns}
+\begin{document}
+\begin{tikzpicture}[font=\small,
+  titulo/.style={font=\small, anchor=west},
+  rot/.style={font=\footnotesize, align=center}]
+
+%% (a) regret normalizado; 1 unidade de regret = 9 cm
+\begin{scope}[x=9cm]
+  \node[titulo] at (-1.32/9,1.95) {(a) \emph{Regret} normalizado (exemplo real: adult)};
+  \draw[thick] (0,0) -- (1,0);
+  \foreach \t/\r in {0/0, 1/1} {
+    \draw[thick] (\t,-0.12) -- (\t,0.12);
+    \node[font=\footnotesize, below] at (\t,-0.12) {$\r$};
+  }
+  \node[rot, anchor=north] at (0,-0.5) {melhor modelo\\do conjunto};
+  \node[rot, anchor=north] at (1,-0.5) {pior modelo\\do conjunto};
+  % marcas
+  \foreach \x in {0, 0.10, 0.60} \fill (\x,0) circle (0.9mm);
+  \draw[black!50] (0,0.1) -- (0,1.0);
+  \node[rot, anchor=south] at (0,1.0) {modelos de fundação: $0$};
+  \draw[black!50] (0.10,0.1) -- (0.10,0.45);
+  \node[rot, anchor=south west] at (0.085,0.45) {\emph{gradient boosting}: $0{,}10$};
+  \draw[black!50] (0.60,0.1) -- (0.60,0.45);
+  \node[rot, anchor=south] at (0.60,0.45) {aprendizado profundo: $0{,}60$};
+\end{scope}
+
+%% (b) validação deixando um conjunto de fora
+\begin{scope}[yshift=-3.6cm]
+  \node[titulo] at (-1.32,1.25) {(b) Validação deixando um conjunto de fora};
+  \foreach \i in {0,...,16}
+    \draw[fill=black!30] (\i*0.5,0) rectangle ++(0.4,0.4);
+  \draw[very thick, teal!60!black, fill=white] (17*0.5,0) rectangle ++(0.4,0.4);
+  \draw[decorate, decoration={brace, mirror, amplitude=5pt}]
+    (0,-0.1) -- node[below=6pt, font=\footnotesize] {17 conjuntos treinam o roteador}
+    (16*0.5+0.4,-0.1);
+  \node[rot, anchor=south, teal!60!black] at (17*0.5+0.2,0.5) {1 conjunto\\é previsto};
+  % repetição
+  \draw[-{Stealth[length=2mm]}, semithick] (9.45,0.6) arc[start angle=150, end angle=-150, radius=0.45];
+  \node[rot, anchor=west, text width=26mm, align=left] at (10.4,0.2)
+    {repetido 18 vezes, cada conjunto fora uma vez};
+\end{scope}
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,505 @@
+%% ============================================================================
+%% CAPÍTULO 5: O FRAMEWORK DE DECISÃO, AVALIADO  -> QP2
+%% Números com origem nos artefatos versionados do repositório (results/).
+%% ============================================================================
+\chapter{O \emph{framework} de decisão, avaliado}
+\label{chap:framework}
+
+Este capítulo responde à QP2: com 18 conjuntos de dados, é possível
+aprender a escolher o modelo, e, se não for, que instrumento de decisão
+os resultados sustentam, e como a resposta muda quando a decisão pesa o
+desempenho preditivo contra o custo? A parte aprendida do \emph{framework} é um
+roteador, uma regra que tenta prever a família vencedora a partir das
+características do conjunto de dados. O capítulo o trata como um teste
+que respondeu a uma pergunta, e não como uma tentativa frustrada: nos
+18 conjuntos, as meta-características não preveem a família vencedora
+sob LODO, e por isso a regra fixa é a escolha mais segura. Cada parte
+segue a mesma ordem: a pergunta, o teste que a responde, a resposta e a
+decisão que ela autoriza.
+
+A resposta vem de três estudos sobre os próprios conjuntos do
+\emph{benchmark} (18, ou 17 quando a família de fundação participa),
+cada um com um estatuto diferente. O roteador é testado fora da
+amostra, sob LODO (Seção~\ref{sec:resultado-negativo}). As políticas
+fixas são comparadas de forma descritiva
+(Seção~\ref{sec:resultado-positivo}). O E2, uma análise registrada,
+localiza o peso da latência a partir do qual a recomendação muda
+(Seção~\ref{sec:regret-ponderado}). O fluxograma que fecha o capítulo
+(Seção~\ref{sec:arcabouco-resultante}) é a síntese dos três, e não uma
+política avaliada por si.
+
+%% ----------------------------------------------------------------------------
+\section{Do descritivo ao avaliado}
+\label{sec:descritivo-validado}
+
+O que cada estudo pode afirmar depende de onde a regra é escolhida e de
+onde ela é medida. Um exemplo separa os dois casos. Uma árvore treinada
+em 17 conjuntos e avaliada no décimo oitavo é testada fora da amostra:
+o conjunto em que é medida não participou da sua construção. A regra
+``sempre GBDT'' não aprende nada, e o seu \emph{regret} descreve o que
+teria acontecido nestes conjuntos. Quando a melhor regra fixa é eleita,
+ela é eleita nos mesmos conjuntos em que é medida, o que favorece a
+vencedora. Só o roteador tem, portanto, avaliação fora da amostra; as
+comparações entre políticas fixas dizem qual teve o menor \emph{regret}
+neste \emph{benchmark}, sem prometer o mesmo num conjunto novo.
+
+A medida comum dos três estudos é o \emph{regret} normalizado da
+Seção~\ref{sec:fund-selecao} (Equação~\ref{eq:fund-regret}), com o
+exemplo dado ali: no \texttt{adult}, recomendar a família de fundação
+custa 0, a dos GBDTs, 0,10, e a das redes, 0,60. Dois pontos dele
+importam aqui. Primeiro, o \emph{regret} de uma família mede o teto dela, e não o
+de um modelo escolhido de antemão. Segundo, como a
+régua depende do melhor e do pior modelo de cada conjunto, os estudos
+com 11 e com 14 modelos não se comparam linha a linha: no
+\texttt{adult}, ``sempre GBDT'' tem \emph{regret} 0 com 11 modelos e
+0,10 com 14, sem que nada tenha mudado nos GBDTs. Mudou quem é o
+melhor.
+
+Antes das políticas, a Tabela~\ref{tab:decision-matrix} resume os 14
+modelos nos critérios que o \emph{benchmark} mede: o desempenho
+preditivo, o custo de treino, o custo de ajuste, a latência de
+inferência e a robustez. A interpretabilidade entra ao lado, mas não é
+medida: é uma atribuição qualitativa por família. Cada critério
+quantitativo vira de 1 a 3 pontos pelo terço da ordenação dos 14
+modelos naquele critério. Na resolução de terços, o XGBoost é a única
+linha com 3 em todas as colunas. A disputa no topo, porém, é mais fina
+do que a tabela resolve: dentro do melhor terço de desempenho preditivo,
+os modelos de fundação estão à frente
+(Capítulo~\ref{chap:benchmark}), ao preço do pior terço de latência. A
+robustez discrimina pouco nesta grade: 10 dos 14 modelos empatam no
+pior posto possível em alguma dobra, e o empate esvazia o terço do
+meio. Uma pergunta provável é se a linha do XGBoost contradiz a
+recomendação ``modelo de fundação primeiro'' da
+Seção~\ref{sec:resultado-positivo}. Não contradiz, porque as duas
+respondem a perguntas diferentes: a matriz diz que o XGBoost não tem
+critério fraco na resolução de terços, e o \emph{regret} diz qual
+família perde menos em desempenho preditivo. A matriz não tem pesos e
+não foi avaliada como regra de decisão; ela descreve.
+
+\begin{table}[htbp]
+\centering
+\caption[Matriz multicritério dos 14 modelos]{Matriz multicritério dos
+14 modelos, ordenados pelo desempenho preditivo. Cada célula é o terço
+do modelo na ordenação daquele critério (3: melhor terço; 1: pior).
+Desempenho: \emph{regret} normalizado médio na classificação binária e
+na regressão (a multiclasse não entra). Treino e ajuste: medianas de
+tempo entre os conjuntos; os modelos de fundação têm ajuste nulo.
+Latência: \us/linha no \texttt{adult}. Robustez: pior posição em alguma
+dobra. A interpretabilidade é atribuída por família, não medida (GBDT 3; FT-Transformer,
+SAINT e TabNet 2; demais 1). Fonte: elaboração própria, a partir
+de \texttt{decision\_matrix.csv}.}
+\label{tab:decision-matrix}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Modelo} & \textbf{Desempenho} & \textbf{Treino} & \textbf{Ajuste} & \textbf{Latência} & \textbf{Robustez} & \textbf{Interpret.} \\
+\midrule
+TabFM          & 3 & 3 & 3 & 1 & 1 & 1 \\
+TabPFN         & 3 & 3 & 3 & 1 & 3 & 1 \\
+CatBoost       & 3 & 2 & 2 & 3 & 3 & 3 \\
+XGBoost        & 3 & 3 & 3 & 3 & 3 & 3 \\
+LightGBM       & 2 & 3 & 3 & 3 & 1 & 3 \\
+RealMLP        & 2 & 1 & 2 & 3 & 1 & 1 \\
+TabM           & 2 & 2 & 1 & 2 & 1 & 1 \\
+FT-Transformer & 2 & 1 & 1 & 1 & 3 & 2 \\
+SAINT          & 2 & 1 & 1 & 1 & 1 & 2 \\
+STab           & 1 & 1 & 1 & 1 & 1 & 1 \\
+MLP            & 1 & 2 & 2 & 2 & 1 & 1 \\
+KAN            & 1 & 2 & 2 & 2 & 1 & 1 \\
+TabNet         & 1 & 1 & 1 & 2 & 1 & 2 \\
+TabKAN         & 1 & 2 & 2 & 2 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{O roteador: a família vencedora é previsível?}
+\label{sec:resultado-negativo}
+
+\textbf{Pergunta.} A literatura de meta-aprendizado, desde o problema
+de seleção de algoritmos \citep{rice1976}, sugere que propriedades do
+conjunto medidas antes do treino, as meta-características
+(Seção~\ref{sec:fund-selecao}), indicam a família que vai vencer. A
+pergunta é se, com 18 conjuntos, essa indicação pode ser aprendida.
+
+\textbf{Teste.} Cada conjunto vira uma linha de uma tabela pequena. O
+\texttt{adult}, por exemplo, entra com cerca de 49 mil linhas e 14
+atributos, perto de 4,7 e 1,1 em logaritmo de base 10, e com o rótulo
+``fundação'', a família do seu vencedor na grade de 14. As sete
+entradas são o logaritmo do número de linhas (do conjunto inteiro,
+antes do teto de 100 mil), o logaritmo do número de atributos, a razão
+de desbalanceamento, a fração de atributos categóricos e três
+indicadores de tarefa. O roteador é uma árvore de decisão de
+profundidade 2, e o teste é o LODO (Seção~\ref{sec:fund-selecao}). A comparação é com a regra que não olha nada,
+prever sempre a família que mais vence. Essa família é a de fundação
+nas duas grades: vence em 8 dos 18 conjuntos no estudo com 11 modelos
+(0,44) e em 14 dos 18 no estudo com 14 (0,78). Refeita dentro do LODO,
+a regra dá as mesmas taxas, porque a família majoritária é a mesma em
+todas as rodadas.
+
+\textbf{Resposta.} Não, com este número de conjuntos. No estudo com 11
+modelos, a árvore acerta \textbf{2 dos 18 conjuntos (0,11), contra
+0,44 da regra da maioria}; no estudo com 14, acerta 13 de 18 (0,72),
+contra 0,78. As duas taxas contam como erro a recomendação de modelo de
+fundação no \texttt{helena}, onde nenhum deles roda; sem o
+\texttt{helena}, a árvore continua abaixo da regra (0,76 contra 0,82
+com 14 modelos). O 0,72 não indica que o roteador quase funciona: com
+14 modelos, a árvore prevê a família de fundação em 17 dos 18
+conjuntos e erra os quatro em que outra família vence; o único desvio,
+o \texttt{covertype}, também é erro, porque ali a fundação vence. Ela
+reproduz a regra fixa sem identificar nenhuma exceção.
+
+Uma objeção natural é que uma árvore de profundidade 2 seria fraca
+demais. Com o mesmo protocolo, uma árvore de profundidade 3, um $k$NN
+($k = 3$, meta-características padronizadas) e uma regressão logística
+multinomial também ficam abaixo da regra da maioria nas duas grades:
+com 14 modelos, as quatro classes acertam de 0,56 a 0,72, contra 0,78;
+com 11, de 0,11 a 0,33, contra 0,44. Nenhuma das 8 células supera a
+regra. A causa mais provável é o tamanho da amostra. Cada rodada do
+LODO treina com 17 exemplos, e qualquer partição por
+meta-características fica dominada pelo ruído das inversões
+individuais. Ficar abaixo de um terço, a taxa de um sorteio entre três
+famílias, é compatível com essa causa: a árvore não sorteia, e sim
+ajusta aos 17 conjuntos um padrão que não se repete no excluído.
+Evidência independente aponta na mesma direção: abordagens globais por
+meta-características não são robustas o bastante para explicar ou
+selecionar modelos na era dos modelos de fundação tabulares
+\citep{herre2026}.
+
+\textbf{Decisão.} A conclusão é ``não aprendível sob LODO, com estas
+classes de roteador, neste número de conjuntos'', e não uma
+impossibilidade geral; florestas, \emph{boosting} e meta-características
+mais ricas não foram testados como roteador. Dentro desse escopo, o
+teste respondeu à pergunta, e a resposta orienta o desenho: o
+\emph{framework} não contém nenhum preditor de família vencedora, e a
+recomendação vem de uma regra fixa, que não depende de um preditor que
+não generaliza. A árvore fica no trabalho só como ilustração
+descritiva das inversões entre famílias.
+
+%% ----------------------------------------------------------------------------
+\section{Políticas fixas: qual regra perde menos?}
+\label{sec:resultado-positivo}
+
+\textbf{Pergunta.} Sem roteador, qual regra fixa perde menos?
+
+\textbf{Teste.} Uma política fixa recomenda a mesma família em todo
+conjunto: sempre GBDT, sempre redes ou sempre fundação. A
+Tabela~\ref{tab:regret-lodo} dá o \emph{regret} dessas três políticas
+e o da árvore sob LODO nos dois estudos. A linha ``sempre fundação''
+precisa de um cuidado. No estudo com 14 modelos, ela fica, em cada
+conjunto, com o melhor entre o TabPFN e o TabFM, escolhido depois de
+ver o resultado: é o oráculo intrafamília da
+Seção~\ref{sec:fund-selecao}, um teto, e não uma regra que se possa
+seguir. Por isso a tabela traz também as duas políticas
+\emph{executáveis}, de um modelo só escolhido antes: ``sempre TabFM'' e
+``sempre TabPFN''. As linhas da árvore e das políticas de fundação
+agregam sobre os 17 conjuntos em que a família de fundação participa;
+as de GBDT e de redes, sobre os 18.
+
+\begin{table}[htbp]
+\centering
+\caption[\emph{Regret} das políticas de recomendação]{\emph{Regret}
+normalizado das políticas de recomendação nos estudos com 11 e com 14
+modelos. A árvore está sob LODO; as políticas fixas são descritivas, nos
+mesmos conjuntos. As três linhas de família são tetos da família
+(Equação~\ref{eq:fund-regret}); ``sempre fundação'' escolhe, em cada
+conjunto, o melhor modelo de fundação olhando o resultado, e é um
+oráculo intrafamília. As duas últimas linhas são executáveis. No estudo
+com 11 modelos, a família de fundação tem só o TabPFN, e as duas linhas
+coincidem por construção; n.a.: não se aplica. Fonte: elaboração própria, a partir de
+\texttt{lodo\_validation.csv}, \texttt{lodo\_validation\_14.csv} e
+\texttt{regret\_executable.csv}.}
+\label{tab:regret-lodo}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Política} & \textbf{Média (11)} & \textbf{Mediana (11)} & \textbf{Média (14)} & \textbf{Mediana (14)} \\
+\midrule
+Árvore (LODO)        & 0,228 & 0,145 & 0,051 & 0,000 \\
+Sempre GBDT          & 0,249 & 0,168 & 0,305 & 0,291 \\
+Sempre redes         & 0,189 & 0,132 & 0,313 & 0,349 \\
+Sempre fundação (oráculo) & 0,115 & 0,018 & 0,021 & 0,000 \\
+\midrule
+Sempre TabFM (executável)  & n.a. & n.a. & 0,080 & 0,000 \\
+Sempre TabPFN (executável) & 0,115 & 0,018 & 0,261 & 0,242 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Resposta.} A família de fundação perde menos, com duas
+condições. Já no núcleo de 11 modelos, ``usar o modelo de fundação por
+padrão'' era a melhor política fixa (média de 0,115; mediana de 0,018;
+pior caso de 0,617, no \texttt{higgs}). Com a geração de 2026, a
+mediana do teto vai a zero: em metade ou mais dos conjuntos, a família
+de fundação contém o melhor modelo. A primeira condição é separar o
+teto da regra executável. ``Sempre TabFM'' preserva a mediana zero, mas
+tem média de 0,080 e pior caso de 1,000 no
+\texttt{telco\_customer\_churn}, onde o TabFM é o último dos 14 na
+métrica principal; ``sempre TabPFN'' tem média de 0,261 e mediana de
+0,242. Esse último lugar é sensível ao pré-processamento: com a coluna
+\texttt{TotalCharges} numérica, o TabFM sobe à melhor AUC do conjunto
+(Tabela~\ref{tab:met-limitacoes}).
+
+Duas perguntas prováveis têm resposta nos próprios números. A média de
+0,080 não é uma perda espalhada: o TabFM tem \emph{regret} zero em 13
+dos 17 conjuntos, e o \texttt{telco} responde por 0,73 da soma; os
+outros três são o \texttt{credit\_g} (0,21), o
+\texttt{amazon\_employee} (0,13) e o \texttt{kin8nm} (0,02). E a média
+de 0,051 da árvore, abaixo do 0,080, não a torna melhor que a regra
+executável: a árvore recomenda a família de fundação em quase todos os
+conjuntos, e a régua lhe credita o melhor dos dois modelos, o crédito
+de oráculo; o 0,080 é de um modelo só. Pelo mesmo motivo, o empate da
+árvore com o teto na mediana do estudo com 14 modelos (as duas com
+0,000) não é uma vitória do roteador. A segunda condição é a métrica:
+tudo isso vale para a métrica principal isolada, sem a latência.
+
+\textbf{Decisão.} A recomendação prática é ``modelo de fundação
+primeiro, comparado com um GBDT ajustado'', e nunca ``use o modelo de
+fundação às cegas'': a média e o pior caso da regra executável mostram
+que qual \emph{modelo} da família é o melhor ainda depende do conjunto.
+A ordem entre as políticas vale neste \emph{benchmark}, de forma
+descritiva; o valor do \emph{regret} num conjunto novo não está
+garantido. A seção seguinte põe a latência na conta.
+
+%% ----------------------------------------------------------------------------
+\section{\emph{Regret} multicritério ponderado (E2)}
+\label{sec:regret-ponderado}
+
+\textbf{Pergunta.} O Capítulo~\ref{chap:benchmark} mostrou que o líder
+em desempenho preditivo custa cerca de cinco ordens de grandeza a mais
+para servir que o XGBoost no conjunto de referência. Um praticante cuja
+utilidade pesa desempenho preditivo \emph{e} custo de inferência pode
+chegar, legitimamente, a outra recomendação. O experimento E2 pergunta
+se ``modelo de fundação primeiro'' continua com o menor \emph{regret}
+quando a decisão pondera o desempenho preditivo contra a latência, e a
+partir de que peso deixa de continuar.
+
+\subsection{Desenho registrado}
+\label{sec:e2-desenho}
+
+\textbf{Teste.} Um exemplo hipotético, com três modelos, mostra a
+ideia. O modelo de fundação é o primeiro em desempenho preditivo e o
+último em latência; o GBDT, o segundo em desempenho preditivo e o
+primeiro em latência; a rede, a terceira em desempenho preditivo e a
+segunda em latência. Com
+as posições reescaladas para 0, 0,5 e 1 (0 para o melhor), a nota do
+modelo de fundação é $1 - w$, a do GBDT, $0{,}5\,w$, e a da rede,
+$0{,}5 + 0{,}5\,w$, em que $w$ é o peso do desempenho preditivo e a menor nota é
+a melhor. O modelo de fundação tem a menor nota enquanto $w > 2/3$;
+abaixo disso, o GBDT passa à frente. Neste exemplo inventado, a
+recomendação vira com um terço do peso na latência. O E2 mede onde fica
+essa virada nos dados.
+
+Formalmente, cada par de modelo e conjunto recebe o escore
+\begin{equation}
+S \;=\; w \cdot r_{\text{desemp}} \;+\; (1-w) \cdot r_{\text{lat}},
+\label{eq:score-ponderado}
+\end{equation}
+em que $r_{\text{desemp}}$ é a posição do modelo na métrica principal do
+conjunto e $r_{\text{lat}}$ a sua posição na latência de inferência,
+ambas normalizadas para o intervalo de 0 a 1, com 0 para o melhor
+modelo do conjunto. O peso $w$ varre de 1,0 (só o desempenho preditivo
+importa) a 0,0 (só a latência importa), em passos de 0,1. Para cada
+$w$, o \emph{regret} de cada política fixa é calculado como na
+Equação~\ref{eq:fund-regret}, com o escore $S$ no lugar da métrica
+principal; é esse o \emph{regret} ponderado por posições.
+
+A normalização por posições é deliberada: as latências diferem em
+quatro a cinco ordens de grandeza, e uma escala cardinal seria dominada
+por elas. Em troca, as posições ignoram se o modelo mais lento é duas
+vezes ou cem mil vezes mais lento. A faixa de virada relatada abaixo é,
+portanto, uma afirmação sobre posições, e não sobre microssegundos. A
+latência entra por um \emph{proxy}: a medição padronizada no
+\texttt{adult}, a única disponível para os 14 modelos sob protocolo
+idêntico. Como a latência dos modelos de fundação cresce com o tamanho
+do contexto, o \emph{proxy} superestima essa latência nos conjuntos
+pequenos e a subestima nos grandes.
+
+A hipótese registrada, H-W1, diz que existe $w^{*} < 1$ a partir do qual
+``sempre GBDT'' tem \emph{regret} mediano menor que ``sempre
+fundação''. A existência de uma virada era quase certa: com todo o peso
+na latência, o modelo de fundação está entre os mais lentos e o XGBoost
+é o mais rápido, e as curvas tinham de se cruzar. O que o E2 informa é
+\emph{onde} o cruzamento ocorre, e para essa posição nenhum valor foi
+registrado de antemão. O desenho (grade de pesos, políticas e métrica)
+foi escrito em 05/10, antes da leitura do resultado
+(Tabela~\ref{tab:met-registro}). É, portanto, uma \emph{análise registrada}, e não um
+pré-registro. Há um agravante, que o texto declara: as latências dos 14
+modelos no \texttt{adult} já estavam medidas desde 19/07, de modo que o
+desenho foi escrito com os dados de entrada disponíveis, embora o
+\emph{regret} ponderado ainda não tivesse sido calculado.
+
+\subsection{Resultados: o ponto de inversão}
+\label{sec:e2-resultados}
+
+\textbf{Resposta. A H-W1 se cumpre, e a virada é cedo}
+(Figura~\ref{fig:lodo-weighted}). Pela mediana, ``sempre fundação'' só
+tem o menor \emph{regret} com $w \geq 0{,}9$. Em $w = 0{,}8$, ela já
+perde para ``sempre redes'' (0,035) e para ``sempre GBDT'' (0,067),
+contra 0,096 dela. Pela mediana, a recomendação vira, portanto, com 10\%
+a 20\% do peso na latência, na normalização por posições. A família que
+passa à frente primeiro é a das redes, e não a dos GBDTs; em
+$w = 0{,}7$, as duas quase empatam (0,000 e 0,007), e a partir de
+$w \leq 0{,}6$ ``sempre GBDT'' tem \emph{regret} mediano zero,
+espelhando no extremo oposto o que a família de fundação faz em
+$w = 1$. Em $w = 0$, o \emph{regret} mediano de ``sempre fundação''
+chega a 0,846.
+
+A manchete usa a mediana porque a H-W1 foi registrada sobre o
+\emph{regret} mediano. Pela média, a virada vem um passo depois, com
+20\% a 30\% do peso na latência: em $w = 0{,}8$, ``sempre fundação''
+ainda é a melhor (0,119, contra 0,143 do GBDT e 0,146 das redes), e só
+perde em $w = 0{,}7$ (0,243, contra 0,105 do GBDT). Em $w = 1$, o
+\emph{regret} é calculado sobre o escore normalizado por posições, e
+por isso esse ponto não reproduz as medianas da
+Tabela~\ref{tab:regret-lodo}, calculadas na escala da métrica.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/lodo_weighted_regret_pt_dissertacao.pdf}
+\caption[\emph{Regret} ponderado por política]{\emph{Regret}
+multicritério ponderado das três políticas fixas e da árvore sob LODO,
+em função do peso $w$ do desempenho preditivo
+(Equação~\ref{eq:score-ponderado}; E2, estudo com 14 modelos). À
+esquerda, a mediana sobre os conjuntos; à direita, a média. Menor é
+melhor. A curva de ``sempre fundação'' é a melhor à direita e a pior à
+esquerda, e cruza as outras entre $w = 0{,}9$ e $w = 0{,}8$ pela mediana
+(entre 0,8 e 0,7 pela média). No painel da mediana, a curva da árvore
+coincide com a de ``sempre fundação'', exceto entre $w = 0{,}2$ e $0{,}3$, e
+fica quase toda escondida atrás dela. Fonte: elaboração própria.}
+\label{fig:lodo-weighted}
+\end{figure}
+
+Duas dependências qualificam a faixa. A primeira é o \emph{proxy} de
+latência. Com as posições de latência medidas no \texttt{credit\_g} (mil
+linhas) e no \texttt{cardiovascular\_disease} (70 mil) no lugar do
+\texttt{adult}, a virada é idêntica: ``sempre fundação'' só é a melhor
+com $w \geq 0{,}9$. Só a zona em que ``sempre GBDT'' tem mediana zero se
+desloca 0,1 para cada lado ($w \leq 0{,}7$ com o \emph{proxy} do conjunto
+pequeno; $w \leq 0{,}5$ com o do grande). O deslocamento acompanha as
+posições intermediárias das redes, e não a dependência de contexto dos
+modelos de fundação: nas posições, eles quase não se movem, porque o
+TabFM é o mais lento e o TabPFN um dos três mais lentos com qualquer
+\emph{proxy}. O viés que o registro atribuía ao \emph{proxy}, a
+dependência de contexto, não move a faixa.
+
+A segunda é a normalização. Uma análise \emph{post hoc} troca as
+posições por uma normalização mínimo-máximo por conjunto, com a latência
+em escala logarítmica ou linear. Numa grade fina de 0,01, pela mediana,
+``modelo de fundação primeiro'' deixa de ser a melhor política com 17\%
+do peso na latência pelas posições, 21\% na versão logarítmica e 31\% na
+linear; pela média, com 21\%, 25\% e 35\%. A leitura vale nas três: uma
+parcela minoritária do peso na latência basta para virar a
+recomendação, e a normalização por posições, a adotada no desenho, é a
+que vira mais cedo.
+
+\textbf{Decisão.} Como um peso minoritário na latência já tira do
+modelo de fundação a recomendação, a latência é a primeira pergunta do
+fluxograma.
+
+%% ----------------------------------------------------------------------------
+\section{O \emph{framework} resultante: decisão por restrições}
+\label{sec:arcabouco-resultante}
+
+\textbf{Pergunta.} Se a família vencedora não se prevê e a melhor
+regra fixa depende do peso da latência, o que resta para decidir antes
+de treinar?
+
+\textbf{Resposta.} Restam \textbf{restrições verificáveis antes do
+treino}, e não previsões de desempenho preditivo. A
+Figura~\ref{fig:flowchart-14} dá o fluxograma do estudo com 14 modelos.
+As suas quatro perguntas são feitas em ordem, antes de treinar qualquer
+modelo, e uma resposta ``sim'' indica a família que a restrição ainda
+admite.
+\begin{enumerate}
+  \item \textbf{Latência e custo de inferência.} Se as previsões precisam
+    sair em microssegundos por linha, a família de fundação fica de fora
+    na forma nativa, que custa de quatro a cinco ordens de grandeza a mais
+    para servir no conjunto de referência, e a recomendação vira com 10\% a 20\% do peso na latência
+    (pela mediana, nas posições). O aluno destilado do
+    Capítulo~\ref{chap:destilacao} serve a cerca de $10^2$~\us/linha e
+    só cabe em orçamentos dessa ordem.
+  \item \textbf{Limites de arquitetura.} Mais de 10 classes é uma
+    exclusão estrutural objetiva (o limite do TabFM e do TabPFN-2.5, que
+    o \texttt{helena}, com 100, excede). Passar do limite de contexto em
+    linhas não exclui: o modelo de fundação roda então com contexto
+    subamostrado, como neste \emph{benchmark}.
+  \item \textbf{Explicações auditáveis.} Quando a regulação do domínio
+    exige modelos explicáveis por atribuição, a recomendação são os
+    GBDTs, cujas explicações por atribuição são aceitas com frequência
+    na prática regulada. Essa nota é um juízo qualitativo, declarado, e
+    não uma medição. Um \emph{ensemble} de árvores não é intrinsecamente
+    interpretável, e domínios que exigem interpretabilidade intrínseca
+    devem olhar para árvores rasas ou modelos aditivos, fora deste
+    \emph{benchmark}. Um aluno destilado não herda essa aceitação,
+    porque os seus alvos vêm de um professor opaco.
+  \item \textbf{Nenhuma restrição ativa.} Modelo de fundação primeiro,
+    como recomendação executável e não como a linha de oráculo da
+    Tabela~\ref{tab:regret-lodo}, com o TabPFN \citep{hollmann2025} como
+    opção madura e o TabFM \citep{tabfm2026} como fronteira (fixado na
+    versão v1.0.1). Antes de adotá-lo, compara-se com um GBDT ajustado,
+    porque o pior caso medido é o último lugar num conjunto. Os dois
+    modelos de fundação têm licenças não comerciais
+    (Tabela~\ref{tab:fund-fichas}).
+\end{enumerate}
+Com mais de uma restrição ativa, o conjunto admissível é a interseção das
+respostas: mais de 10 classes \emph{e} explicações auditáveis deixam os
+GBDTs.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/decision_flowchart_14_pt_dissertacao.pdf}
+\caption[Fluxograma de decisão]{Fluxograma de decisão do estudo com 14
+modelos: cada caixa de decisão é uma restrição verificável antes do
+treino. Fonte: elaboração própria.}
+\label{fig:flowchart-14}
+\end{figure}
+
+\textbf{Decisão.} O fluxograma é uma síntese, e não uma política
+avaliada: reúne o que os três estudos mostram e duas restrições de
+admissibilidade (limites de arquitetura e explicações auditáveis) que
+nenhum deles mede. A ordem das perguntas segue os resultados medidos,
+com a latência primeiro por causa do E2, e não foi testada contra outra
+ordem. O obstáculo que resta entre o praticante e a recomendação de
+menor \emph{regret} é a latência de inferência. O
+Capítulo~\ref{chap:destilacao} mede uma rota em direção a esse
+orçamento: destilar a distribuição preditiva de outro professor, o
+TabPFN-2.5, na regressão, com um aluno que serve a cerca de cem
+microssegundos por linha. É um resultado positivo delimitado a esse
+enquadramento, e não a remoção geral do obstáculo.
+
+%% ----------------------------------------------------------------------------
+\section{Limitações e síntese}
+\label{sec:limitacoes-framework}
+
+Com 18 conjuntos, uma validação estatística fina do próprio
+\emph{framework} está fora de alcance. O LODO é a ferramenta honesta
+nessa escala, e por isso a resposta sobre o roteador é enunciada como
+não aprendível, e não como impossível. O \emph{regret} original é
+calculado na métrica principal, e o E2 pondera só dois critérios
+(desempenho preditivo e latência) de uma utilidade que pode incluir
+custo de treino, robustez e interpretabilidade. A faixa de virada
+depende da normalização do escore (17\% pelas posições, 21\% na
+logarítmica e 31\% na linear, pela mediana na grade fina). As posições
+de latência vêm de um conjunto de referência medido numa única máquina,
+com a sensibilidade a dois outros conjuntos medida acima. Na matriz
+multicritério, a robustez discrimina pouco e a interpretabilidade não é
+medida. Por fim, o \emph{framework} é datado: a diferença entre as
+colunas de 11 e de 14 modelos da Tabela~\ref{tab:regret-lodo} é a
+própria demonstração.
+
+A resposta à QP2 tem três partes. \textbf{Medido sob LODO:} nos 18
+conjuntos, as meta-características não preveem a família vencedora
+(0,11 contra 0,44 com 11 modelos; 0,72 contra 0,78 com 14), e por isso
+a regra fixa é a escolha mais segura. \textbf{Descrito nos mesmos
+conjuntos:} entre as políticas fixas, o teto da família de fundação tem
+o menor \emph{regret} na métrica principal (mediana de 0,000 com 14
+modelos), e a política executável ``sempre TabFM'' preserva essa
+mediana zero, com média de 0,080 e pior caso de 1,000.
+\textbf{Pelo critério registrado do E2 (descritivo, nos mesmos
+conjuntos):} a H-W1 se cumpre, e quando a decisão pondera desempenho
+preditivo contra latência a recomendação vira com 10\% a 20\% do peso
+na latência, pela mediana e nas posições. O que os dados sustentam é um
+fluxograma de quatro restrições verificáveis antes do treino, com a
+latência em primeiro lugar; ele é uma síntese dos três estudos, e não
+uma política avaliada.

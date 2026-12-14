@@ -1,0 +1,35 @@
+%% Abstract (NBR 6028). Tradução fiel do resumo de 13/12/2026: mesmas
+%% frases e mesmos números.
+For a decade, model selection for tabular data relied on the maxim that
+gradient boosting always wins. Tabular foundation models, pre-trained
+networks that make predictions without training on the task, have cast
+doubt on that maxim, with evidence coming mostly from their own authors.
+This dissertation produces evidence under a single protocol and turns it
+into a selection procedure. A multi-criteria benchmark evaluates 14
+models from three families (gradient boosting, deep networks, and
+foundation models) on 18 public datasets, with a test partition set
+aside before any choice and with training, tuning, and latency costs
+measured. On these results, a decision framework is evaluated, and the
+distillation of the distribution predicted by TabPFN into
+gradient-boosting students is studied on 20 regression datasets, under
+registered hypotheses. Among the 11 models that predate the 2026
+generation, the top of binary classification is a statistical tie. With
+the 2026 generation, the untuned TabFM has the best mean rank in all
+three tasks and is the best model on 13 of the 17 datasets where it
+runs; the advantage, however, is small, the tests do not confirm it as a
+statistical separation, and it costs about five orders of magnitude more
+latency than XGBoost on the reference dataset. For the decision, a
+router learned from dataset characteristics is less accurate than the
+trivial rule, and the ``foundation model first'' policy stops being the
+recommendation once a minority share of the decision weight shifts to
+latency. In distillation, the student that imitates the teacher's means
+beats the control on only 4 of 20 datasets; the one that imitates the
+whole distribution beats it on 16 of 20, a statistically significant
+result, with a modest median gain of 1.4\% to 2.8\%. In the regime
+studied, model choice should start from the application's constraints
+(latency, architectural limits, and auditable explanations), not from a
+universal winner.
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} tabular data; foundation models;
+benchmarking; knowledge distillation; distributional regression.

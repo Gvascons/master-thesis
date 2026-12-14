@@ -1,0 +1,148 @@
+%% =========================================================================
+%% Dissertação de mestrado (PPGCC, CIn/UFPE), versão em português.
+%% Classe risethesis e visual do TCC de 2023 do autor (capítulos com número
+%% grande, Times 12pt, espaçamento 1,5). Compilador: pdfLaTeX (Overleaf).
+%% Conteúdo de origem: dissertacao-en-short, reescrito em português.
+%% =========================================================================
+\documentclass[pt,twoside,onehalfspacing,msc]{risethesis}
+
+\usepackage[brazilian]{babel}
+\usepackage{colortbl}
+\usepackage[table]{xcolor}
+\usepackage{microtype}
+\usepackage{multirow}
+\usepackage{rotating}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{lscape}
+
+% Legendas como no TCC
+\captionsetup[table]{position=top,justification=centering,width=.85\textwidth,labelfont=bf,font=small}
+\captionsetup[figure]{position=bottom,justification=centering,width=.85\textwidth,labelfont=bf,font=small}
+
+\usepackage[linkcolor=black,
+            citecolor=blue,
+            urlcolor=black,
+            colorlinks,
+            pdfpagelabels,
+            pdftitle={Modelos de Fundação para Dados Tabulares},
+            pdfauthor={João Gabriel de Araújo Vasconcelos}]{hyperref}
+
+% Estilo plain da classe: o número da página saía 3 vezes sobreposto
+% (\fancyhead sem seletor); aqui, uma vez, à direita (correção já usada
+% nas versões curta e longa).
+\fancypagestyle{plain}{%
+  \fancyhead{}\fancyfoot{}%
+  \fancyhead[R]{\rule{0cm}{4mm}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+\expandafter\def\expandafter\UrlNoBreaks\expandafter{\UrlNoBreaks\do\:}
+
+% Macros do texto
+% Seção ainda sem corpo: linha vazia que permite quebrar a página entre
+% títulos consecutivos (remover ao escrever a seção).
+\newcommand{\aescrever}{\leavevmode\par}
+\newcommand{\us}{\textmu s}
+% Marca de texto provisório (resumo e abstract)
+\newcommand{\reescrevernofim}{\noindent\textbf{[REESCREVER NO FIM]}\par\medskip}
+
+\address{RECIFE}
+\universitypt{Universidade Federal de Pernambuco}
+\universityen{Federal University of Pernambuco}
+\departmentpt{Centro de Informática}
+\departmenten{Center for Informatics}
+\programpt{Pós-Graduação em Ciência da Computação}
+\programen{Graduate Program in Computer Science}
+\majorfieldpt{Ciência da Computação}
+\majorfielden{Computer Science}
+
+\title{Modelos de Fundação para Dados Tabulares: Benchmark Multicritério,
+Framework de Decisão e Destilação Distribucional}
+
+\date{2026}
+\author{João Gabriel de Araújo Vasconcelos}
+\adviser{Germano Crispim Vasconcelos}
+
+% Folha de aprovação (na ordem de impressão)
+\membrobanca{Prof. Filipe Carlos de Albuquerque Calegário}{Centro de Informática/UFPE}
+\membrobanca{[Membro externo a definir]}{[Instituição]}
+\membrobanca{Prof. Germano Crispim Vasconcelos}{Centro de Informática/UFPE}
+
+% Ficha catalográfica (RASCUNHO; a definitiva vem da biblioteca)
+\fichasobrenome{Vasconcelos, João Gabriel de Araújo}
+\fichaassuntos{1. Dados tabulares. 2. Modelos de fundação. 3. Destilação
+  de conhecimento. 4. Aprendizado de máquina. I. Vasconcelos, Germano
+  Crispim (orientador). II. Título.}
+\fichacdd{XXX}
+
+% Edição por capítulo no plano gratuito (compila só o listado):
+% \includeonly{chapters/cap1-introducao}
+
+\begin{document}
+
+\frontmatter
+
+% Âncoras de página desligadas na capa (a folha de rosto zera o contador
+% e duplicaria a âncora page.1 do hyperref).
+\hypersetup{pageanchor=false}
+\frontpage
+\presentationpage
+\hypersetup{pageanchor=true}
+
+\begin{fichacatalografica}
+	\FakeFichaCatalografica
+%   \includepdf{ficha.pdf} % ficha definitiva da biblioteca (pacote pdfpages)
+\end{fichacatalografica}
+
+\banca
+
+\input{pretext/dedicatoria}
+
+\acknowledgements
+\input{pretext/agradecimentos}
+
+\input{pretext/epigrafe}
+
+\resumo
+\input{pretext/resumo}
+
+\abstract
+\input{pretext/abstract}
+
+% Declaração de uso de IA: decisão do autor; o arquivo está todo comentado.
+% \input{pretext/declaracao-ia}
+
+% Listas de figuras e de tabelas: descomentar quando o primeiro capítulo
+% com figura/tabela entrar (vazias, gerariam páginas sem conteúdo).
+% \listoffigures
+% \listoftables
+
+\input{pretext/acronimos}
+
+\tableofcontents
+
+\mainmatter
+
+\include{chapters/cap1-introducao}
+\include{chapters/cap2-fundamentacao}
+\include{chapters/cap3-metodologia}
+\include{chapters/cap4-benchmark}
+\include{chapters/cap5-framework}
+\include{chapters/cap6-destilacao}
+\include{chapters/cap7-conclusao}
+
+% Referências: só as obras citadas no texto.
+\begin{references}
+  \bibliography{references}
+\end{references}
+
+% Glossário (pós-textual, NBR 14724: referências, glossário, apêndice)
+\input{postext/glossario}
+
+% Apêndice único: sem a página divisória "Apêndice" da classe.
+\appendixmatter\clearpage\appendix
+\include{appendix/apendice-a}
+
+\end{document}

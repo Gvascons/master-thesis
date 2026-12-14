@@ -1,0 +1,1506 @@
+%% ============================================================================
+%% CAPÍTULO 2: FUNDAMENTAÇÃO TEÓRICA E TRABALHOS RELACIONADOS
+%% Números com origem nos artefatos versionados do repositório (results/).
+%% ============================================================================
+% Quebra manual no título do corpo (sem ela a classe hifeniza "relacio-nados").
+\chapter[Fundamentação teórica e trabalhos relacionados]{Fundamentação teórica e\\ trabalhos relacionados}
+\label{chap:fundamentacao}
+
+Este capítulo define o vocabulário usado no restante da dissertação e
+depois situa o trabalho na literatura. A primeira parte segue a ordem em
+que os conceitos são necessários: o que é um dado tabular e como se mede
+um modelo sobre ele (Seção~\ref{sec:fund-tabular}); como se decide se uma
+diferença medida entre modelos merece crédito
+(Seção~\ref{sec:fund-estatistica}); quais famílias de modelos competem e
+por que os modelos de fundação custam caro na hora de prever
+(Seção~\ref{sec:fund-modelos}); como se avalia uma previsão que devolve
+uma distribuição em vez de um número (Seção~\ref{sec:fund-distribucional});
+como um modelo rápido aprende a imitar um modelo caro
+(Seção~\ref{sec:fund-destilacao}); e como se escolhe um modelo para um
+conjunto de dados novo (Seção~\ref{sec:fund-selecao}). A segunda parte
+percorre a literatura (Seção~\ref{sec:related}) e fecha com um mapa das
+lacunas (Seção~\ref{sec:rel-sintese}).
+
+%% ----------------------------------------------------------------------------
+\section{Aprendizado em dados tabulares e suas métricas}
+\label{sec:fund-tabular}
+
+Um \emph{conjunto de dados tabular} é uma tabela em que cada linha é uma
+observação e cada coluna é um atributo, no formato de um cadastro de
+clientes, de um prontuário ou de um extrato bancário. A
+Tabela~\ref{tab:fund-adult} mostra o formato com linhas fictícias no
+estilo do conjunto \texttt{adult}, um clássico da área, em que se deseja
+prever, a partir de atributos de um censo, se a renda anual de uma pessoa
+passa de 50 mil dólares \citep{kohavi1996}.
+
+\begin{table}[htb]
+\centering
+\caption[Fragmento ilustrativo de um conjunto tabular]{Fragmento
+ilustrativo de um conjunto tabular no estilo do \texttt{adult}, com
+linhas fictícias. Fonte: elaboração própria.}
+\label{tab:fund-adult}
+\small
+\begin{tabular}{rllrc}
+\toprule
+idade & escolaridade & ocupação & horas/semana & renda $>$ 50 mil? \\
+\midrule
+39 & superior      & gerência     & 45 & sim \\
+23 & ensino médio  & serviços     & 40 & não \\
+51 & pós-graduação & especialista & 50 & sim \\
+34 & ensino médio  & ?            & 38 & não \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O fragmento já exibe o que torna o formato difícil. A \texttt{idade} e as
+\texttt{horas/semana} são números em escalas diferentes; a
+\texttt{escolaridade} é uma categoria com ordem natural; a
+\texttt{ocupação} é uma categoria sem ordem nem distância entre valores,
+com um número arbitrário de valores possíveis; e o ``?'' é um valor
+ausente, cuja ausência pode ela própria carregar informação. Uma mesma
+tabela mistura, portanto, números, contagens, categorias e lacunas, e
+cada coluna tem um significado próprio: trocar duas colunas de lugar não
+altera o problema. Imagens e textos têm estruturas que uma arquitetura
+pode explorar por construção (pixels vizinhos se parecem; palavras vêm em
+sequência). Tabelas não oferecem nenhuma estrutura desse tipo. Essa
+ausência é uma das razões apontadas pela literatura para o fato de que,
+por mais de uma década, o estado da arte em tabelas pertenceu aos
+comitês de árvores de decisão; a Seção~\ref{sec:rel-benchmarks}
+apresenta as três propriedades examinadas por \citet{grinsztajn2022}.
+Esta dissertação registra essa explicação, sem testar os mecanismos por
+trás dela.
+Se o fato ainda vale com os modelos de 2026 é uma das coisas que o
+Capítulo~\ref{chap:benchmark} mede.
+
+\textbf{Aprender e avaliar.} Dado um conjunto de treino
+$D = \{(\mathbf{x}_i, y_i)\}_{i=1}^{n}$, em que $\mathbf{x}_i$ são os
+atributos da linha $i$ e $y_i$ é o seu alvo, o objetivo é obter uma
+função que preveja bem o alvo de linhas \emph{novas}. Um modelo flexível
+o bastante pode zerar o erro no próprio treino memorizando $D$, sem
+acertar nada fora dele; esse fenômeno se chama \emph{sobreajuste}. Por
+isso toda avaliação honesta mede o desempenho em dados que nem o modelo
+nem o processo de escolha do modelo viram. As escolhas feitas antes do
+treino, como a profundidade de uma árvore ou a taxa de aprendizado de uma
+rede, chamam-se \emph{hiperparâmetros}, e escolhê-las é o \emph{ajuste}.
+O ajuste compara configurações num conjunto de \emph{validação}; a
+medição final usa um conjunto de \emph{teste} que nenhuma etapa de
+escolha tocou. Neste estudo, 20\% de cada conjunto de dados são separados
+antes de tudo como teste (o \emph{hold-out}), e os 80\% restantes formam
+o \emph{pool} de desenvolvimento, onde acontecem o ajuste e o treino
+(Capítulo~\ref{chap:metodologia}). Separar o teste dessa forma elimina o
+vazamento da escolha para a medição; não elimina a variação que viria de
+sortear outra partição, que continua presente e está declarada no
+Capítulo~\ref{chap:metodologia}.
+
+\textbf{Três tarefas.} O trabalho considera a \emph{classificação
+binária} (prever uma de duas classes, como no \texttt{adult}), a
+\emph{classificação multiclasse} (prever uma entre $K$ classes) e a
+\emph{regressão} (prever um valor numérico). A regressão admite duas
+leituras. Na leitura \emph{pontual}, o modelo devolve um único número,
+uma estimativa da média do alvo para aquela linha. Na leitura
+\emph{distribucional}, devolve uma distribuição inteira de valores
+possíveis, da qual se exige que seja calibrada
+(Seção~\ref{sec:fund-distribucional}). A distinção é o eixo da
+contribuição do Capítulo~\ref{chap:destilacao}.
+
+\textbf{Medir um classificador.} Num problema binário, chama-se
+\emph{positiva} a classe de interesse (no \texttt{adult}, renda acima de
+50 mil dólares). Confrontada com o rótulo verdadeiro, cada previsão cai
+em uma de quatro células: verdadeiro positivo (VP), falso positivo (FP),
+falso negativo (FN) e verdadeiro negativo (VN). A tabela dessas contagens
+é a \emph{matriz de confusão}. A razão mais imediata entre as células é a
+\emph{acurácia de classificação}, $(\mathrm{VP}+\mathrm{VN})/n$, a fração
+de acertos. Ela ignora como os erros se distribuem entre as classes, e
+isso a torna enganosa quando uma classe é rara. No conjunto
+\texttt{amazon\_employee} deste estudo, apenas 5,8\% dos pedidos de
+acesso são negados. O XGBoost atinge 94,3\% de acurácia de classificação
+no \emph{hold-out} e detecta somente 3,2\% dos pedidos que deveriam ser
+negados. Uma objeção natural é que 94,3\% parece um bom resultado. A
+resposta é que um classificador que aprovasse todos os pedidos, sem olhar
+nenhum atributo, teria 94,2\%: com essa proporção entre as classes, a
+acurácia de classificação mede sobretudo a proporção, e não o modelo.
+
+As métricas que enxergam essa assimetria olham cada classe em separado. O
+\emph{recall}, $\mathrm{VP}/(\mathrm{VP}+\mathrm{FN})$, é a fração dos
+positivos existentes que o modelo encontrou. A \emph{precisão},
+$\mathrm{VP}/(\mathrm{VP}+\mathrm{FP})$, é a fração dos alarmes que eram
+verdadeiros. O \emph{F1} é a média harmônica das duas, útil como resumo e
+pouco útil como diagnóstico, porque esconde qual das duas falhou. Todas
+dependem de um \emph{limiar}: os classificadores deste trabalho devolvem
+uma probabilidade estimada $\hat p(\mathbf{x})$ de a linha ser positiva,
+e a matriz de confusão só existe depois de escolhido o corte que converte
+essa probabilidade em decisão. No \texttt{adult}, baixar o corte de 0,5
+para 0,25 eleva o recall do XGBoost de 0,648 para 0,860 e mais que
+triplica a taxa de falsos positivos, de 0,052 para 0,171
+(Figura~\ref{fig:roc-adult}b). Os dois pontos são modos de operar o
+mesmo modelo, e qual deles convém depende do custo de cada tipo de erro,
+que pertence à aplicação, não ao modelo.
+
+% Origem dos números do adult (0,648/0,860; 0,052/0,171; AUC 0,930):
+% scripts/fig_metricas_clf_diss.py sobre
+% results/complementarity/preds_xgboost_adult.parquet (análise E7);
+% recalculados em 11/12/2026.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/metricas_clf_diss.pdf}
+\caption[Curva ROC e escolha do limiar]{Curva ROC do XGBoost no
+\emph{hold-out} do \texttt{adult} (a) e precisão e recall em função do
+limiar (b). Fonte: elaboração própria.}
+\label{fig:roc-adult}
+\end{figure}
+
+A \emph{curva ROC} contorna a escolha do limiar varrendo todos de uma
+vez: para cada corte, marca a taxa de verdadeiros positivos (o recall)
+contra a taxa de falsos positivos (Figura~\ref{fig:roc-adult}a). A área
+sob essa curva, a \emph{ROC-AUC} (ou simplesmente AUC), tem uma leitura
+exata: é a probabilidade de um positivo sorteado ao acaso receber
+probabilidade estimada maior que um negativo sorteado ao acaso
+\citep{hanley1982}. Um modelo que sorteia as respostas tem AUC de 0,5; um
+modelo perfeito, de 1. Como não depende de limiar nem da proporção entre
+as classes, a AUC compara modelos, e não modos de operar um modelo
+\citep{fawcett2006}. Ela mede apenas a ordem das probabilidades, não o
+seu valor. A grandeza que cobra também o valor é a \emph{log-loss},
+$-\frac{1}{n}\sum_i \log \hat p_i(y_i)$, a média do logaritmo da
+probabilidade atribuída à classe verdadeira, com sinal trocado. Ela é uma
+\emph{regra de pontuação própria}: o seu valor esperado é mínimo quando o
+modelo informa a probabilidade verdadeira, de modo que pune tanto o erro
+quanto a confiança mal ajustada \citep{gneiting2007}. Na regressão, o
+\emph{RMSE}, $\sqrt{\tfrac{1}{n}\sum_i (y_i - \hat y_i)^2}$, mede o erro
+de uma previsão pontual na unidade do alvo e pune mais que
+proporcionalmente os erros grandes.
+
+Cada tarefa tem uma métrica principal, livre de limiar, que ordena os
+modelos; as demais são relatadas sem ordenar nada
+(Tabela~\ref{tab:fund-metricas}). Neste texto, \emph{desempenho
+preditivo} é o resultado de um modelo na métrica principal da sua
+tarefa, e as conclusões entre conjuntos de dados nunca comparam valores
+de métricas diferentes, apenas posições dentro de cada conjunto
+(Seção~\ref{sec:fund-est-postos}).
+
+\begin{table}[htbp]
+\centering
+\caption[Métricas por tarefa]{Métricas por tarefa. A principal ordena
+os modelos; as secundárias são relatadas sem ordenar. Fonte: elaboração
+própria, a partir do protocolo do Capítulo~\ref{chap:metodologia}.}
+\label{tab:fund-metricas}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}}
+\toprule
+\textbf{Tarefa} & \textbf{Principal} & \textbf{O que a principal mede} & \textbf{Secundárias} \\
+\midrule
+Binária & ROC-AUC (maior é melhor) & Chance de um positivo receber probabilidade maior que um negativo & KS, log-loss, F1, acurácia de classificação \\
+\addlinespace
+Multiclasse & log-loss (menor é melhor) & Probabilidade atribuída à classe verdadeira, em escala logarítmica & F1 macro e ponderado, AUC um-contra-todos, acurácia de classificação \\
+\addlinespace
+Regressão & RMSE (menor é melhor) & Erro típico da previsão pontual, na unidade do alvo & MAE, $R^2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Três secundárias pedem uma linha. O \emph{KS} é a maior distância entre
+as distribuições acumuladas das probabilidades estimadas para as duas
+classes, usual na
+prática de crédito. O \emph{MAE} é a média do erro absoluto, menos
+sensível a erros grandes que o RMSE. O $R^2$ é a fração da variância do
+alvo que o modelo explica. A análise por instância do
+Capítulo~\ref{chap:benchmark} usa ainda, no limiar padrão de 0,5 e
+apenas para três modelos, o recall da classe minoritária e a acurácia
+balanceada (a média entre o recall das duas classes); o limiar 0,5 não
+foi otimizado, e por isso essas métricas não entram em nenhuma
+ordenação. A calibração das probabilidades dos classificadores não foi
+medida neste estudo; a calibração só é medida nos modelos de quantis do
+Capítulo~\ref{chap:destilacao}.
+
+\textbf{Custo.} Além do desempenho preditivo, o estudo mede três
+custos, todos em tempo de relógio numa máquina declarada: o
+\emph{treino} (ajustar o modelo final com os hiperparâmetros já
+escolhidos), o \emph{ajuste} (a busca de hiperparâmetros) e a
+\emph{latência de inferência} (o tempo para prever uma linha, medido em
+lotes e dividido pelo número de linhas). Cada modelo roda no dispositivo
+para o qual foi feito, a placa de vídeo ou o processador, na mesma
+máquina. Energia e dinheiro não foram medidos
+(Capítulo~\ref{chap:metodologia}).
+
+%% ----------------------------------------------------------------------------
+\section{Inferência estatística para comparar modelos}
+\label{sec:fund-estatistica}
+
+Medir dois modelos em dez conjuntos de dados produz dez diferenças, e a
+pergunta é se elas indicam uma diferença real ou poderiam ter surgido por
+acaso. Esta seção define as ferramentas usadas para responder, na ordem
+em que dependem umas das outras: valor-p, colocação média, testes,
+incerteza dentro de um conjunto e limite de equivalência. Em toda a seção, a \emph{unidade de
+análise} é o conjunto de dados: cada conjunto contribui com um número por
+modelo. As dobras de validação de um mesmo conjunto compartilham a maior
+parte das linhas, e tratá-las como observações independentes inflaria
+artificialmente o tamanho da amostra, um erro conhecido como
+\emph{pseudorreplicação}.
+
+\subsection{Valor-p, significância e tamanho de efeito}
+\label{sec:fund-est-pvalor}
+
+Num exemplo hipotético, uma moeda é lançada 20 vezes e dá 16 caras. Para
+saber se a moeda é viciada, parte-se da suposição contrária, chamada
+\emph{hipótese nula}: a moeda é honesta. Se ela é honesta, cada uma das
+$2^{20} = 1.048.576$ sequências possíveis de caras e coroas tem a mesma
+chance, e a probabilidade de um resultado vira uma contagem de
+sequências. Há $\binom{20}{16} = 4.845$ maneiras de escolher quais 16
+dos 20 lançamentos deram cara; do mesmo modo, há 1.140 sequências com 17
+caras, 190 com 18, 20 com 19 e uma com 20, num total de 6.196. A chance
+de obter 16 caras ou mais é, portanto, $6.196 / 1.048.576 \approx
+0{,}006$. Esse número é o
+\emph{valor-p}: a probabilidade de um resultado tão extremo quanto o
+observado, ou mais, se a hipótese nula fosse verdadeira. Um valor-p
+pequeno indica que os dados são pouco compatíveis com a hipótese nula.
+Ele não é a probabilidade de a hipótese nula ser verdadeira, nem a
+probabilidade de o efeito ser real: um valor-p de 0,006 não significa
+99,4\% de chance de a moeda ser viciada \citep{wasserstein2016}.
+
+Para decidir, fixa-se antes um \emph{nível de significância} $\alpha$,
+aqui 0,05, e rejeita-se a hipótese nula quando o valor-p fica abaixo
+dele. Nesta dissertação, ``estatisticamente significativo'' fica
+reservado a uma rejeição nesse nível declarado, depois da correção para
+múltiplas comparações também declarada
+(Seção~\ref{sec:fund-est-testes}). A regra tem uma consequência que
+atravessa os Capítulos~\ref{chap:benchmark} a~\ref{chap:destilacao}:
+\emph{um resultado não significativo não mostra que os modelos são
+equivalentes}. Ele mostra apenas que os dados não bastaram para
+rejeitar a igualdade, o que pode acontecer porque a diferença é pequena
+ou porque há poucos conjuntos de dados para detectá-la; nas palavras de
+\citet[§2.1]{benavoli2017}, ``two methods that are not statistically
+significantly different are not necessarily equivalent''. Afirmar
+equivalência exige outra ferramenta, apresentada na
+Seção~\ref{sec:fund-est-rope}.
+
+O valor-p também não mede o tamanho da diferença: com dados suficientes,
+uma diferença irrelevante fica significativa, e com poucos dados uma
+diferença grande pode não ficar. Para medir o tamanho, usa-se um
+\emph{tamanho de efeito}. Aqui, o usado é o $d_z$ de Cohen para dados
+pareados, $d_z = \bar{d}/s_d$: a média das diferenças entre dois modelos
+nos conjuntos de dados, dividida pelo desvio-padrão dessas diferenças.
+Num exemplo hipotético, se um modelo supera outro por 0,002 de AUC em
+média e essa vantagem quase não varia de um conjunto para outro
+($s_d = 0{,}001$), então $d_z = 2$: a diferença é pequena na métrica, mas
+muito regular. Se outro par difere em média por 0,02, mas oscila entre
+conjuntos com $s_d = 0{,}05$, então $d_z = 0{,}4$: a diferença média é dez
+vezes maior, mas pouco confiável. O $d_z$ responde, portanto, o quanto
+uma diferença se repete, e não quanto ela vale em AUC; por isso, ao
+comparar o TabFM com o XGBoost, o Capítulo~\ref{chap:benchmark} relata
+os dois lado a lado.
+
+\subsection{Posições e colocação média}
+\label{sec:fund-est-postos}
+
+Uma AUC de 0,95 num conjunto fácil e uma de 0,75 num conjunto difícil
+não estão na mesma escala, e tirar a média das duas mistura dificuldade
+do conjunto com qualidade do modelo. A solução usual, sistematizada por
+\citet{demsar2006}, é trabalhar com \emph{posições}: em cada conjunto de
+dados, os $k$ modelos são ordenados do melhor (posição 1) ao pior
+(posição $k$), e empates recebem a média das posições que ocupariam. A
+\emph{colocação média} de um modelo é a média das suas posições sobre os
+conjuntos de dados. A Tabela~\ref{tab:fund-postos} mostra o cálculo num
+exemplo hipotético com três modelos e três conjuntos.
+
+\begin{table}[htbp]
+\centering
+\caption[Exemplo hipotético de colocação média]{Exemplo hipotético de
+colocação média: AUC de três modelos em três conjuntos de dados e,
+entre parênteses, a posição em cada conjunto. Fonte: elaboração
+própria.}
+\label{tab:fund-postos}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Modelo} & \textbf{Conjunto 1} & \textbf{Conjunto 2} & \textbf{Conjunto 3} & \textbf{Colocação média} \\
+\midrule
+A & 0,95 (1) & 0,76 (2) & 0,88 (1) & 1,33 \\
+B & 0,94 (2) & 0,77 (1) & 0,86 (3) & 2,00 \\
+C & 0,90 (3) & 0,75 (3) & 0,87 (2) & 2,67 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A posição descarta o tamanho das diferenças: no conjunto 1, o modelo A
+vence B por 0,01 e B vence C por 0,04, e as duas vitórias valem o mesmo
+uma posição. Em troca, conjuntos fáceis e difíceis passam a pesar igual,
+e nenhuma suposição sobre a distribuição das métricas é necessária. A
+colocação também é relativa ao grupo comparado: acrescentar modelos à
+comparação muda as posições de todos. Por isso o
+Capítulo~\ref{chap:benchmark} relata duas grades separadas, uma com os
+11 modelos do núcleo e outra com os 14 modelos da extensão.
+
+Sobre as posições, o estudo decompõe também a variação total, para saber
+se o que explica a colocação de um modelo é a sua família ou o modelo em
+si. A \emph{razão de correlação} $\eta^2 = SS_{\text{entre}} /
+SS_{\text{total}}$ é a fração da soma total dos quadrados das posições
+explicada por um fator. Aplicada em camadas, ela separa uma parte
+atribuível à família, uma ao modelo dentro da família e um resíduo. Com
+uma única medição por modelo e conjunto, o resíduo junta, sem
+possibilidade de separação, a interação entre modelo e conjunto de dados
+e o ruído. Uma parte grande da família diria que a família determina o
+desempenho; um resíduo grande diria que o vencedor muda de um conjunto
+para outro.
+
+\subsection{Testes sobre as posições}
+\label{sec:fund-est-testes}
+
+\textbf{Friedman.} O teste de \citet{friedman1937} pergunta se as
+diferenças entre as colocações médias $R_j$ de $k$ modelos em $N$
+conjuntos de dados podem ser explicadas pelo acaso. A hipótese nula é que
+todos os modelos são equivalentes e as colocações só diferem por acaso.
+Sob essa hipótese, a estatística
+\begin{equation}
+  \chi^2_F \;=\; \frac{12N}{k(k+1)}
+  \left[ \sum_{j=1}^{k} R_j^2 \;-\; \frac{k(k+1)^2}{4} \right]
+  \label{eq:friedman}
+\end{equation}
+segue aproximadamente uma distribuição qui-quadrado com $k-1$ graus de
+liberdade. Com poucos conjuntos, essa aproximação é conservadora, e o
+estudo relata também a correção de \citet{imandavenport1980},
+$F_F = (N-1)\chi^2_F / [N(k-1) - \chi^2_F]$, que segue uma distribuição
+$F$. O teste supõe apenas que os conjuntos sejam independentes e que os
+modelos possam ser ordenados dentro de cada um. Um Friedman significativo
+diz que \emph{alguma} diferença existe entre os modelos, sem dizer onde.
+
+\textbf{Nemenyi e diferença crítica.} Para saber quais pares diferem,
+o teste de \citet{nemenyi1963} declara dois modelos diferentes quando as
+suas colocações médias se afastam mais que a \emph{diferença crítica}
+\begin{equation}
+  \mathrm{DC} \;=\; q_\alpha \sqrt{\frac{k(k+1)}{6N}},
+  \label{eq:cd}
+\end{equation}
+em que $q_\alpha$ vem da distribuição da amplitude studentizada. O
+\emph{diagrama de diferença crítica} coloca cada modelo na sua
+colocação média e liga por uma barra os grupos cujas colocações distam
+menos que a DC. Estar sob a mesma barra significa não ser distinguível
+por este teste; não significa ser igual. A DC cresce com o número de
+modelos e diminui devagar com o número de conjuntos: com $N = 10$, ela
+vale 4,77 posições para $k = 11$ e 6,27 para $k = 14$
+(Figura~\ref{fig:fund-cd}). Barras largas são, portanto, a consequência
+esperada de muitos modelos e poucos conjuntos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/tikz-cap2-cd.pdf}
+\caption[A régua da diferença crítica]{A régua da diferença crítica do
+teste de Nemenyi com $N = 10$ conjuntos de dados. Os modelos A a E e as
+suas colocações são hipotéticos, e a barra DC corresponde a $k = 5$
+(1,93); com mais modelos, a régua cresce e mais
+modelos ficam sob a mesma barra. Fonte: elaboração própria.}
+\label{fig:fund-cd}
+\end{figure}
+
+\textbf{Wilcoxon e o piso do valor-p.} Para um par específico de
+modelos, o teste dos postos sinalizados de \citet{wilcoxon1945} usa
+mais informação que o Nemenyi: ordena as diferenças por conjunto pelo
+seu valor absoluto e soma as ordens das positivas. A hipótese nula é que
+a distribuição das diferenças é simétrica em torno de zero. O estudo
+prefere o Wilcoxon ao teste $t$ porque ele não supõe que as diferenças
+sigam uma distribuição normal. Com $N$ conjuntos, há um limite
+aritmético: o menor valor-p bilateral possível é $2/2^N$, atingido quando
+todas as diferenças têm o mesmo sinal. Com $N = 10$, o piso é cerca de
+0,002; com $N = 5$, é $2/32 = 0{,}0625$, e rejeitar a 0,05 é impossível
+antes de qualquer correção. O \emph{teste do sinal} \citep{conover1999}
+ignora os tamanhos e só conta quantas diferenças são positivas. A sua
+hipótese nula é que cada diferença tem a mesma chance de ser positiva ou
+negativa, e a contagem é comparada com uma Binomial$(N, 1/2)$, como no
+exemplo da moeda. Por não usar a escala das diferenças, ele serve quando as
+diferenças não são comparáveis entre conjuntos, como as retenções do
+Capítulo~\ref{chap:destilacao}.
+
+\textbf{Múltiplas comparações.} Cada teste a 0,05 tem 5\% de chance de
+um falso positivo; muitos testes juntos têm uma chance bem maior de ao
+menos um. O procedimento de \citet{holm1979} controla essa chance para a
+família de testes: ordena os $m$ valores-p do menor para o maior, compara
+o menor com $\alpha/m$, o seguinte com $\alpha/(m-1)$, e assim por
+diante, parando no primeiro que não passa. O tamanho da família depende
+do desenho. Comparar todos os pares de 14 modelos gera 91 testes;
+comparar um modelo escolhido como \emph{controle} contra os outros 13
+gera 13, e \citet[§3.2.2]{demsar2006} recomenda esse segundo desenho
+quando a pergunta é sobre um método específico. A diferença importa com
+poucos conjuntos. Com $N = 10$, o menor valor-p do Wilcoxon (cerca de
+0,002) fica acima do primeiro limiar de Holm com 91 testes
+($0{,}05/91 \approx 0{,}00055$), de modo que nenhum par poderia ser
+rejeitado, qualquer que fosse a diferença; com 13 testes, o primeiro
+limiar é $0{,}05/13 \approx 0{,}0038$, e a rejeição passa a ser
+possível. A falta de rejeição no primeiro desenho decorre da aritmética,
+e não é evidência de empate.
+
+\subsection{Incerteza dentro de um conjunto e comparações por linha}
+\label{sec:fund-est-ic}
+
+Os testes acima tratam a variação entre conjuntos de dados. Dentro de um
+conjunto, a incerteza de um resultado vem das linhas de teste que
+calharam de ser sorteadas. O \emph{bootstrap} percentil \citep{efron1993}
+estima essa incerteza reamostrando com reposição: sorteia-se $B$ vezes
+uma amostra do mesmo tamanho, recalcula-se a estatística em cada uma, e
+os percentis 2,5 e 97,5 dos $B$ valores formam um \emph{intervalo de
+confiança} de 95\%. O estudo usa duas versões, que respondem a perguntas
+diferentes. Reamostrar as linhas de teste de um conjunto (pareadas,
+quando dois modelos são avaliados nas mesmas linhas) dá a incerteza de um
+resultado naquele conjunto. Reamostrar os conjuntos de dados dá a
+incerteza de uma média ou mediana entre conjuntos. Nenhuma das duas mede
+a variação que viria de sortear outra partição entre treino e teste.
+
+Duas ferramentas completam o conjunto. O teste de \citet{mcnemar1947}
+compara dois classificadores nas mesmas linhas usando apenas as linhas
+em que eles discordam: se os dois fossem igualmente bons, cada um
+acertaria metade dessas discordâncias. É o teste do sinal aplicado a
+linhas em vez de conjuntos, e é usado na análise por instância do
+Capítulo~\ref{chap:benchmark}. A \emph{correlação de postos de
+Spearman} mede se duas ordenações concordam, com valor 1 para ordenações
+idênticas e $-1$ para ordenações invertidas; o estudo a usa para saber se
+a ordem de latência dos modelos se mantém de um conjunto de dados para
+outro.
+
+\subsection{Limite de equivalência e análise bayesiana}
+\label{sec:fund-est-rope}
+
+Os testes anteriores podem rejeitar a igualdade, mas não podem
+\emph{estabelecer} que dois modelos são equivalentes. Para isso,
+\citet{benavoli2017} propõem fixar uma \emph{região de equivalência
+prática}, conhecida pela sigla ROPE (\emph{region of practical
+equivalence}): um intervalo $[-r, r]$ dentro do qual uma diferença de
+desempenho é considerada desprezível. Os autores sugerem $r$ igual a 1\%
+de acurácia de classificação e observam que outros domínios podem pedir
+outro valor. Este estudo adota $r = 0{,}01$ de AUC, adaptado dessa
+sugestão. No \emph{benchmark}, o limite existe só para a AUC (não há
+limite de equivalência para a log-loss nem para o RMSE); o
+Capítulo~\ref{chap:destilacao} usa outro, de $\pm 0{,}05$, sobre a
+retenção.
+
+Uma objeção natural é que o limite foi escolhido depois de ver os dados.
+A resposta é que, de fato, o raio e os critérios de decisão foram fixados
+depois de iniciada a análise, e o estudo declara isso. Para que a
+conclusão não dependa de uma escolha única, o
+Capítulo~\ref{chap:benchmark} repete a contagem com três raios (0,005,
+0,01 e 0,02). Essa análise de sensibilidade mostra o quanto a conclusão
+depende do raio; ela não substitui um raio fixado antes.
+
+A análise é bayesiana, isto é, trata a quantidade desconhecida como
+incerta e descreve essa incerteza por uma distribuição de probabilidade,
+atualizada pelos dados. As $N$ diferenças pareadas entre dois modelos
+são tratadas como amostra de uma distribuição desconhecida. A quantidade
+de interesse é o trio $\theta = (\theta_{\text{esq}},
+\theta_{\text{ROPE}}, \theta_{\text{dir}})$, que soma 1: as
+probabilidades de a diferença típica entre os dois modelos cair à
+esquerda da região, dentro dela ou à direita dela
+(Figura~\ref{fig:fund-rope}). A distribuição de $\theta$ depois de ver
+os dados, a \emph{posterior}, é obtida por amostragem. Antes dos dados,
+o método coloca uma pseudo-observação em zero, com peso de 0,6 neste
+estudo; o padrão da biblioteca de referência (baycomp) é 0,5, e o
+estudo usa uma implementação própria, na qual a contagem de
+equivalências é estável com os pesos 0,5, 0,6 e 1,0. Como essa
+pseudo-observação cai dentro da região, ela puxa o resultado para a
+equivalência quando há poucos conjuntos de dados, e por isso não é
+neutra.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{images/tikz-cap2-rope.pdf}
+\caption[As três regiões da análise bayesiana]{As três regiões da
+análise bayesiana, em desenho esquemático: à esquerda da região de equivalência prática, dentro
+dela ($\pm 0{,}01$ de AUC) e à direita dela. Fonte: elaboração própria.}
+\label{fig:fund-rope}
+\end{figure}
+
+Da posterior saem dois resumos, que não dão o mesmo número, e o estudo
+usa os dois como critérios de equivalência:
+\begin{itemize}
+  \item \textbf{Critério brando:} a massa esperada da posterior dentro
+    da região é maior que 0,5, $E[\theta_{\text{ROPE}}] > 0{,}5$. A
+    equivalência é mais provável que as duas alternativas somadas.
+  \item \textbf{Critério estrito:} $\theta_{\text{ROPE}}$ é a maior das
+    três componentes em pelo menos 95\% das amostras da posterior, a
+    convenção de \citet{benavoli2017}.
+\end{itemize}
+Daqui em diante, $E[\theta]$ indica a massa esperada da posterior na
+região nomeada na frase: a região de equivalência, nas leituras de
+equivalência do Capítulo~\ref{chap:benchmark}, e a \emph{região
+positiva} (diferença a favor do modelo testado), no
+Capítulo~\ref{chap:destilacao}. Mesmo pelo critério estrito, a
+conclusão vale para aqueles conjuntos de dados, aquele raio e aquele
+prior; não prova que os modelos são iguais.
+
+A Tabela~\ref{tab:fund-testes} resume a pergunta a que cada ferramenta
+responde e onde ela é usada.
+
+\begin{table}[htbp]
+\centering
+\caption[A pergunta de cada ferramenta estatística]{A pergunta de cada
+ferramenta estatística e onde é usada. Fonte: elaboração própria.}
+\label{tab:fund-testes}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.46\textwidth}>{\raggedright\arraybackslash}p{0.16\textwidth}}
+\toprule
+\textbf{Ferramenta} & \textbf{Pergunta} & \textbf{Uso} \\
+\midrule
+Friedman (Iman--Davenport) & Existe alguma diferença entre os $k$ modelos? & Cap.~\ref{chap:benchmark} \\
+Nemenyi (DC) & Quais pares de modelos se distinguem, controlando todos os pares? & Cap.~\ref{chap:benchmark} \\
+Wilcoxon com Holm & Este par difere, considerando o tamanho das diferenças? & Caps.~\ref{chap:benchmark}, \ref{chap:destilacao} \\
+Teste do sinal & Este modelo vence em mais conjuntos do que o acaso explicaria? & Cap.~\ref{chap:destilacao} \\
+$d_z$ e $\eta^2$ & Qual é o tamanho da diferença? Quanto a família explica? & Cap.~\ref{chap:benchmark} \\
+Bootstrap & Qual é a incerteza deste resultado? & Caps.~\ref{chap:benchmark}, \ref{chap:destilacao} \\
+McNemar & Dois classificadores diferem nas mesmas linhas? & Cap.~\ref{chap:benchmark} \\
+Spearman & Duas ordenações concordam? & Cap.~\ref{chap:benchmark} \\
+ROPE bayesiana & A diferença é desprezível na prática? & Caps.~\ref{chap:benchmark}, \ref{chap:destilacao} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{Famílias de modelos}
+\label{sec:fund-modelos}
+
+O estudo compara 14 modelos de três famílias
+(Tabela~\ref{tab:fund-familias}). Os 11 primeiros a entrar formam o
+\emph{núcleo}; os três que entraram em julho de 2026 formam a
+\emph{extensão}. O corte segue a ordem de entrada no estudo, e não o ano
+de publicação nem a família. Esta seção descreve cada família pela ideia
+que a distingue, que é também o que explica o seu custo.
+
+\begin{table}[htbp]
+\centering
+\caption[As três famílias e os 14 modelos]{As três famílias e os 14
+modelos do estudo. Fonte: elaboração própria.}
+\label{tab:fund-familias}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}}
+\toprule
+\textbf{Família} & \textbf{Núcleo (11)} & \textbf{Extensão (3)} \\
+\midrule
+Comitês de árvores (GBDT) & XGBoost, LightGBM, CatBoost & \\
+\addlinespace
+Aprendizado profundo & MLP, RealMLP, TabM, TabNet, FT-Transformer, SAINT, STab & KAN, TabKAN \\
+\addlinespace
+Modelos de fundação & TabPFN & TabFM \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Árvores de decisão e \emph{gradient boosting}}
+\label{sec:fund-gbdt}
+
+Uma \emph{árvore de decisão} prevê por uma sequência de perguntas
+binárias, cada uma sobre um único atributo (``a idade passa de 30?''),
+até chegar a uma folha, que guarda a previsão \citep{cart1984}. A árvore
+é construída de cima para baixo: em cada nó, escolhe-se a pergunta que
+melhor separa os alvos das linhas que chegaram ali. A
+Figura~\ref{fig:fund-arvore}a mostra uma árvore ilustrativa com as
+colunas do \texttt{adult}. Como cada pergunta compara um atributo com um
+limiar, a árvore não muda se um atributo for transformado de modo que
+preserve a ordem (multiplicado por uma constante, ou passado por um
+logaritmo): normalizar as colunas é irrelevante para ela. Pelo mesmo
+motivo, ela representa funções constantes por partes, e um salto
+abrupto na regra que gera o alvo custa uma única pergunta.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{\textwidth}
+\centering
+\includegraphics[width=0.68\textwidth]{images/tikz-cap2-arvore.pdf}
+\caption{Uma árvore de decisão}
+\end{subfigure}
+
+\medskip
+\begin{subfigure}[b]{\textwidth}
+\centering
+\includegraphics[width=\textwidth]{images/tikz-cap2-boosting.pdf}
+\caption{\emph{Boosting}: cada árvore corrige o que falta}
+\end{subfigure}
+\caption[Árvore de decisão e \emph{boosting}]{Árvore de decisão e
+\emph{boosting}. Em (a), uma árvore ilustrativa com as colunas do
+\texttt{adult}; as frações nas folhas são fictícias. Em (b), árvores
+rasas somadas em sequência, cada uma ajustada ao que o comitê ainda
+erra. Fonte: elaboração própria.}
+\label{fig:fund-arvore}
+\end{figure}
+
+Uma árvore sozinha é rasa e grosseira, errando de forma sistemática (alto
+\emph{viés}), ou profunda e instável, mudando muito com pequenas
+alterações nos dados (alta \emph{variância}) \citep{hastie2009}. O
+\emph{boosting} ataca o viés: treina árvores rasas em sequência, cada uma
+ajustada ao que o comitê acumulado ainda erra, e prevê pela soma
+ponderada de todas (Figura~\ref{fig:fund-arvore}b). Formalmente, o
+\emph{gradient boosting} é uma descida de gradiente no espaço das funções
+\citep{friedman2001}. Na rodada $m$, uma árvore $h_m$ é ajustada ao
+gradiente negativo da função de perda nas previsões atuais, e o modelo
+passa a ser $F_m = F_{m-1} + \nu\, h_m$, com uma taxa de aprendizado
+$\nu$ pequena. No erro quadrático, esse gradiente é simplesmente o
+resíduo $y_i - F_{m-1}(\mathbf{x}_i)$, e cada árvore corrige os resíduos
+da anterior; em outras perdas, a árvore ajusta a direção que mais reduz
+a perda. Como só o gradiente da perda entra no algoritmo, o mesmo
+\emph{gradient boosting} pode minimizar o erro quadrático (estimando uma
+média), a perda \emph{pinball} (estimando um quantil,
+Seção~\ref{sec:fund-distribucional}) ou várias saídas de uma vez. Essa
+propriedade permite que o Capítulo~\ref{chap:destilacao} use um XGBoost
+como aluno de 19 quantis. O número de rodadas é controlado por
+\emph{parada antecipada}, um mecanismo comum às árvores e às redes deste
+estudo: o treino para quando o erro num conjunto de validação deixa de
+melhorar por um número fixo de rodadas (50, nos GBDTs).
+
+O estudo avalia as três implementações dominantes, aqui chamadas de GBDT
+(\emph{gradient-boosted decision trees}), cada uma com uma ideia própria.
+O XGBoost \citep{chen2016} acrescenta à perda um termo que penaliza
+árvores complexas. O LightGBM \citep{ke2017} cresce cada árvore pela
+folha que mais reduz a perda, e não nível a nível. O CatBoost
+\citep{prokhorenkova2018} codifica categorias pela média do alvo
+calculada só com as linhas anteriores numa ordem aleatória, o que evita
+que a linha use o próprio alvo na sua codificação. Nas versões usadas,
+o XGBoost e o LightGBM procuram os cortes sobre histogramas dos
+atributos. Para um número surpreendentemente alto de conjuntos de dados,
+ajustar levemente um GBDT importa mais que escolher entre redes neurais e
+GBDTs \citep{mcelfresh2023}. Nesta dissertação, os GBDTs são a linha de
+base forte, o padrão contra o qual toda proposta nova se mede.
+
+\subsection{Aprendizado profundo para dados tabulares}
+\label{sec:fund-dl}
+
+O \emph{perceptron multicamadas} (MLP) empilha camadas
+$\mathbf{h}^{(l)} = \phi(\mathbf{W}^{(l)}\mathbf{h}^{(l-1)} +
+\mathbf{b}^{(l)})$, em que cada camada multiplica a anterior por uma
+matriz de pesos $\mathbf{W}^{(l)}$, soma um vetor de vieses
+$\mathbf{b}^{(l)}$ e aplica uma função não linear fixa $\phi$; os pesos
+são aprendidos por retropropagação do gradiente \citep{rumelhart1986}. Um
+MLP grande o bastante pode aproximar qualquer função contínua
+\citep{hornik1989}, de modo que a questão, nas tabelas, nunca foi se a
+solução existe, mas se o treino a encontra com dados finitos e
+heterogêneos. As redes precisam de entradas numéricas, e as categorias
+viram colunas de zeros e uns (uma por categoria), com um teto de 50
+categorias por coluna neste estudo (Capítulo~\ref{chap:metodologia}).
+As redes compartilham um regime de treino, com até 200 épocas e
+parada antecipada; o TabNet, o STab e o RealMLP mantêm o regime dos seus
+pacotes, como declarado no Capítulo~\ref{chap:metodologia}.
+
+Três linhagens de redes entram no estudo. A primeira refina o próprio
+MLP. O \textbf{RealMLP} \citep{realmlp2024} compete com GBDTs ajustados
+por meio de uma receita melhor (representações dos números, cronograma da
+taxa de aprendizado, regularização e pré-processamento), sem mudar a
+arquitetura. O \textbf{TabM} \citep{tabm2025} obtém o efeito de um
+comitê de MLPs a um custo próximo do de um só, com sub-redes que
+compartilham a maior parte dos pesos.
+
+A segunda linhagem importa o mecanismo de \emph{atenção}
+\citep{vaswani2017}, em que cada elemento de uma entrada calcula, a
+partir do conteúdo, quanto peso dar a cada um dos demais; o
+\emph{Transformer} é a arquitetura construída empilhando camadas desse
+mecanismo. Os quatro
+modelos o aplicam de formas diferentes. O \textbf{FT-Transformer}
+\citep{gorishniy2021} transforma cada coluna de uma linha num vetor
+(um \emph{token}) e aplica a atenção entre as colunas; é a referência da
+linhagem. O \textbf{TabNet} \citep{arik2021} usa a atenção para
+selecionar, em passos sucessivos, um pequeno subconjunto de atributos,
+sem atenção entre colunas. O \textbf{SAINT} \citep{somepalli2021}
+acrescenta atenção \emph{entre linhas} do lote, e é usado aqui na
+variante supervisionada, sem o pré-treino contrastivo. O \textbf{STab}
+\citep{stab-ref} usa unidades estocásticas e prevê pela média de 64
+passagens aleatórias, o que aparece no seu custo de inferência.
+
+A terceira linhagem, as \emph{redes de Kolmogorov--Arnold} (KAN)
+\citep{kan2024}, inverte o desenho do MLP, inspirada no teorema de
+representação de Kolmogorov e Arnold \citep{kolmogorov1957,arnold1957}.
+No MLP, cada ligação carrega um peso (um número) e cada nó aplica uma
+função fixa; na KAN, cada ligação carrega uma função de uma variável,
+aprendida, e o nó apenas soma (Figura~\ref{fig:fund-familias}). Essas
+funções são \emph{splines}, curvas definidas por coeficientes sobre uma
+grade de pontos. O preço é o número de parâmetros. Uma rede com 5
+entradas, 10 nós ocultos e 1 saída tem 60 ligações. Como MLP, guarda 60
+pesos e 11 vieses, 71 números. Como KAN, na implementação
+\emph{efficient-kan} com grade de 5 pontos e ordem 3, cada ligação guarda
+10 números (8 coeficientes da \emph{spline}, um peso de base e uma
+escala), 600 no total. A grade é ajustada neste estudo, e a conta muda
+com ela. O \textbf{TabKAN} \citep{tabkan2025} organiza variantes com
+outras bases, como polinômios de Chebyshev, num arcabouço voltado a
+tabelas, e é reimplementado neste trabalho
+(Capítulo~\ref{chap:metodologia}). Com igual número de parâmetros e de
+operações, o MLP vence a KAN na maioria das tarefas de aprendizado de
+máquina testadas por \citet{kancritical2024}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/tikz-cap2-familias.pdf}
+\caption[Três maneiras de processar uma linha]{Três maneiras de
+processar uma linha: no MLP, pesos nas ligações e função fixa no nó; na
+atenção sobre os atributos (FT-Transformer), um \emph{token} por coluna;
+na KAN, uma função aprendida em cada ligação. Fonte: elaboração própria.}
+\label{fig:fund-familias}
+\end{figure}
+
+\subsection{Modelos de fundação tabulares e aprendizado em contexto}
+\label{sec:fund-fm}
+
+Todos os modelos acima são treinados de novo para cada conjunto de
+dados. Os modelos de fundação tabulares abandonam essa premissa. Um
+modelo de \emph{aprendizado em contexto} é um Transformer pré-treinado
+que recebe, numa única entrada, a tabela de treino inteira, com os pares
+$(\mathbf{x}_i, y_i)$, seguida da linha a prever, e produz a previsão
+numa única passagem pela rede, sem alterar nenhum peso
+(Figura~\ref{fig:fund-icl}). Na tabela nova, ``treinar'' se reduz a
+montar esse contexto; o aprendizado propriamente dito aconteceu antes, no
+pré-treino. O modelo não ajusta pesos na tabela nova, o que é diferente
+de dizer que ele não foi treinado.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/tikz-cap2-icl.pdf}
+\caption[O mecanismo de aprendizado em contexto]{O mecanismo de
+aprendizado em contexto, em duas fases: pré-treino em tabelas
+sintéticas e previsão por uma única passagem, com a tabela de treino
+como contexto. Fonte: elaboração própria.}
+\label{fig:fund-icl}
+\end{figure}
+
+A capacidade de prever sem ajustar pesos vem do pré-treino. As redes
+ajustadas a um prior (\emph{prior-fitted networks}, PFNs) são
+pré-treinadas em milhões de pequenas tabelas sintéticas, sorteadas de uma
+família de mecanismos geradores (o \emph{prior}); em cada uma, a rede
+vê um contexto rotulado e aprende a prever rótulos ocultos.
+\citet{muller2022pfn} mostram que, assim treinada, a passagem pela rede
+aproxima a distribuição preditiva que um método bayesiano daria
+\emph{sob aquele prior sintético}; se a tabela real foge do prior, essa
+leitura não oferece garantia. \citet{nagler2023} complementa a leitura
+bayesiana com uma análise frequentista. No TabPFN, o prior é construído a
+partir de grafos causais aleatórios, cujas variáveis se relacionam por
+funções e ruídos sorteados \citep{hollmann2025}.
+
+Os dois modelos de fundação do estudo são o \textbf{TabPFN-2.5}
+\citep{hollmann2025,priorlabs2025}, da Prior Labs, e o \textbf{TabFM}
+\citep{tabfm2026,kong2026}, do Google Research, uma implementação
+independente do mesmo paradigma. A Tabela~\ref{tab:fund-fichas} resume as
+diferenças entre eles; duas importam para os capítulos seguintes. Na
+regressão, o TabPFN devolve um histograma sobre o intervalo do alvo, do
+qual se lê qualquer quantil, e entrega portanto uma previsão
+distribucional; o TabFM devolve um único número. Essa diferença na saída,
+e não o desempenho preditivo, é o que faz do TabPFN o professor do
+Capítulo~\ref{chap:destilacao}. A outra são os limites. Os dois admitem no
+máximo 10 classes nas versões usadas: o \texttt{helena}, com 100 classes, fica fora dos dois, o
+que dá as duas exclusões estruturais do estudo. O contexto é limitado a
+50.000 linhas por passagem, com subamostra acima disso, e o TabFM, que
+foi pré-treinado com contextos de até 16.384 linhas \citep{kong2026},
+depende em tabelas maiores de generalizar para contextos mais longos que
+os vistos no pré-treino.
+
+\begin{table}[htbp]
+\centering
+\caption[Fichas dos dois modelos de fundação]{Fichas dos dois modelos de
+fundação, como usados neste estudo. Fonte: elaboração própria, a partir
+de \citet{priorlabs2025}, \citet{kong2026} (conferido em 11/12/2026) e do
+Capítulo~\ref{chap:metodologia}.}
+\label{tab:fund-fichas}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.24\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}}
+\toprule
+ & \textbf{TabPFN-2.5} & \textbf{TabFM 1.0.1} \\
+\midrule
+Autores & Prior Labs & Google Research \\
+Pré-treino & Tabelas sintéticas; o classificador padrão foi afinado também em 43 tabelas reais & Contextos de até 16.384 linhas \\
+Saída na regressão & Histograma (distribucional) & Um número (pontual) \\
+Classes & No máximo 10 & No máximo 10 \\
+Contexto neste estudo & Até 50.000 linhas por passagem & Até 50.000 linhas por passagem \\
+\emph{Ensemble} de inferência & 8 membros; 4 subamostras de 8 acima de 50.000 linhas & 8 membros (padrão da biblioteca: 32) \\
+Licença & Não comercial; proíbe usar as saídas para destilar um modelo competitivo & Não comercial \\
+Publicação & v2 em periódico \citep{hollmann2025}; v2.5 em relatório técnico & Relatório técnico, sem revisão por pares \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Por que a previsão custa caro.} O mecanismo tem um custo que
+decorre da sua própria definição: \emph{a tabela de treino viaja com o
+modelo em cada previsão}. Um GBDT, depois de treinado, prevê uma linha
+percorrendo as árvores já treinadas, cada uma com poucas perguntas.
+Um modelo de fundação prevê a mesma linha reprocessando, na passagem
+pela rede, o contexto inteiro, com até 50.000 linhas. Além disso, a
+previsão não vem de uma passagem só: o modelo roda várias vezes sobre
+versões perturbadas do contexto (colunas permutadas, variantes de
+pré-processamento) e tira a média das saídas. Esse \emph{ensemble de
+inferência} tem 8 membros nos dois modelos deste estudo, e o seu tamanho
+multiplica o custo (Figura~\ref{fig:fund-latencia}). O treino, por outro
+lado, custa quase nada, porque se resume a carregar o contexto. O
+resultado é uma inversão de custos em relação aos GBDTs, que o
+Capítulo~\ref{chap:benchmark} mede: barato para treinar, caro para
+prever, com uma diferença de várias ordens de grandeza na latência por
+linha. Há três maneiras de baratear a previsão sem sair do paradigma:
+reduzir o \emph{ensemble}, reduzir o contexto por subamostragem ou
+substituir o modelo por um aluno destilado
+(Seção~\ref{sec:fund-destilacao}). O Capítulo~\ref{chap:destilacao}
+mede as três na mesma régua.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/tikz-cap2-latencia.pdf}
+\caption[Por que a previsão de um modelo de fundação custa caro]{Por que
+a previsão de um modelo de fundação custa caro: o GBDT percorre árvores
+já treinadas; o modelo de fundação reprocessa o contexto em cada membro
+do \emph{ensemble} de inferência (8 neste estudo; no TabPFN, acima de
+50.000 linhas de treino, são 4 subamostras de 8, ou 32 passagens). Fonte:
+elaboração própria.}
+\label{fig:fund-latencia}
+\end{figure}
+
+%% ----------------------------------------------------------------------------
+\section{Regressão distribucional: quantis, CRPS e calibração}
+\label{sec:fund-distribucional}
+
+Dois modelos com o mesmo erro pontual podem informar incertezas muito
+diferentes, e as métricas pontuais não enxergam essa diferença. No
+conjunto \texttt{fps\_benchmark}, cujo alvo é uma taxa de quadros por
+segundo, duas configurações com a mesma previsão pontual (entre 107 e
+109 quadros por segundo) têm garantias diferentes
+de desempenho mínimo: no quantil 0,10, uma garante 108 e a outra 103
+(curvas do professor, Capítulo~\ref{chap:destilacao}). A média não
+mostra essa diferença; os quantis mostram.
+
+\textbf{Quantis e a perda \emph{pinball}.} O \emph{quantil
+condicional} de nível $\tau$, $q_\tau(\mathbf{x})$, é o valor abaixo do
+qual o alvo fica com probabilidade $\tau$, dados os atributos
+$\mathbf{x}$. O quantil 0,5 é a mediana; os quantis 0,10 e 0,90
+delimitam um intervalo central de 80\%. A regressão quantílica
+\citep{koenker1978} estima $q_\tau$ minimizando a \emph{perda pinball}.
+Com $u = y - \hat{q}_\tau$ a diferença entre o alvo e o quantil previsto,
+\begin{equation}
+  \rho_\tau(u) \;=\;
+  \begin{cases}
+    \tau\, u, & u \geq 0,\\
+    (\tau - 1)\, u, & u < 0.
+  \end{cases}
+  \label{eq:pinball}
+\end{equation}
+A perda é uma rampa assimétrica (Figura~\ref{fig:fund-pinball}). No
+nível 0,9, prever abaixo do alvo custa 0,9 por unidade, e prever acima
+custa 0,1: num exemplo hipotético com alvo 50, prever 40 custa 9, e
+prever 60 custa 1. Com essa assimetria, o valor que minimiza a perda
+esperada é exatamente o quantil 0,9. Treinar um modelo para cada nível
+de uma grade $\mathcal{T} = \{0{,}05;\, 0{,}10;\, \ldots;\, 0{,}95\}$,
+com 19 níveis neste estudo, produz uma \emph{curva de quantis} para cada
+linha, que é uma versão discreta da distribuição prevista inteira. Quando
+os níveis são ajustados separadamente, a curva pode se cruzar
+($\hat{q}_{0,8} < \hat{q}_{0,7}$); reordenar os quantis de cada linha
+restaura a ordem sem piorar a perda pinball total.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\textwidth]{images/tikz-cap2-pinball.pdf}
+\caption[A perda pinball]{A perda pinball nos níveis $\tau = 0{,}9$ e
+$\tau = 0{,}5$: no nível 0,9, errar para baixo custa nove vezes mais que
+errar para cima. Fonte: elaboração própria.}
+\label{fig:fund-pinball}
+\end{figure}
+
+\textbf{CRPS.} A métrica para distribuições previstas é o
+\emph{CRPS} (\emph{continuous ranked probability score}). Para uma
+distribuição prevista com função de distribuição acumulada $F$ e um
+alvo observado $y$,
+\begin{equation}
+  \operatorname{CRPS}(F, y) \;=\;
+  \int_{-\infty}^{\infty}
+  \left( F(z) - \mathbf{1}\{z \geq y\} \right)^2 \mathrm{d}z,
+  \label{eq:crps}
+\end{equation}
+a integral do quadrado da distância entre a curva acumulada prevista e o
+degrau que representa o valor observado (Figura~\ref{fig:fund-crps}). O CRPS é uma regra de pontuação
+própria \citep{gneiting2007}: nenhum modelo ganha pontos informando uma
+distribuição diferente da que estima. Se a distribuição prevista se
+reduz a um único ponto, o CRPS vira o erro absoluto $|\hat y - y|$, de
+modo que modelos pontuais e distribucionais se comparam na mesma régua,
+na unidade do alvo; menor é melhor. A partir de uma grade de quantis, o
+CRPS é estimado como o dobro da perda pinball média nos níveis
+\citep{gneiting2011},
+\begin{equation}
+  \widehat{\operatorname{CRPS}}(F, y) \;=\;
+  \frac{2}{|\mathcal{T}|} \sum_{\tau \in \mathcal{T}}
+  \rho_\tau\!\left(y - \hat{q}_\tau\right),
+  \label{eq:crps-grade}
+\end{equation}
+o que deixa explícito que minimizar a pinball na grade é otimizar o CRPS
+discretizado. Com 19 níveis, esse estimador superestima o CRPS exato em
+cerca de 4 a 5\%, num fator quase constante, segundo uma validação em
+quatro cenários com distribuição normal; um fator constante se cancela
+nas razões entre modelos. Por estar na unidade do alvo e depender
+da grade, o CRPS serve para comparar modelos num mesmo conjunto de dados;
+não se compara entre conjuntos nem com números de outros trabalhos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/tikz-cap2-crps.pdf}
+\caption[O CRPS e o degrau no valor observado]{O CRPS compara a
+distribuição acumulada prevista com o degrau no valor observado: o
+sombreado marca onde as duas curvas diferem, e o CRPS integra o quadrado
+dessa diferença. Uma previsão estreita e centrada no alvo deixa diferença
+pequena. Fonte: elaboração própria.}
+\label{fig:fund-crps}
+\end{figure}
+
+\textbf{Cobertura e curva de confiabilidade.} Um intervalo de 80\% é
+calibrado se contém o alvo em cerca de 80\% das linhas de teste. A
+\emph{cobertura} é essa fração, conhecida na literatura pela sigla PICP
+(\emph{prediction interval coverage probability}). Cobertura muito abaixo
+do nível nominal indica um modelo confiante demais, com intervalos
+estreitos demais; muito acima, um modelo inseguro demais, com intervalos
+largos demais. A cobertura é necessária mas não suficiente, porque um
+intervalo absurdamente largo sempre cobre; por isso ela é lida junto com
+a \emph{nitidez}, a largura média dos intervalos \citep{gneiting2007calib}.
+O CRPS junta as duas coisas num número só, e por isso pode melhorar no
+total enquanto a cobertura de um intervalo específico piora.
+
+A versão por quantil da cobertura é a \emph{curva de confiabilidade}:
+para cada nível $\tau$ da grade, marca-se a fração de alvos que ficaram
+abaixo do quantil previsto, $\hat P(y \leq q_\tau)$, contra o próprio
+$\tau$. Um modelo calibrado fica sobre a diagonal. A
+Figura~\ref{fig:quantis-cobertura} mostra o caminho com dados reais. No
+painel (a), a previsão para uma linha é uma curva de 19 valores na
+unidade do alvo. No painel (b), contar, em todas as linhas, quantas vezes
+o alvo ficou abaixo de cada quantil dá a curva de confiabilidade. Nesse
+exemplo, a fração de alvos abaixo do quantil de nível 0,20 é de 8,2\%,
+quando deveria ser 20\%. Os níveis $\tau$ não são probabilidades
+estimadas pelo modelo, e sim níveis da grade fixados pelo avaliador; a
+probabilidade só entra na verificação.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{images/quantis_cobertura_diss.pdf}
+\caption[Da curva de quantis à curva de confiabilidade]{Da curva de
+quantis à curva de confiabilidade, com as previsões fora da dobra do
+professor (TabPFN) no \texttt{fps\_benchmark}, um conjunto de regressão
+da coleção OpenML-CTR23 (Capítulo~\ref{chap:metodologia}): (a) a previsão para uma linha; (b) a fração de
+alvos abaixo de cada quantil. O formato em S é discutido no
+Capítulo~\ref{chap:destilacao}. Fonte: elaboração própria.}
+\label{fig:quantis-cobertura}
+\end{figure}
+
+A leitura da curva pede cuidado. Num nível isolado, a curva acima da
+diagonal indica que o quantil previsto está alto demais naquele nível,
+e abaixo, baixo demais. A cobertura do intervalo central
+$[q_{0,10}, q_{0,90}]$, porém, é a \emph{diferença} entre as frações nos
+dois níveis, de modo que o que a decide é a inclinação da curva entre
+esses níveis, e não a sua posição. Uma curva mais inclinada que a
+diagonal nesse trecho indica intervalos largos demais (cobertura acima
+do nominal); mais plana, estreitos demais. A regra ``acima da diagonal,
+cobre demais'' não vale para a curva inteira. Um formato em S em torno
+da diagonal, como o da Figura~\ref{fig:quantis-cobertura}b, indica
+caudas mal calibradas com o centro quase correto.
+
+\textbf{Calibração conformal e modelos sem professor.} A
+\emph{calibração conformal} ajusta os limites de um intervalo pelo
+quantil empírico dos erros num conjunto de calibração separado, e
+garante a cobertura na média das linhas desde que as linhas sejam
+permutáveis, isto é, que a ordem delas não carregue informação
+\citep{vovk2005}; a variante para quantis chama-se CQR
+\citep{romano2019}. A garantia vale na média das linhas, e não para cada
+linha ou subgrupo, e não torna a distribuição mais nítida. O
+Capítulo~\ref{chap:destilacao} faz um piloto com uma correção por nível
+no estilo da CQR, sem a correção para amostras finitas, e por isso o
+piloto não herda exatamente a garantia do método. Dois modelos clássicos
+produzem distribuições sem nenhum professor e servem de referência no
+Capítulo~\ref{chap:destilacao}. As \emph{florestas de regressão
+quantílica} (QRF) guardam todos os alvos de treino em cada folha e leem
+os quantis da distribuição empírica ponderada desses alvos
+\citep{meinshausen2006}. O \emph{NGBoost} aplica \emph{boosting} aos
+parâmetros de uma distribuição paramétrica \citep{duan2020}, aqui uma
+normal, e portanto simétrica.
+
+%% ----------------------------------------------------------------------------
+\section{Destilação de conhecimento}
+\label{sec:fund-destilacao}
+
+A \emph{destilação de conhecimento} treina um modelo rápido, o
+\emph{aluno}, para imitar as saídas de um modelo caro, o
+\emph{professor}. A ideia surgiu como compressão de modelos
+\citep{bucila2006} e ganhou a forma moderna com \citet{hinton2015}, cuja
+observação central é que as probabilidades que o professor atribui às
+classes erradas carregam informação que o rótulo verdadeiro não tem. Num
+exemplo hipotético, um professor que diz ``70\% gato, 25\% cachorro, 5\% carro'' ensina que
+gato e cachorro se parecem, e o rótulo ``gato'' não ensina isso. O
+aluno é treinado contra esses \emph{alvos suaves}. Na regressão, que é o
+caso deste trabalho, não há classes nem a temperatura usada por
+\citet{hinton2015} para suavizar as probabilidades; resta o princípio de
+que a saída inteira do professor é um alvo mais rico que o rótulo. Na
+destilação pontual, o aluno aprende o valor previsto pelo professor; na
+destilação distribucional do Capítulo~\ref{chap:destilacao}, aprende a
+curva de 19 quantis do professor. O par professor e aluno não precisa
+ser da mesma família: há trabalhos que comprimem um comitê de árvores
+numa árvore só \citep{breiman1996,vidal2020} e que destilam uma rede numa
+árvore \citep{frosst2017}.
+
+\textbf{Professor, aluno e controle.} Neste estudo, o professor é o
+TabPFN-2.5, e o aluno é um XGBoost com 19 saídas, uma por quantil. Para
+saber o que o professor acrescenta, o aluno é comparado com um
+\emph{controle}: o mesmo XGBoost, com a mesma estrutura, treinado
+diretamente nos alvos reais. O controle aprende cada quantil pela perda
+pinball, a partir de um único $y$ por linha:
+\begin{equation}
+  \mathcal{L}_{\mathrm{ctrl}} \;=\; \frac{1}{n\,|\mathcal{T}|}
+  \sum_{i=1}^{n} \sum_{\tau \in \mathcal{T}}
+  \rho_\tau\!\left(y_i - \hat{q}_\tau(\mathbf{x}_i)\right).
+  \label{eq:perda-controle}
+\end{equation}
+O aluno recebe cada quantil pronto: para cada linha e nível, o professor
+fornece $q^{\mathrm{prof}}_\tau(\mathbf{x}_i)$, e o aluno o aprende por
+regressão comum, com erro quadrático:
+\begin{equation}
+  \mathcal{L}_{\mathrm{dest}} \;=\; \frac{1}{n\,|\mathcal{T}|}
+  \sum_{i=1}^{n} \sum_{\tau \in \mathcal{T}}
+  \left(\hat{q}_\tau(\mathbf{x}_i) -
+  q^{\mathrm{prof}}_\tau(\mathbf{x}_i)\right)^2.
+  \label{eq:perda-destilado}
+\end{equation}
+Uma objeção natural é que os dois braços não diferem só pelo professor,
+porque o aluno não é treinado pela perda pinball. A resposta é que, de
+fato, os braços diferem no alvo \emph{e} na perda. Nos resultados
+principais, os dois braços herdam os mesmos hiperparâmetros, e uma
+análise adicional do Capítulo~\ref{chap:destilacao} os reajusta
+separadamente; o efeito da diferença de perda em si não é isolado. O controle,
+por sua vez, é treinado na própria perda que define o estimador do CRPS
+(Equação~\ref{eq:crps-grade}).
+
+\textbf{Rotulagem fora da dobra.} Com professores de aprendizado em
+contexto, a destilação tem um risco específico. Se o professor rotula
+uma linha que está no seu próprio contexto, ele a ``vê'' e devolve uma
+previsão quase determinística, sem a incerteza que o aluno deveria
+aprender. A proteção é a \emph{rotulagem fora da dobra}: o conjunto de
+treino é dividido em dobras, e cada dobra é rotulada pelo professor com
+contexto formado apenas pelas outras dobras, nunca por ela mesma
+\citep{pocketfm2026}. O Capítulo~\ref{chap:destilacao} herda essa
+proteção e mostra, numa ablação em 4 conjuntos, que na regressão distribucional o que
+ela protege é a calibração, e não o desempenho preditivo.
+
+\textbf{Vantagem, ganho e retenção.} Três grandezas descrevem o
+resultado de uma destilação, e o texto as distingue
+(Figura~\ref{fig:fund-destilacao}). No conjunto \texttt{cpu\_activity},
+o controle tem CRPS de 1,294, o aluno de 1,178 e o professor de 1,061. A
+\emph{vantagem} do professor é a distância entre o controle e o
+professor, $1{,}294 - 1{,}061 = 0{,}233$: o quanto há para ganhar. O
+\emph{ganho} do aluno é a melhora relativa sobre o controle,
+$(1{,}294 - 1{,}178)/1{,}294$, cerca de 9,0\% de CRPS. A
+\emph{retenção} é a fração da vantagem que o aluno guarda,
+\begin{equation}
+  \mathrm{retenção} \;=\;
+  \frac{\mathrm{CRPS}_{\mathrm{ctrl}} - \mathrm{CRPS}_{\mathrm{aluno}}}
+       {\mathrm{CRPS}_{\mathrm{ctrl}} - \mathrm{CRPS}_{\mathrm{prof}}},
+  \label{eq:retencao}
+\end{equation}
+que no exemplo vale cerca de 0,50: o aluno recupera metade da distância.
+A retenção é 0 quando o aluno não melhora sobre o controle, 1 quando
+iguala o professor, negativa quando piora e maior que 1 quando supera o
+professor. Quando a vantagem do professor é pequena, o denominador fica
+perto de zero e a razão fica instável; por isso o
+Capítulo~\ref{chap:destilacao} resume as retenções pela mediana e as
+testa pelo sinal (Seção~\ref{sec:fund-est-testes}), e não pela média.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{images/tikz-cap2-destilacao.pdf}
+\caption[Professor, aluno e controle]{Professor, aluno e controle, e a
+régua da retenção com os valores de CRPS do \texttt{cpu\_activity}.
+Fonte: elaboração própria.}
+\label{fig:fund-destilacao}
+\end{figure}
+
+%% ----------------------------------------------------------------------------
+\section{Seleção de algoritmos, \emph{regret} e dominância}
+\label{sec:fund-selecao}
+
+O \emph{problema de seleção de algoritmos} \citep{rice1976} pergunta se o
+melhor algoritmo para um conjunto de dados pode ser previsto a partir das
+suas \emph{meta-características}, propriedades medidas antes de qualquer
+treino, como o número de linhas e de atributos, o desbalanceamento entre
+classes ou a fração de atributos categóricos. Um \emph{roteador} é um
+modelo treinado para essa tarefa: cada conjunto de dados é uma linha, e o
+rótulo é a família vencedora. Uma \emph{política fixa}, em vez disso,
+recomenda sempre a mesma família.
+
+\textbf{Validação deixando um conjunto de fora.} Para medir se um
+roteador funciona em conjuntos que não viu, a validação \emph{deixando um
+conjunto de fora} (LODO, \emph{leave-one-dataset-out}) treina o roteador
+em $N-1$ conjuntos e o avalia no conjunto que ficou de fora, repetindo
+para cada um. Com os 18 conjuntos do estudo, 17 ensinam e 1 é previsto
+em cada rodada. É uma validação cruzada em que a unidade separada é o
+conjunto de dados inteiro, coerente com a unidade de análise da
+Seção~\ref{sec:fund-estatistica}.
+
+\textbf{\emph{Regret} normalizado.} O \emph{regret} mede quanto se
+perde ao seguir uma recomendação em vez de usar o melhor modelo do
+conjunto. Com $m^{*}$ a métrica principal do melhor modelo no conjunto,
+$m^{-}$ a do pior e $m_{F}$ a do melhor modelo da família recomendada
+$F$, o \emph{regret normalizado} é
+\begin{equation}
+\mathrm{regret}(F) \;=\;
+\frac{\lvert m^{*} - m_{F} \rvert}{\lvert m^{*} - m^{-} \rvert},
+\label{eq:fund-regret}
+\end{equation}
+que vale 0 quando a família contém o melhor modelo e 1 quando o melhor
+que ela oferece é o pior do conjunto. Dividir pela distância entre o
+melhor e o pior põe conjuntos com métricas em escalas diferentes na
+mesma régua. No \texttt{adult}, o melhor modelo é um modelo de fundação,
+e recomendar essa família tem \emph{regret} 0; a família dos GBDTs, 0,10;
+a do aprendizado profundo, 0,60 (Figura~\ref{fig:fund-regret}). Um
+\emph{regret} de 0,10 não é uma perda de 10\% de AUC: é 10\% da distância
+entre o melhor e o pior modelo daquele conjunto. Como a régua depende do
+pior modelo, o \emph{regret} compara políticas dentro de um mesmo
+estudo.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{images/tikz-cap2-regret.pdf}
+\caption[\emph{Regret} normalizado e validação LODO]{\emph{Regret}
+normalizado no \texttt{adult} (a) e o esquema da validação deixando um
+conjunto de fora, em que 17 conjuntos ensinam e 1 é previsto (b). Fonte:
+elaboração própria.}
+\label{fig:fund-regret}
+\end{figure}
+
+\textbf{Oráculo.} Um \emph{oráculo} escolhe sempre o vencedor de cada
+conjunto. Uma objeção natural é que comparar com o oráculo é injusto,
+porque ele conhece o resultado. A resposta é que ele não é uma política
+executável, e sim um teto: mostra o melhor que qualquer política poderia
+alcançar. As políticas executáveis escolhem um modelo antes de ver o
+resultado. Creditar a uma família o seu melhor modelo no conjunto,
+como faz a Equação~\ref{eq:fund-regret}, já embute um pouco de oráculo
+dentro da família, e o Capítulo~\ref{chap:framework} separa esse
+\emph{regret} do teto da família do \emph{regret} de um modelo escolhido
+de antemão.
+
+\textbf{Dominância e fronteira de Pareto.} Com mais de um critério,
+como desempenho preditivo e latência, um modelo \emph{domina} outro se é
+pelo menos tão bom em todos os critérios e estritamente melhor em algum.
+A \emph{fronteira de Pareto} é o conjunto dos modelos não dominados. Estar
+na fronteira não faz de um modelo o melhor: significa apenas que nenhum
+outro o supera nos dois critérios ao mesmo tempo, com o resumo de cada
+critério que foi usado. Os Capítulos~\ref{chap:benchmark}
+e~\ref{chap:destilacao} apresentam seus resultados com vários critérios
+nessa forma.
+
+%% ----------------------------------------------------------------------------
+\section{Trabalhos relacionados}
+\label{sec:related}
+
+A literatura desta seção se move em ciclos de meses, e boa parte dos
+trabalhos centrais ainda não passou por revisão por pares. As
+caracterizações abaixo vêm de verificações online datadas, feitas entre
+julho e novembro de 2026, a última em 23/11/2026; o apêndice A.5 do TabArena e o relatório
+técnico do TabFM foram conferidos de novo em 11/12/2026. Toda afirmação de que ``nenhum trabalho faz
+X'' deve ser lida como ``nenhum trabalho encontrado nas verificações
+datadas, até aquela data''.
+
+\subsection{\emph{Benchmarks} tabulares e a controvérsia entre árvores e redes}
+\label{sec:rel-benchmarks}
+
+\citet{grinsztajn2022} deram forma quantitativa à percepção de que as
+árvores vencem em tabelas, num estudo com 45 conjuntos de dados e treino
+limitado a 10.000 linhas, comparando árvores com redes treinadas do zero.
+O estudo aponta três propriedades frequentes em tabelas que favorecem as
+árvores. A primeira é que a relação entre as colunas e o alvo costuma ser
+irregular, com saltos e degraus, que uma árvore representa com um único
+corte e que uma rede tende a suavizar; os autores mostram isso suavizando
+o alvo e observando que a vantagem das árvores diminui. A segunda é que
+colunas sem relação com o alvo prejudicam mais as redes que as árvores.
+A terceira é que cada coluna tem significado próprio: a árvore o
+respeita, porque corta uma coluna por vez, enquanto uma rede densa trata
+qualquer combinação de colunas como equivalente. Os dois últimos
+achados atingem sobretudo o MLP e as redes residuais; o FT-Transformer
+fica do lado menos afetado. Esta dissertação cita esses achados como a
+explicação usual da literatura; não mede a irregularidade dos seus 18
+conjuntos de dados.
+
+\citet{mcelfresh2023}, numa grade maior, encontram redes vencendo com
+frequência não trivial e meta-características que preveem em parte
+quando isso acontece; nesse estudo, o TabPFN de primeira geração aparece
+como exceção notável em conjuntos pequenos. Antes dos dois,
+\citet{gorishniy2021} haviam padronizado o protocolo das redes tabulares.
+O TabArena \citep{tabarena2025} mantém um \emph{benchmark} vivo, com 51
+conjuntos de dados; o TALENT \citep{talent2024,ye2024closer} padroniza a
+avaliação de redes tabulares em larga escala; o TabReD \citep{tabred2024}
+mostra que as conclusões mudam quando muda o modo de avaliar; e um
+vizinho mais próximo modernizado volta a ser competitivo
+\citep{modernnca2025}. Um resultado do TabArena é especialmente relevante
+para a leitura dos Capítulos~\ref{chap:benchmark}
+e~\ref{chap:framework}: com Friedman e Nemenyi sobre 51 conjuntos,
+``there always exists a group of not statistically significantly
+different top models containing at least one deep learning model and
+GBDT, and when available, TabPFNv2 and TabICL''
+\citep[apêndice A.5]{tabarena2025}. Um topo que não se separa é,
+portanto, o padrão também num estudo com cerca de cinco vezes mais
+conjuntos que os 10 da classificação binária deste trabalho.
+
+Sobre \emph{como} comparar, o protocolo frequentista de
+\citet{demsar2006} é o padrão, enquanto a camada bayesiana com região de
+equivalência de \citet{benavoli2017} raramente aparece em
+\emph{benchmarks} tabulares, e a sensibilidade das conclusões ao raio da
+região quase nunca é analisada. As duas narrativas, ``as árvores
+vencem'' e ``o aprendizado profundo moderno alcançou as árvores''
+\citep{realmlp2024,tabm2025}, são lidas neste trabalho como afirmações
+que dependem do tamanho da amostra e da estrutura da tarefa, sem um
+tamanho crítico universal. Os dois \emph{benchmarks} que estabeleceram a
+controvérsia \citep{grinsztajn2022,mcelfresh2023} são anteriores à
+segunda geração de modelos de fundação tabulares, o que é uma questão de
+data, e não um defeito.
+
+A lacuna neste eixo não é de amplitude: o presente estudo cobre menos
+conjuntos que o TabArena. Ela está em três frentes: profundidade do
+protocolo por célula (escolha separada da medição, ajuste uniforme,
+inferência frequentista \emph{e} bayesiana com análise de sensibilidade
+do raio), avaliação com vários critérios, com o custo medido no mesmo
+protocolo, e a inclusão simultânea dos modelos de fundação de 2026 (o
+TabFM, medido semanas depois do lançamento) e da família de
+Kolmogorov--Arnold. O estudo compara modelos individuais, e não sistemas
+de AutoML que combinam modelos, como o AutoGluon \citep{erickson2020}. O
+TabPFN-3 e o TabICLv2 \citep{tabpfn3-2026,tabiclv2-2026}, anteriores ao
+fechamento do elenco, não foram considerados quando o elenco foi
+ampliado, o que é uma limitação do elenco; o TabPFN-3.5 é posterior.
+
+\subsection{Modelos de fundação tabulares e sua avaliação}
+\label{sec:rel-tfm}
+
+O TabPFN v2 \citep{hollmann2025} e a v2.5 \citep{priorlabs2025}
+estabeleceram o aprendizado em contexto com redes ajustadas a um prior
+para tabelas, e a linha evoluiu rápido, até o TabPFN-3
+\citep{tabpfn3-2026} e o TabPFN-3.5 \citep{tabpfn35tr2026}. Ela inspirou
+variantes voltadas a escala e velocidade, como o TabICL
+\citep{tabicl2025}, o TabFlex \citep{tabflex2025}, com atenção linear, e
+o MotherNet \citep{mothernet2023}, que gera os pesos de uma rede pequena
+numa única passagem. O TabFM \citep{tabfm2026}, do Google Research,
+lançado com pesos em junho de 2026, é uma implementação independente do
+mesmo paradigma, com relatório técnico desde o fim de setembro de 2026
+\citep{kong2026}, ainda sem revisão por pares. O trabalho o trata como
+uma replicação do paradigma por outro laboratório, e não como um segundo
+paradigma.
+
+A evidência publicada sobre a família e sobre o TabFM tem pesos
+diferentes, e o texto as separa. A vantagem da família, em conjuntos de
+até 10.000 linhas, foi confirmada por testes estatísticos no artigo dos
+próprios autores do TabPFN v2, com 29 conjuntos de classificação
+\citep{hollmann2025}, e num estudo independente com 273 conjuntos
+\citep{ye2025tabpfnv2}; no mesmo estudo independente, nos conjuntos
+grandes, o TabPFN v2 fica abaixo do CatBoost e do RealMLP. O TabFM tem apenas a avaliação dos
+autores: primeiro lugar entre os modelos de fundação usados sem ajuste no
+TabArena, medido pela pontuação Elo (que ordena modelos a partir de confrontos
+dois a dois, como no xadrez), sem teste estatístico, e terceiro
+lugar na classificação, atrás das suas próprias variantes
+\citep{kong2026}.
+
+Uma linha recente avalia os modelos de fundação tabulares como
+estimadores de densidade condicional, com regras de pontuação próprias
+\citep{izbicki2026,landsgesell2026}. O ScoringBench
+\citep{scoringbench2026} o faz em 101 conjuntos de regressão e encontra
+ordenações pontuais e probabilísticas divergentes, uma corroboração
+independente da distinção que estrutura o
+Capítulo~\ref{chap:destilacao}. São avaliações distribucionais do
+\emph{professor}, sem destilação nem serviço; uma aplicação em
+astronomia \citep{photoz2026} observa explicitamente que usar o modelo
+num catálogo inteiro pode exigir destilação. Nas verificações datadas,
+não havia comparação neutra entre TabPFN e TabFM sob protocolo idêntico
+(mesmas partições, mesmo pré-processamento, mesmo teto de 50.000 linhas
+de contexto e mesma exclusão do conjunto de 100 classes), e o
+Capítulo~\ref{chap:benchmark} a fornece.
+
+\subsection{Redes de Kolmogorov--Arnold em dados tabulares}
+\label{sec:rel-kan}
+
+A evidência original da KAN \citep{kan2024} se concentra em regressão
+simbólica e problemas científicos. O TabKAN \citep{tabkan2025} afirma
+que a sua melhor configuração (ChebyKAN) supera o XGBoost e
+\emph{transformers} tabulares em dez conjuntos de dados, com AUC média de
+0,857 contra 0,814 do XGBoost nos oito binários. Sete dos dez conjuntos
+têm menos de 8.000 linhas, não há regressão, e o XGBoost de referência
+parece pouco ajustado: tem AUC de 0,726 no \texttt{credit\_g}, onde o
+ajuste deste trabalho obtém 0,767 no \emph{hold-out}. O TabKANet
+\citep{tabkanet2024} usa camadas KAN apenas para representar os atributos
+numéricos. A literatura crítica aponta na direção contrária:
+\citet{kancritical2024} encontram o MLP vencendo em seis de oito tarefas
+de aprendizado de máquina, com igual número de parâmetros, e
+\citet{poeta2024}, a primeira comparação tabular independente entre KAN
+e MLP, não inclui GBDTs e treina por dez épocas. A lacuna é um teste da
+família contra o conjunto completo de GBDTs, redes e modelos de fundação
+num protocolo uniforme com vários critérios, que o
+Capítulo~\ref{chap:benchmark} fornece. \citet{poeta2024} antecede este
+trabalho na comparação isolada entre KAN e MLP, e a afirmação feita aqui
+se limita ao teste contra a grade completa.
+
+\subsection{Aceleração e serviço de modelos de fundação tabulares}
+\label{sec:rel-serving}
+
+O custo de inferência é a principal fraqueza operacional da família, e
+uma literatura de aceleração sem destilação cresceu rápido em 2026. O
+TACO \citep{taco2026} aprende a comprimir o contexto a cerca de 1\% do
+seu tamanho, com inferência até 94 vezes mais rápida; o CRUMB
+\citep{crumb2026} seleciona um contexto compacto sem retreino; e, entre
+setembro e outubro de 2026, surgiram a troca da maior parte dos blocos do
+\emph{transformer} por um mapeamento afim \citep{shallow2026}, o
+alinhamento de ativações para contextos reduzidos \citep{actalign2026} e
+a variante \emph{Fast} do TabPFN-3.5 \citep{tabpfn35tr2026}. Nas verificações
+datadas, essas propostas foram avaliadas só em classificação ou em
+previsão pontual, com uma exceção: o TabPFN-3.5-Fast também é avaliado
+pelos autores por CRPS, como professor mais rápido, e não como aluno
+destilado nem numa fronteira cruzada com outras estratégias. O MotherNet
+e o MotherTree \citep{mothernet2023,mothertree2026} geram preditores
+rápidos sem professor, a quantização da atenção em FP8 \citep{kubler2026}
+reduz o custo de cada passagem, e a calibração conformal do próprio
+professor \citep{park2026} obtém cobertura na latência do professor.
+Esses trabalhos são citados, e não executados neste estudo. Truncar o contexto e reduzir o \emph{ensemble}
+de inferência são práticas correntes, mas raramente medidas contra essas
+propostas ou entre si. A lacuna é de comparação cruzada: cada trabalho
+avalia a sua estratégia contra o professor completo, e nenhum mede
+destilar, comprimir o contexto e reduzir o \emph{ensemble} nos mesmos
+conjuntos de teste e nos mesmos eixos de custo, o que o
+Capítulo~\ref{chap:destilacao} faz.
+
+\subsection{Destilação de modelos de fundação tabulares}
+\label{sec:rel-destilacao}
+
+O trabalho que estabelece a destilação de modelos de fundação tabulares é
+o Pocket FM \citep{pocketfm2026}. Ele treina alunos XGBoost, CatBoost,
+LightGBM e MLP com alvos suaves de vários professores (TabICLv2,
+TabPFNv2.6, LimiX e Orion-MSP) em 153 conjuntos de dados; numa
+configuração específica, e não em média, os alunos retêm 96,5\% da AUC
+do professor, com acelerações de 38 a 860 vezes. O Pocket FM adota e
+defende a rotulagem fora da dobra estratificada e analisa quando a
+destilação funciona, com ganhos concentrados em baixa dimensionalidade; o
+seu trabalho irmão na área da saúde \citep{pocketfmhealth2026}
+acrescenta calibração e equidade em 19 conjuntos clínicos. Os dois tratam
+\textbf{apenas classificação}, assim como o GEAR \citep{gear2026} e o
+TabDistill \citep{tabdistill2025}. A destilação do TabPFN numa rede
+compacta, numa simulação de decisão de crédito, tem uma saída de
+classificação e uma de regressão pontual \citep{dey2026}. A destilação em
+modelos aditivos generalizados visa interpretabilidade, e não velocidade
+\citep{tfmgam2026}. A Prior Labs vende um motor de destilação fechado
+\citep{priorlabs2025}, \textbf{sem metodologia nem código públicos}. Um
+repositório público destila o TabFM em XGBoost, mas só para
+classificação e regressão pontual.\footnote{TabFMKD,
+\url{https://github.com/gegen07/TabFMKD} (último \emph{commit} em
+14/09/2026; acesso em 23/11/2026).}
+
+Contemporâneos deste trabalho, e posteriores aos seus experimentos
+principais de destilação (julho de 2026), \citet{jeong2026} estendem a
+destilação à regressão apenas no nível \textbf{pontual}: transferem as
+médias do professor por erro quadrático, avaliam por RMSE, usam
+professores mais fortes (TabPFN v3 e TabICLv2) e outro protocolo, e
+relatam ganhos pontuais. Não tratam de quantis, CRPS, calibração nem de
+fronteira entre estratégias. O Capítulo~\ref{chap:destilacao} discute
+como esses ganhos são compatíveis com o resultado negativo, de alcance
+delimitado, que este trabalho obtém na destilação pontual.
+
+Fora do mundo tabular, destilar distribuições é uma linha estabelecida:
+a distribuição preditiva bayesiana \citep{korattikara2015}, as
+distribuições de comitês em classificação \citep{malinin2020end2} e em
+regressão \citep{malinin2020rpn}, e a incerteza em visão computacional
+\citep{shen2021}. No mundo tabular, a incerteza de um comitê de redes já
+foi destilada em regressão, com avaliação por CRPS e cobertura
+\citep{park2025uncertainty}. Nas duas linhas, os professores têm pesos ou
+membros acessíveis, os alvos são paramétricos ou amostrais, e os alunos
+são redes. A destilação em árvores anterior aos modelos de fundação cobre
+a regressão só no nível pontual \citep{fakoor2020}. As peças existem
+separadas: a perda pinball \citep{koenker1978}, o CRPS e o seu estimador
+em grade \citep{gneiting2007,gneiting2011}, os objetivos de vários
+quantis nativos do XGBoost (desde a versão 2.0) e os quantis arbitrários
+do TabPFN v2.5. A lacuna é a composição: \textbf{destilação
+distribucional de um modelo de fundação tabular num aluno de árvores,
+medida contra um controle treinado por pinball e avaliada por CRPS e
+cobertura}. O TabFM, que já aparece como professor no repositório público
+citado, restrito a classificação e regressão pontual, é testado no
+Capítulo~\ref{chap:destilacao} como professor \emph{distribucional}, e a
+sua saída escalar na regressão \citep{kong2026} torna a resposta negativa
+por construção. Este trabalho não reivindica a formulação ``destilar um
+modelo de fundação tabular num aluno rápido'', que é do Pocket FM, nem a
+primeira destilação de modelos de fundação tabulares.
+
+\subsection{Seleção de algoritmos e meta-aprendizado}
+\label{sec:rel-selecao}
+
+A seleção de algoritmos por meta-características remonta a
+\citet{rice1976}, e \citet{mcelfresh2023} é a sua versão moderna para a
+escolha entre árvores e redes. Historicamente, roteadores aprendidos
+sobreajustam fora de grandes coleções de conjuntos de dados, e a
+evidência independente da era dos modelos de fundação aponta na mesma
+direção: abordagens globais por meta-características não se mostram
+robustas para escolher entre modelos dessa geração \citep{herre2026}. O
+que falta à prática é validar o recomendador no regime que os
+\emph{benchmarks} reais ocupam, isto é, com validação LODO explícita e
+$N = 18$ conjuntos, algo que a literatura de recomendação raramente
+relata nesse regime. O Capítulo~\ref{chap:framework} faz esse teste e,
+em consequência, orienta o arcabouço para restrições verificáveis em vez
+de roteamento aprendido.
+
+%% ----------------------------------------------------------------------------
+\section{Síntese das lacunas}
+\label{sec:rel-sintese}
+
+A Tabela~\ref{tab:lacunas} consolida os eixos: o que a literatura
+oferece, a lacuna encontrada nas verificações datadas e onde esta
+dissertação a trata. Nenhuma é uma lacuna de formulação, porque a
+mecânica da destilação é clássica e os protocolos de \emph{benchmark}
+estão consolidados; são lacunas de medição sob um protocolo uniforme.
+Duas foram parcialmente reduzidas durante o projeto, e ambas têm o
+alcance delimitado de acordo: \citet{poeta2024} anteciparam um teste
+independente da KAN num escopo estreito, e \citet{jeong2026} chegaram à
+regressão pontual.
+
+\begin{table}[htbp]
+\centering
+\caption[Mapa das lacunas por eixo da literatura]{Mapa das lacunas por
+eixo da literatura, segundo as verificações datadas de julho a novembro
+de 2026, com conferências pontuais em 11/12/2026. Fonte: elaboração
+própria.}
+\label{tab:lacunas}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.16\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.08\textwidth}}
+\toprule
+\textbf{Eixo} & \textbf{O que existe} & \textbf{Lacuna} & \textbf{Onde} \\
+\midrule
+\emph{Benchmarks} de árvores e redes &
+Protocolos consolidados \citep{grinsztajn2022,mcelfresh2023,gorishniy2021};
+\emph{benchmark} vivo (TabArena) &
+Geração de 2026 e família KAN ausentes; vários critérios com o custo
+medido no mesmo protocolo &
+Cap.~\ref{chap:benchmark} \\
+\addlinespace
+Avaliação dos modelos de fundação &
+Números dos autores (TabFM); avaliação distribucional dos
+\emph{professores}, sem destilação
+\citep{izbicki2026,landsgesell2026,scoringbench2026} &
+Comparação neutra entre TabPFN e TabFM sob protocolo idêntico &
+Cap.~\ref{chap:benchmark} \\
+\addlinespace
+Família KAN em tabelas &
+Avaliações independentes só contra MLPs, sem GBDTs nem modelos de
+fundação e sem o eixo de latência \citep{poeta2024,kancritical2024} &
+Teste contra a grade completa num protocolo uniforme com vários
+critérios &
+Cap.~\ref{chap:benchmark} \\
+\addlinespace
+Aceleração e serviço &
+Estratégias avaliadas isoladamente: TACO, CRUMB, MotherNet,
+quantização FP8 \citep{taco2026,crumb2026,mothernet2023,kubler2026} &
+Fronteira cruzada entre destilar, comprimir o contexto e reduzir o
+\emph{ensemble}, nos mesmos conjuntos de teste &
+Cap.~\ref{chap:destilacao} \\
+\addlinespace
+Destilação de modelos de fundação &
+Classificação \citep{pocketfm2026,pocketfmhealth2026,gear2026};
+regressão pontual \citep{jeong2026,dey2026}; motor comercial fechado
+\citep{priorlabs2025} &
+Regressão \emph{distribucional}: curvas de quantis, CRPS, cobertura;
+papel da rotulagem fora da dobra na calibração; TabFM como professor
+distribucional &
+Cap.~\ref{chap:destilacao} \\
+\addlinespace
+Seleção de algoritmos &
+Meta-características desde \citet{rice1976}; fragilidade na era dos
+modelos de fundação \citep{herre2026} &
+Roteador testado sob LODO com $N$ pequeno; política por restrições
+avaliada por \emph{regret} &
+Cap.~\ref{chap:framework} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As três questões de pesquisa se distribuem por essas linhas. A QP1 trata
+das três primeiras: uma comparação neutra, com vários critérios, que
+inclui os modelos de fundação de 2026 e a família de Kolmogorov--Arnold
+sob um único protocolo (Capítulo~\ref{chap:benchmark}). A QP2 trata da
+linha de seleção de algoritmos: um roteador aprendido testado sob LODO
+com $N$ pequeno, e políticas fixas e por restrições avaliadas por
+\emph{regret} (Capítulo~\ref{chap:framework}). A QP3 trata das duas
+linhas restantes: a inversão de custos que o \emph{benchmark} quantifica
+é o problema tratado pela destilação distribucional e pela fronteira
+cruzada de serviço (Capítulo~\ref{chap:destilacao}). As lacunas são
+distintas, mas encadeadas: o \emph{benchmark} produz a evidência que o
+arcabouço organiza, e o custo que ele mede é o que a destilação ataca.

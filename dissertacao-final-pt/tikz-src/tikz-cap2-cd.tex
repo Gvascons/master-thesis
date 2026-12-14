@@ -1,0 +1,57 @@
+%% Figura do capítulo 2: régua de diferença crítica (DC) do teste de Nemenyi.
+%% Esquemática: os cinco modelos A a E, suas colocações médias e a barra DC
+%% de 2,5 são hipotéticos (não são colocações reais do estudo). Os valores
+%% da DC no rodapé são reais: N = 10 conjuntos, alfa = 0,05, k = 11 modelos
+%% (DC = 4,77) e k = 14 modelos (DC = 6,27), com q_0,05 de Nemenyi
+%% (3,219 e 3,354).
+%% Compilar: pdflatex tikz-cap2-cd.tex && mv tikz-cap2-cd.pdf ../images/
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb,textcomp}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing,patterns}
+\begin{document}
+\begin{tikzpicture}[font=\small, x=1.6cm, y=1cm,
+  grupo/.style={line width=2.2pt, line cap=round}]
+
+% eixo
+\draw[thick] (1,0) -- (7,0);
+\foreach \t in {1,...,7} {
+  \draw (\t,0) -- (\t,0.12);
+  \node[font=\footnotesize, above] at (\t,0.12) {\t};
+}
+\node[font=\footnotesize, anchor=south] at (5.5,0.6) {colocação média};
+\node[font=\footnotesize, anchor=north] at (1,-0.05) {(melhor)};
+
+% barra DC
+\draw[thick] (1,1.25) -- (2.93,1.25);
+\draw (1,1.12) -- (1,1.38);
+\draw (2.93,1.12) -- (2.93,1.38);
+\node[font=\footnotesize, above] at (1.97,1.27) {DC com $k = 5$: 1,93};
+
+% modelos hipotéticos
+\foreach \x/\n in {1.8/A, 2.4/B, 3.6/C, 5.2/D, 6.3/E} {
+  \draw[thick] (\x,-0.15) -- (\x,0.15);
+  \draw[black!50] (\x,-0.15) -- (\x,-1.15);
+  \node[font=\footnotesize\bfseries, anchor=north] at (\x,-1.15) {\n};
+}
+
+% grupos não separados (amplitude menor que a DC)
+\draw[grupo] (1.75,-0.45) -- (3.65,-0.45);
+\draw[grupo] (3.55,-0.75) -- (5.25,-0.75);
+\draw[grupo] (5.15,-0.45) -- (6.35,-0.45);
+
+\node[font=\footnotesize, align=left, anchor=west, text width=27mm]
+  at (7.25,-0.55) {modelos ligados por uma barra: diferença menor que a DC};
+
+% fórmula e valores reais
+\node[anchor=north, align=center] at (4.6,-1.75)
+  {$\mathrm{DC} = q_{\alpha}\sqrt{\dfrac{k(k+1)}{6N}}$\qquad
+   {\footnotesize com $N = 10$ conjuntos e $\alpha = 0{,}05$:\quad
+   $k = 11 \Rightarrow \mathrm{DC} = 4{,}77$;\quad
+   $k = 14 \Rightarrow \mathrm{DC} = 6{,}27$}};
+\end{tikzpicture}
+\end{document}

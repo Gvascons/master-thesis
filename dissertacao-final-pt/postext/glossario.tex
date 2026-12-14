@@ -1,0 +1,80 @@
+%% Glossário (elemento pós-textual, NBR 14724: referências, glossário,
+%% apêndice). Tradução do glossário da versão curta @2f78d75 (B16,
+%% 26/11/2026). Cada definição repete uma já dada nos capítulos; nenhum
+%% número novo. Revisar ao fim de cada capítulo: a definição aqui deve
+%% coincidir com a do texto.
+\chapter*{Glossário}
+\addcontentsline{toc}{chapter}{Glossário}
+\markboth{GLOSSÁRIO}{GLOSSÁRIO}
+\begin{description}\itemsep3pt
+  \item[Acurácia de classificação] A fração de previsões corretas na
+    classificação; métrica secundária neste trabalho, distinta do
+    desempenho preditivo.
+  \item[Aprendizado em contexto] Predição por uma única passagem direta
+    de um \emph{Transformer} pré-treinado, de pesos congelados, que
+    recebe o conjunto de treino como entrada em vez de ser ajustado a
+    ele.
+  \item[Cobertura] A fração dos alvos do \emph{hold-out} que caem dentro
+    de um intervalo de predição, comparada com o nível nominal do
+    intervalo.
+  \item[Contexto] As linhas de treino rotuladas que um modelo de
+    aprendizado em contexto recebe como entrada, junto com a linha de
+    consulta, no momento da predição.
+  \item[Controle] A arquitetura do aluno treinada pela perda
+    \emph{pinball} sobre os rótulos verdadeiros, sem professor; a
+    referência contra a qual a destilação é medida.
+  \item[CRPS] \emph{Continuous ranked probability score}: escore de uma
+    distribuição preditiva inteira, na unidade do alvo; quanto menor,
+    melhor. Estimado aqui como o dobro da perda \emph{pinball} média
+    sobre 19 níveis de quantil.
+  \item[Cruzamento de quantis] Predição em que um nível de quantil mais
+    alto recebe valor menor que um nível mais baixo; corrigido pela
+    reordenação dos quantis de cada linha.
+  \item[Desempenho preditivo] O resultado de um modelo na métrica
+    principal da sua tarefa, que muda conforme a tarefa.
+  \item[Destilação] Treinamento de um modelo pequeno, o \emph{aluno},
+    para imitar as saídas de um modelo maior, o \emph{professor}. Neste
+    trabalho, o aluno é treinado nessas saídas em vez dos rótulos
+    observados. A destilação pontual usa as médias do professor; a
+    distribucional usa as suas curvas de quantis.
+  \item[Fronteira de Pareto] O conjunto dos modelos não dominados por
+    nenhum outro, em que um modelo domina outro se é pelo menos tão bom
+    em todos os critérios e estritamente melhor em pelo menos um (aqui,
+    desempenho e custo).
+  \item[\emph{Hold-out}] Os 20\% de cada conjunto de dados separados
+    antes de qualquer seleção. Todo resultado final reportado é medido
+    nele.
+  \item[Latência de serviço] O tempo amortizado para predizer uma
+    linha, em microssegundos por linha, medido em lote no conjunto de
+    dados e no \emph{hardware} de referência.
+  \item[\emph{Leave-one-dataset-out}] Validação de um recomendador
+    ajustado em todos os conjuntos de dados menos um e testado no
+    conjunto deixado de fora.
+  \item[Meta-característica] Propriedade descritiva de um conjunto de
+    dados (tamanho, dimensionalidade, desbalanceamento) usada como
+    entrada de um recomendador de modelos.
+  \item[Modelo de fundação (tabular)] Modelo pré-treinado que prediz em
+    um conjunto de dados novo sem ser treinado nele, por aprendizado em
+    contexto. Neste trabalho, TabPFN e TabFM.
+  \item[Oráculo (intrafamília)] Política creditada com o melhor modelo
+    da família recomendada em cada conjunto de dados, escolhido
+    conhecendo os resultados; um teto para a família, não uma política
+    executável.
+  \item[Perda \emph{pinball}] A perda assimétrica cujo minimizador em
+    valor esperado é o quantil $\tau$; a perda de treino da regressão
+    quantílica.
+  \item[\emph{Pool}] Os 80\% de cada conjunto de dados que restam após a
+    separação do \emph{hold-out}; alimenta toda a seleção.
+  \item[\emph{Regret}] A distância normalizada entre o melhor modelo em
+    um conjunto de dados e o melhor modelo da família que uma política
+    recomenda: 0 quando a família recomendada contém o melhor modelo, 1
+    quando o melhor que ela oferece é o pior.
+  \item[Retenção] A fração da vantagem de CRPS do professor sobre o
+    controle que o aluno destilado preserva.
+  \item[ROPE] Região de equivalência prática: a faixa dentro da qual uma
+    diferença de desempenho é tratada como irrelevante; $\pm 0{,}01$ de
+    AUC na análise principal.
+  \item[Rotulagem fora da dobra] Rotulagem do \emph{pool} de treino por
+    um professor condicionado apenas às outras dobras, nunca à dobra
+    que está sendo rotulada.
+\end{description}

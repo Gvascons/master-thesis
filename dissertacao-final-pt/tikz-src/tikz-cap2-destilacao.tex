@@ -1,0 +1,74 @@
+%% Figura do capítulo 2: desenho da destilação distribucional (professor,
+%% aluno e controle) e leitura da retenção. Fluxo esquemático; os números
+%% da régua são reais: cpu_activity, CRPS do controle 1,294, do aluno 1,178
+%% e do professor 1,061, retenção 0,50 (dissertacao-en-short, capítulo 7,
+%% cap7-destilacao.tex linhas 65 a 67 e tabela na linha 208). As diferenças
+%% 0,116 e 0,233 são calculadas com os valores arredondados mostrados
+%% (com quatro casas: 0,1166 e 0,2333; retenção 0,4998).
+%% Compilar: pdflatex tikz-cap2-destilacao.tex && mv tikz-cap2-destilacao.pdf ../images/
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath,amssymb,textcomp}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing,patterns}
+\begin{document}
+\begin{tikzpicture}[
+  font=\small,
+  caixa/.style={draw, rounded corners=2pt, align=center, inner sep=4pt,
+                minimum height=8mm, font=\footnotesize, minimum width=46mm},
+  destaque/.style={caixa, fill=black!6},
+  seta/.style={-{Stealth[length=2mm]}, semithick},
+  node distance=5mm and 8mm]
+
+% fluxo
+\node[caixa, minimum width=40mm] (treino) at (5.25,0) {Conjunto de treino (80\%)};
+\node[destaque] (prof) at (2.4,-1.5)
+  {\textbf{Professor (TabPFN-2.5)}\\rotula cada dobra sem tê-la visto\\(rotulagem fora da dobra)};
+\node[caixa, below=of prof] (quant) {19 quantis por linha};
+\node[destaque, below=of quant] (aluno)
+  {\textbf{Aluno (XGBoost)}\\erro quadrático contra os quantis};
+\node[caixa] (rot) at (8.1,-1.5) {Rótulos reais};
+\node[destaque] (ctrl) at (aluno -| rot)
+  {\textbf{Controle (XGBoost)}\\perda \emph{pinball} nos rótulos};
+\node[caixa, minimum width=60mm] (teste) at ($(aluno.south)!0.5!(ctrl.south)+(0,-1.0)$)
+  {Conjunto de teste guardado (20\%)\\qualidade da distribuição e cobertura};
+
+\draw[seta] (treino.south) -- ++(0,-0.3) -| (prof.north);
+\draw[seta] (treino.south) -- ++(0,-0.3) -| (rot.north);
+\draw[seta] (prof) -- (quant);
+\draw[seta] (quant) -- (aluno);
+\draw[seta] (rot) -- (ctrl);
+\draw[seta] (aluno.south) -- ++(0,-0.25) -| ([xshift=-12mm]teste.north);
+\draw[seta] (ctrl.south) -- ++(0,-0.25) -| ([xshift=12mm]teste.north);
+
+% régua da retenção
+% posição x = 30 * (1,35 - CRPS), deslocada para começar em x = 0
+\begin{scope}[yshift=-9.3cm]
+  \node[font=\small\bfseries, anchor=west] at (0,2.3)
+    {Retenção (exemplo real: cpu\_activity)};
+  \draw[-{Stealth[length=2mm]}] (0,0) -- (10.6,0);
+  \node[font=\footnotesize, anchor=north] at (5.3,-0.5)
+    {erro da distribuição prevista (CRPS; menor é melhor)};
+  \foreach \v/\r in {1.30/{1{,}30}, 1.20/{1{,}20}, 1.10/{1{,}10}} {
+    \pgfmathsetmacro{\xx}{30*(1.35-\v)}
+    \draw[black!50] (\xx,0) -- (\xx,-0.08);
+    \node[font=\scriptsize, black!60, below] at (\xx,-0.08) {$\r$};
+  }
+  \foreach \v/\n/\r in {1.294/controle/{1{,}294}, 1.178/aluno/{1{,}178}, 1.061/professor/{1{,}061}} {
+    \pgfmathsetmacro{\xx}{30*(1.35-\v)}
+    \fill (\xx,0) circle (1.1mm);
+    \node[font=\footnotesize, anchor=south, align=center] at (\xx,0.12) {\n\\$\r$};
+  }
+  \draw[decorate, decoration={brace, amplitude=4pt}]
+    ({30*(1.35-1.294)},0.85) -- node[above=4pt, font=\footnotesize] {$0{,}116$} ({30*(1.35-1.178)},0.85);
+  \draw[decorate, decoration={brace, amplitude=4pt}]
+    ({30*(1.35-1.294)},1.35) -- node[above=4pt, font=\footnotesize, fill=white, inner sep=1pt] {$0{,}233$} ({30*(1.35-1.061)},1.35);
+  \node[anchor=north, font=\footnotesize] at (5.3,-0.95)
+    {$\text{retenção} = \dfrac{1{,}294 - 1{,}178}{1{,}294 - 1{,}061}
+      = \dfrac{0{,}116}{0{,}233} \approx 0{,}50$};
+\end{scope}
+\end{tikzpicture}
+\end{document}

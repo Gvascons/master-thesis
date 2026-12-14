@@ -1,0 +1,687 @@
+%% ============================================================================
+%% CAPÍTULO 3: METODOLOGIA EXPERIMENTAL
+%% Números com origem nos artefatos versionados do repositório (results/).
+%% ============================================================================
+\chapter{Metodologia experimental}
+\label{chap:metodologia}
+
+Este capítulo descreve o protocolo comum à parte empírica: 14 modelos de
+três famílias avaliados em 18 conjuntos de dados públicos do OpenML. Os
+hiperparâmetros são escolhidos por validação cruzada interna, e todo
+número de desempenho relatado é medido numa partição de teste separada
+antes de qualquer escolha. O capítulo termina, antes de qualquer
+resultado, com as limitações do próprio desenho. O desenho da
+destilação tem documento próprio e é apresentado no
+Capítulo~\ref{chap:destilacao}; aqui entram só os dados, as partições e
+os hiperparâmetros que ela herda.
+
+%% ----------------------------------------------------------------------------
+\section{Princípios do desenho}
+\label{sec:met-visao}
+
+Um único protocolo serve às três questões de pesquisa: as mesmas
+partições, sementes e orçamentos alimentam o \emph{benchmark} (QP1), o
+\emph{framework} de decisão (QP2) e a destilação (QP3). Quatro princípios o
+orientam. O primeiro é a separação estrita entre escolha e medição: a
+partição de teste nunca é vista por nenhuma etapa de escolha. O segundo
+é a igualdade de condições entre os modelos; as assimetrias que não se
+podem evitar, como o uso dos modelos de fundação sem ajuste e os
+orçamentos de ajuste desiguais (o número de configurações testadas na
+busca), são declaradas e medidas, e não escondidas. O terceiro é o
+conjunto de dados como unidade de análise estatística, nunca a dobra
+(Seção~\ref{sec:fund-estatistica}). O quarto
+é a rastreabilidade: todo número remonta a um artefato versionado no
+repositório do projeto.
+
+O capítulo também fixa o que é inferencial e o que é descritivo. Os
+testes estatísticos do \emph{benchmark} são lidos nos 10 conjuntos de
+classificação binária; a classificação multiclasse ($N = 3$) e a
+regressão ($N = 5$) do \emph{benchmark} são lidas de forma descritiva,
+pelo motivo aritmético exposto na Seção~\ref{sec:met-estatistica}. Os
+testes da destilação usam os seus 20 conjuntos de regressão
+(Capítulo~\ref{chap:destilacao}).
+
+As decisões de desenho foram datadas no histórico do repositório
+(Tabela~\ref{tab:met-registro}). Duas linhas mostram a diferença que
+importa. As hipóteses H1 a H3 da destilação foram escritas em
+15/07/2026, antes de qualquer execução: são um \emph{pré-registro}, em
+que a hipótese e o critério que a decide ficam datados antes do
+experimento. O teste do sinal da destilação e a extensão a 20 conjuntos
+foram fixados em 20/07/2026, depois de uma leitura intermediária com 15
+conjuntos: são uma \emph{decisão após ver dados}, fora do pré-registro.
+O próprio registro declara isso no adendo de 23/11/2026, e o
+Capítulo~\ref{chap:destilacao} aplica ao teste a correção
+correspondente. Os demais rótulos da coluna ``Tipo'' graduam essa
+distinção. Uma decisão de \emph{desenho} fixa o que será estudado, sem
+hipótese associada. Na \emph{análise registrada}, o desenho foi escrito
+antes da leitura do resultado, mas sem prova independente dessa ordem;
+é o caso do E2, registrado e executado no mesmo dia.
+O \emph{adendo} acrescenta algo depois, sem apagar o registro original;
+a \emph{errata} corrige um erro que afetava resultados já relatados; e
+a \emph{retificação} corrige a descrição de um procedimento sem mudar
+código nem resultados.
+
+\begin{table}[htbp]
+\centering
+\caption[Registro datado das decisões de desenho]{Registro datado das
+decisões de desenho, com o \emph{commit} que as fixa no repositório.
+Fonte: elaboração própria, a partir do histórico do repositório.}
+\label{tab:met-registro}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.11\textwidth}}
+\toprule
+\textbf{Data} & \textbf{O que foi fixado} & \textbf{Tipo} & \textbf{\emph{Commit}} \\
+\midrule
+13/07/2026 & Elenco fechado em 14 modelos, com KAN, TabKAN e TabFM & desenho & 7269192 e a1f65c5 \\
+15/07/2026 & Destilação: hipóteses H1 a H3, em 5 conjuntos & pré-registro & eb0f223 \\
+18/07/2026 & Decisões de implementação da destilação & adendo & 49d58db \\
+20/07/2026 & Teste do sinal, elegibilidade de 3 mil a 100 mil linhas na coleção OpenML-CTR23 e extensão a 20 conjuntos, depois da leitura intermediária com 15 & decisão após ver dados & f2452fb \\
+05/10/2026 & E1 (alternativas clássicas ao aluno) e E2 (\emph{regret} ponderado), executados no mesmo dia & E1 pré-registrado; E2 análise registrada & 0505acd \\
+14/10/2026 & E3 (utilidade de decisão) e mais quatro análises de apoio & pré-registro & c81842e \\
+19/10/2026 & Identidade dos conjuntos de regressão corrigida; três desvios da destilação registrados com atraso (Seção~\ref{sec:destil-setup}) & errata e adendo & 7180f1b \\
+22/10/2026 & Complementaridade por instância (H-C1 a H-C4; Seção~\ref{sec:cap5-ato5}) & pré-registro & 499d883 \\
+23/11/2026 & Leitura intermediária declarada e correção sequencial; medições de acompanhamento (\texttt{TotalCharges} e alvo padronizado, rotuladas ``24/11'' no documento) & adendo & 777e623 \\
+08/12/2026 & Política de subamostragem do professor da destilação & retificação & 467ce12 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ----------------------------------------------------------------------------
+\section{Conjuntos de dados}
+\label{sec:met-datasets}
+
+O \emph{benchmark} usa 18 conjuntos de dados públicos do OpenML
+\citep{vanschoren2014}: 10 de classificação binária, 3 de classificação
+multiclasse e 5 de regressão (Tabela~\ref{tab:met-datasets}). A escolha
+seguiu quatro critérios. O primeiro é cobrir as três tarefas, com
+conjuntos de regressão tirados de coleções curadas como a OpenML-CTR23
+\citep{fischer2023}. O segundo é cobrir uma faixa larga de tamanho, de
+cerca de mil linhas (\texttt{credit\_g}) a 581 mil
+(\texttt{covertype}), porque a resposta à QP1 pode depender do tamanho:
+a literatura indica que a liderança troca de mãos ao longo desse eixo
+(Seção~\ref{sec:rel-benchmarks}). O terceiro é
+incluir conjuntos só numéricos, mistos e um caso de categorias de alta
+cardinalidade (\texttt{amazon\_employee}), porque o tratamento de
+categorias separa historicamente as famílias
+\citep{grinsztajn2022, mcelfresh2023}. O quarto é o desbalanceamento
+realista: de 1:1 a cerca de 16:1 na classificação binária, e de 103:1
+entre as classes extremas do \texttt{covertype}.
+
+\begin{table}[htbp]
+\centering
+\caption[Os 18 conjuntos de dados do \emph{benchmark}]{Os 18 conjuntos
+de dados do \emph{benchmark}, com tamanhos aproximados antes do teto de
+100 mil linhas. Fonte: elaboração própria, a partir do OpenML.}
+\label{tab:met-datasets}
+\small
+\begin{tabular}{llrrrrl}
+\toprule
+\textbf{Conjunto} & \textbf{Tarefa} & \textbf{ID} & $\boldsymbol{n}$ & $\boldsymbol{d}$ & \textbf{Classes} & \textbf{Atributos} \\
+\midrule
+adult                   & binária & 1590  & 49.000  & 14 & 2 & mistos \\
+amazon\_employee        & binária & 4135  & 33.000  & 9  & 2 & categóricos \\
+bank\_marketing         & binária & 1461  & 45.000  & 16 & 2 & mistos \\
+cardiovascular\_disease & binária & 45547 & 70.000  & 11 & 2 & mistos \\
+credit\_g               & binária & 31    & 1.000   & 20 & 2 & mistos \\
+give\_me\_some\_credit  & binária & 46929 & 150.000 & 10 & 2 & numéricos \\
+higgs                   & binária & 23512 & 98.000  & 28 & 2 & numéricos \\
+magictelescope          & binária & 44125 & 13.000  & 10 & 2 & numéricos \\
+phoneme                 & binária & 1489  & 5.400   & 5  & 2 & numéricos \\
+telco\_customer\_churn  & binária & 42178 & 7.000   & 19 & 2 & mistos \\
+\midrule
+covertype               & multiclasse & 1596  & 581.000 & 54 & 7   & mistos \\
+helena                  & multiclasse & 41169 & 65.000  & 27 & 100 & numéricos \\
+jannis                  & multiclasse & 41168 & 84.000  & 54 & 4   & numéricos \\
+\midrule
+california\_housing$^{\dagger}$ & regressão & 44090 & 21.000  & 8  & -- & numéricos \\
+kin8nm                  & regressão & 44980 & 8.192   & 8  & -- & numéricos \\
+online\_news$^{\ddagger}$ & regressão & 44064 & 40.000  & 59 & -- & mistos \\
+wine\_quality           & regressão & 287   & 6.500   & 11 & -- & numéricos \\
+year\_prediction        & regressão & 44027 & 515.000 & 90 & -- & numéricos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os conjuntos com mais de 100 mil linhas (\texttt{covertype},
+\texttt{year\_prediction} e \texttt{give\_me\_some\_credit}) são
+subamostrados a 100 mil \emph{antes de qualquer partição}, de forma
+estratificada na classificação e aleatória simples na regressão. Tetos
+desse tipo são comuns em \emph{benchmarks} tabulares
+\citep{grinsztajn2022}, e o de 100 mil delimita o regime estudado: dados
+tabulares pequenos e médios.
+
+Duas notas tratam da identidade dos conjuntos, conferida no OpenML e
+corrigida na errata de 19/10/2026 (Tabela~\ref{tab:met-registro}).
+($\dagger$)~O \texttt{california\_housing} de ID 44090 é a variante de
+\citet{grinsztajn2022} com o \textbf{alvo binarizado na mediana}, e não a
+regressão original. Todos os modelos competem na mesma tarefa, e as
+posições entre eles continuam válidas: com alvo 0 ou 1, o RMSE é a raiz
+do escore de Brier, a média do quadrado da diferença entre a
+probabilidade prevista e o rótulo, calculado com as previsões sem
+corte. O conjunto, porém, não serve para leituras distribucionais, e
+todo resultado principal do Capítulo~\ref{chap:destilacao} que o inclui
+é repetido sem ele. ($\ddagger$)~O \texttt{online\_news} é o
+OnlineNewsPopularity, com o logaritmo do número de compartilhamentos
+como alvo contínuo.
+
+A destilação trabalha com 20 conjuntos de regressão: os 5 acima e 15 da
+coleção OpenML-CTR23 \citep{fischer2023}. A regra de elegibilidade
+desses 15 e os conjuntos que ela deixou de fora são tratados no
+Capítulo~\ref{chap:destilacao}.
+
+%% ----------------------------------------------------------------------------
+\section{Modelos avaliados}
+\label{sec:met-modelos}
+
+O \emph{benchmark} compara 14 modelos de três famílias, já apresentadas
+na Seção~\ref{sec:fund-modelos}. A Tabela~\ref{tab:met-modelos}
+acrescenta o que o Capítulo~\ref{chap:fundamentacao} não traz: a
+referência e a procedência de cada implementação.
+
+\begin{table}[htbp]
+\centering
+\caption[Os 14 modelos e a procedência das implementações]{Os 14 modelos
+e a procedência de cada implementação. ``Própria'' indica implementação
+no repositório; SAINT, STab e TabKAN foram reimplementados a partir dos
+artigos originais; a KAN adapta a \emph{efficient-kan}. O asterisco marca
+a extensão de 2026. Fonte: elaboração própria.}
+\label{tab:met-modelos}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+\textbf{Família} & \textbf{Modelo} & \textbf{Referência} & \textbf{Implementação} \\
+\midrule
+\multirow{3}{*}{GBDT}
+ & XGBoost        & \citet{chen2016}          & oficial \\
+ & LightGBM       & \citet{ke2017}            & oficial \\
+ & CatBoost       & \citet{prokhorenkova2018} & oficial \\
+\midrule
+\multirow{9}{*}{\shortstack[l]{Aprendizado\\profundo}}
+ & MLP            & \citet{gorishniy2021}     & própria (referência) \\
+ & RealMLP        & \citet{realmlp2024}       & oficial \\
+ & TabM           & \citet{tabm2025}          & oficial \\
+ & TabNet         & \citet{arik2021}          & da comunidade \\
+ & FT-Transformer & \citet{gorishniy2021}     & própria \\
+ & SAINT          & \citet{somepalli2021}     & reimplementada \\
+ & STab           & \citet{stab-ref}          & reimplementada \\
+ & KAN$^{*}$      & \citet{kan2024}           & adaptada \\
+ & TabKAN$^{*}$   & \citet{tabkan2025}        & reimplementada \\
+\midrule
+\multirow{2}{*}{\shortstack[l]{Modelos de\\fundação}}
+ & TabPFN-2.5     & \citet{hollmann2025, priorlabs2025} & oficial \\
+ & TabFM$^{*}$    & \citet{tabfm2026}         & oficial (v1.0.1) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Cinco modelos foram implementados neste trabalho: o MLP e o
+FT-Transformer, como implementações próprias, e o SAINT, o STab e o
+TabKAN, reimplementados a partir dos artigos por falta de um pacote que
+coubesse no protocolo comum. No caso do TabKAN, o pacote dos autores
+treina em lote cheio, sem parada antecipada, sem saída de probabilidades
+e sem regressão. A reimplementação tem um custo de interpretação: um
+resultado fraco de um modelo reimplementado mistura o método com a
+implementação. Uma checagem de sanidade reduz esse risco. O TabKAN
+reimplementado chega a AUC de 0,914 no \texttt{adult}, compatível com o
+0,905 que os autores relatam para a mesma variante ChebyKAN
+\citep{tabkan2025}.
+
+Os desvios em relação aos artigos originais são declarados aqui. KAN e
+TabKAN treinam com AdamW em minilotes de 256 linhas, como as demais
+redes, e não com o otimizador L-BFGS sobre o conjunto inteiro de uma
+vez. A KAN não aumenta os pontos da grade durante o treino (refinamento
+de grade), normaliza a entrada de cada camada KAN e usa grade em
+$[-2, 2]$, porque as entradas padronizadas caem em boa parte fora da
+grade original em $[-1, 1]$ \citep{kan2024}. O STab faz a média de 8 passagens estocásticas
+durante a busca de hiperparâmetros e de 64 na avaliação.
+
+Os dois modelos de fundação entram \textbf{sem ajuste} aos dados do
+\emph{benchmark}, no regime chamado \emph{zero-shot}: o ``treino''
+consiste em condicionar o modelo pré-treinado à partição de treino, por
+aprendizado em contexto (Seção~\ref{sec:fund-fm}). A assimetria é
+deliberada, porque esse regime é justamente a afirmação posta à prova,
+e as políticas de inferência dos dois modelos são fixas, sem ajuste aos
+dados. Cada modelo usa um \emph{ensemble} de inferência de 8 membros, o
+padrão da biblioteca do TabPFN-2.5, repetido no TabFM para igualar a
+comparação e o custo; o padrão da biblioteca do TabFM é 32
+\citep{tabfm2026}. O efeito do tamanho do \emph{ensemble} sobre o
+desempenho preditivo do \emph{benchmark} não foi medido. Cada membro é
+condicionado a um contexto de no máximo 50 mil linhas. No TabFM, a
+própria biblioteca subamostra o \emph{pool} em cada membro. No TabPFN,
+quando a partição de treino passa de 50 mil linhas, sorteiam-se 4
+subamostras de 50 mil, cada uma com um \emph{ensemble} de 8 membros, e a
+previsão é a média dos 32.\footnote{Isso ocorre em 6 conjuntos: em todos
+os ajustes do \texttt{covertype}, do \texttt{give\_me\_some\_credit},
+do \texttt{higgs}, do \texttt{jannis} e do \texttt{year\_prediction}, e só
+no ajuste final do \texttt{cardiovascular\_disease}, cujas dobras de
+validação cruzada ficam abaixo de 50 mil linhas.} Essa é a política
+do \emph{benchmark}; o professor da destilação usa uma única subamostra
+(Capítulo~\ref{chap:destilacao}). As versões são fixadas: TabPFN 2.5 e
+TabFM v1.0.1, com os pesos \texttt{tabfm-1.0.0-pytorch}, executado em
+PyTorch com precisão bf16.
+
+O conjunto \texttt{helena} tem 100 classes, acima do limite de 10 dos
+dois modelos de fundação. As duas células TabPFN$\times$\texttt{helena}
+e TabFM$\times$\texttt{helena} são \emph{exclusões estruturais}: limites
+nativos das versões usadas, e não falhas de execução. A matriz final tem 250
+das 252 células possíveis. O TabPFN-2.5 oferece uma extensão oficial
+para muitas classes, que não foi usada, para manter os dois modelos na
+sua forma nativa. Remover o \texttt{helena} do estudo esconderia
+justamente o tipo de restrição que uma decisão prática precisa ver.
+
+%% ----------------------------------------------------------------------------
+\section{Protocolo experimental}
+\label{sec:met-protocolo}
+
+A Figura~\ref{fig:met-protocolo} resume o protocolo. As caixas
+sombreadas marcam os dados e a etapa que nenhuma escolha observa.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{images/tikz-cap3-protocolo.pdf}
+\caption[Protocolo experimental]{Protocolo experimental: 20\% de cada
+conjunto separados antes de tudo; busca de hiperparâmetros por validação
+cruzada interna de 3 dobras sobre o \emph{pool}, feita uma única vez;
+reavaliação em 5 dobras externas com os hiperparâmetros fixos; uma
+medição no \emph{hold-out}. Fonte: elaboração própria.}
+\label{fig:met-protocolo}
+\end{figure}
+
+\textbf{Partição de teste intocada.} Suponha que a busca de
+hiperparâmetros do XGBoost no \texttt{adult} pudesse consultar as linhas
+usadas na medição final. Entre 100 configurações, ela tenderia a escolher
+a que melhor acerta justamente aquelas linhas, e a AUC relatada mediria
+em parte a sorte dessa escolha, e não o desempenho em dados novos. Para
+evitar isso, antes de qualquer validação cruzada, 20\% de cada conjunto
+são separados como \emph{hold-out} (estratificado na classificação;
+semente 42), e os 80\% restantes formam o \emph{pool} de
+desenvolvimento (Seção~\ref{sec:fund-tabular}), onde acontece toda a
+escolha. Todo número de desempenho relatado vem só do \emph{hold-out},
+o que elimina o vazamento da escolha para a medição. A separação não
+elimina, porém, a variação que viria de sortear
+outra partição. Com outros 20\% como teste, as linhas seriam outras e a
+métrica mudaria um pouco, tanto mais quanto menor o conjunto: a
+meia-largura do intervalo de confiança de 95\% da AUC do XGBoost é de
+0,005 no \texttt{adult} (9.769 linhas de teste) e de 0,073 no
+\texttt{credit\_g} (200 linhas). Essa variação está declarada na
+Tabela~\ref{tab:met-limitacoes}, e por isso nenhuma conclusão depende
+de um conjunto só. A proporção de 80 para 20 equilibra dois recursos
+finitos. Do lado do teste, 20\% dão precisão à métrica
+(Seção~\ref{sec:met-limitacoes}). Do lado do treino, as curvas de
+aprendizado medidas (Seção~\ref{sec:cap5-ato3}) mostram a métrica
+principal já quase estável perto do corte: do ponto da grade mais próximo da metade do maior tamanho medido até
+esse tamanho (o \emph{pool} inteiro, exceto no TabPFN em três conjuntos,
+cuja curva para em 32 mil linhas), a melhora
+relativa mediana é de 1,2\% (máximo de 5,1\%, RealMLP no
+\texttt{jannis}). Ela ainda sobe, porém, nas redes que precisam de mais
+dados, e ceder mais dados ao teste penalizaria seletivamente uma
+família. A partição foi fixada antes de qualquer resultado e é a mesma
+para os 14 modelos, o que preserva o pareamento das comparações por
+posições.
+
+\textbf{Busca única e reavaliação, sem validação cruzada aninhada.}
+Numa validação cruzada com 5 dobras externas, a forma mais rigorosa
+refaria a busca de hiperparâmetros cinco vezes, cada uma só com as
+quatro dobras que não estão em avaliação; cada dobra externa mediria,
+então, o procedimento inteiro de ``buscar e treinar'' em dados que a
+busca não viu. Esse esquema se chama \emph{validação cruzada aninhada},
+e daria várias estimativas por conjunto, isto é, uma medida da variação
+do desempenho entre partições. Este estudo não o adota. A busca
+usa validação cruzada \emph{interna} de 3 dobras sobre o \emph{pool}
+inteiro e roda uma única vez por par de modelo e conjunto. As 5 dobras
+externas reavaliam o modelo com os hiperparâmetros já fixos, e a parada
+antecipada, nas redes e nos GBDTs, usa a própria dobra em avaliação. A
+consequência é declarada: as métricas das dobras externas são otimistas
+como estimativas de generalização, porque a busca viu esses mesmos
+dados. Por isso, elas só servem a papéis internos, como a estabilidade
+entre dobras, e nenhum número de desempenho relatado sai delas. Aninhar
+com 5 dobras externas multiplicaria por 5 o custo da busca. Todas as
+partições da classificação são estratificadas (o \emph{hold-out}, as
+dobras externas e internas e a divisão de 90\% para treino e 10\% para
+validação do ajuste final), e a regressão usa dobras embaralhadas.
+
+\textbf{Orçamentos desiguais, com a disparidade medida.} A busca usa o
+Optuna \citep{akiba2019}, que escolhe a próxima configuração a partir
+das já avaliadas (amostrador TPE) e interrompe cedo as tentativas piores
+que a mediana das anteriores (poda pela mediana), com \textbf{100
+tentativas para os GBDTs e 25 para as redes}, otimizando a métrica
+principal de cada tarefa. A
+assimetria nominal pretendia compensar a diferença de custo: a premissa
+do desenho, que é deste trabalho e não da literatura, estimava uma
+tentativa de rede em cerca de 4 vezes uma de GBDT e supunha que 25
+tentativas do TPE cobririam a maior parte do espaço. A disparidade
+realizada foi maior (Tabela~\ref{tab:met-paridade}), e, na mediana
+entre conjuntos, o viés residual favorece as redes no tempo de busca.
+Mesmo com mais tempo de busca, nenhuma rede supera o melhor GBDT na
+colocação média da classificação binária: na grade de 14, o melhor
+modelo fora da família de fundação é o XGBoost
+(Tabela~\ref{tab:cap5-ranks}). A
+leitura correta é ``orçamentos assimétricos por desenho, com paridade
+imperfeita medida e declarada'', e não igualdade de condições. Há uma
+exceção: no \texttt{adult}, os 7 modelos de rede mais antigos foram
+ajustados com 100 tentativas, mantidas como âncora de validação, e por
+isso o \texttt{adult} fica fora dos agregados de custo de ajuste. Alguns
+valores escolhidos encostam no limite do espaço de busca (por exemplo,
+\texttt{n\_estimators} perto do teto de 2.000), uma limitação declarada
+do desenho dos espaços, resumidos no Apêndice~\ref{app:espacos-busca}.
+
+\begin{table}[htbp]
+\centering
+\caption[O que é igual e o que difere entre os modelos]{O que é igual e
+o que difere entre os modelos. Os tempos excluem o \texttt{adult}. Fonte:
+elaboração própria, a partir de \texttt{results/aggregated/test\_results.csv}.}
+\label{tab:met-paridade}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}p{0.64\textwidth}}
+\toprule
+\multicolumn{2}{l}{\textbf{Igual para os 14 modelos}} \\
+\midrule
+Dados e partição & os mesmos conjuntos, o mesmo \emph{hold-out} e as mesmas dobras, semente 42 \\
+Medição & a métrica principal da tarefa, medida uma vez no \emph{hold-out} \\
+Pré-processamento & ajustado só no treino de cada dobra (Seção~\ref{sec:met-preproc}) \\
+\midrule
+\multicolumn{2}{l}{\textbf{Diferente, declarado e medido}} \\
+\midrule
+Tentativas de ajuste & 100 (GBDT), 25 (redes), nenhuma (modelos de fundação) \\
+Pré-treino & só os modelos de fundação \\
+Dispositivo & GBDT na CPU; redes e modelos de fundação na GPU \\
+Custo por tentativa & premissa: rede $\approx$ 4 vezes GBDT. Medido: cerca de 57 vezes entre os modelos medianos de cada família (89,7~s contra 1,6~s) e cerca de 26 vezes entre as medianas de todas as células \\
+Tempo total de busca & na mediana entre conjuntos, de 1,1 vez (TabKAN contra CatBoost) a 140 vezes (STab contra LightGBM) maior nas redes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Parada antecipada e regime de treino.} Os GBDTs usam parada
+antecipada interna, com 50 rodadas sem melhora num conjunto de
+validação. As redes compartilham um regime de até 200 épocas com parada
+antecipada sobre a perda de validação, para que o cronograma de treino
+não se confunda com a arquitetura. Há três exceções: o TabNet mantém o
+Adam do seu pacote, com redução escalonada da taxa de aprendizado, e
+para pela métrica de avaliação; o STab acrescenta aquecimento e redução
+da taxa no platô; e o RealMLP mantém o cronograma do seu pacote, cujos
+padrões ajustados fazem parte da proposta do modelo. Os valores do
+regime estão no Apêndice~\ref{app:espacos-busca}. Cada tentativa recebe
+uma semente derivada de forma determinística da semente global 42, e
+qualquer célula da matriz pode ser reproduzida isoladamente.
+
+%% ----------------------------------------------------------------------------
+\section{Pré-processamento por família}
+\label{sec:met-preproc}
+
+Cada família recebe a entrada no formato que a sua literatura prescreve,
+e todo pré-processador é ajustado só nos dados de treino de cada dobra.
+Os GBDTs recebem codificação ordinal das categorias e imputação pela
+mediana; o CatBoost recebe também os índices das colunas categóricas,
+para o seu tratamento nativo \citep{prokhorenkova2018}. Os modelos de
+fundação recebem codificação ordinal, e a normalização interna faz parte
+do modelo. As redes recebem colunas numéricas padronizadas e categorias em colunas
+de zeros e uns, uma por categoria (\emph{one-hot};
+Seção~\ref{sec:fund-dl}), com um teto de 50
+categorias por coluna, todas como entradas contínuas; os
+\emph{embeddings} categóricos nativos do FT-Transformer e do TabM não
+são usados. O teto evita a explosão de dimensão: sem ele, o
+\texttt{amazon\_employee} somaria 15.626 categorias no conjunto inteiro,
+além da memória da GPU para os modelos de atenção.
+
+%% ----------------------------------------------------------------------------
+\section{Métricas por tipo de tarefa}
+\label{sec:met-metricas}
+
+As métricas seguem a Tabela~\ref{tab:fund-metricas}. A métrica principal
+de cada tarefa ordena os modelos: AUC na classificação binária, log-loss
+na multiclasse e RMSE na regressão, na escala em que a coleção fornece
+o alvo. As secundárias (KS, F1, acurácia de classificação, F1 macro e
+ponderado, AUC um contra todos, MAE e $R^2$) são relatadas, mas não
+ordenam. Sem qualificação, ``desempenho preditivo'' se refere à métrica
+principal. As métricas que dependem de um limiar, como o F1 e a acurácia
+de classificação, dependem de um corte que pertence à aplicação, e por
+isso não ordenam nada aqui; o exame delas no limiar padrão de 0,5 fica
+restrito à análise por instância (Seção~\ref{sec:cap5-ato5}), com três
+modelos. Entre conjuntos, os modelos são comparados pela colocação média
+na métrica principal (Seção~\ref{sec:fund-est-postos}), que não supõe
+normalidade nem que as métricas tenham a mesma escala.
+
+%% ----------------------------------------------------------------------------
+\section{Protocolo de inferência estatística}
+\label{sec:met-estatistica}
+
+Duas grades de comparação convivem. O núcleo de 11 modelos reúne os três
+GBDTs, sete redes (MLP, FT-Transformer, SAINT, TabNet, STab, RealMLP e
+TabM) e o TabPFN; a grade completa de 14 acrescenta TabFM, KAN e TabKAN
+(Seção~\ref{sec:fund-modelos}). As exclusões estruturais são declaradas,
+nunca imputadas: imputar a pior posição puniria um limite conhecido, e
+imputar a média fabricaria dados. As análises que exigem matriz completa
+usam os modelos com cobertura total ou excluem o \texttt{helena}. Por
+isso, as colocações multiclasse dos dois modelos de fundação são médias
+sobre 2 conjuntos (\texttt{covertype} e \texttt{jannis}), contra 3 dos
+demais, e toda tabela afetada repete essa ressalva.
+
+Os instrumentos definidos na Seção~\ref{sec:fund-estatistica} seguem a
+prática usual para comparar vários modelos em vários conjuntos de dados
+\citep{demsar2006, benavoli2017}. Esta seção não os redefine; fixa
+apenas como cada um é aplicado, nesta ordem:
+\begin{enumerate}
+  \item o teste de Friedman sobre as posições por conjunto, com a
+    correção de Iman-Davenport (Seção~\ref{sec:fund-est-testes});
+  \item o pós-teste de Nemenyi, com diferença crítica de 4,77 no
+    núcleo de 11 modelos e de 6,27 na grade de 14, ambas para $N = 10$
+    (Equação~\ref{eq:cd});
+  \item o Wilcoxon pareado com correção de Holm sobre todos os pares,
+    para as magnitudes (Seção~\ref{sec:fund-est-testes});
+  \item o tamanho de efeito $d_z$ (Seção~\ref{sec:fund-est-pvalor}) e
+    intervalos de confiança por \emph{bootstrap} percentil
+    (Seção~\ref{sec:fund-est-ic}), com 10.000 reamostragens e semente
+    fixa;
+  \item a análise bayesiana com limite de equivalência (ROPE) de
+    $\pm$0,01 de AUC, com sensibilidade aos raios de 0,005 e 0,02 e leitura pelos critérios
+    brando e estrito (Seção~\ref{sec:fund-est-rope});
+  \item a decomposição da variação das posições ($\eta^2$) entre
+    famílias, dentro das famílias e resíduo
+    (Seção~\ref{sec:fund-est-postos});
+  \item na análise por instância, o teste exato de McNemar sobre os
+    pares discordantes \citep{mcnemar1947} (Seção~\ref{sec:fund-est-ic}).
+\end{enumerate}
+
+Só quatro testes têm papel confirmatório neste trabalho, e só eles
+sustentam a expressão ``estatisticamente significativo'': o teste de
+Friedman na classificação binária do núcleo de 11 modelos
+(Capítulo~\ref{chap:benchmark}), o
+teste do sinal da destilação, com a correção sequencial, e os testes do
+sinal registrados do E1 e do E3 (Capítulo~\ref{chap:destilacao}). Os
+demais testes são relatados como ``rejeita'' ou ``não rejeita'', e as
+demais análises, como apoio descritivo.
+
+\textbf{Limites de poder, declarados antes dos resultados.} Na
+classificação binária, um modelo que vencesse outro nos 10 conjuntos
+teria o menor valor-p bilateral possível do Wilcoxon, cerca de 0,00195.
+Ajustado por Holm sobre os 91 pares da grade de 14 modelos, esse valor
+passa a 0,178: nenhum par pode ser confirmado, nem com vitória nos 10
+conjuntos. As duas contas, o piso do Wilcoxon e o ajuste de Holm, são as
+da Seção~\ref{sec:fund-est-testes}; a Tabela~\ref{tab:met-poder} as
+aplica a cada comparação do desenho. Na regressão do \emph{benchmark}, com
+$N = 5$, nem um par isolado pode ser rejeitado a 5\%. Esses valores são
+limites aritméticos do desenho, e não resultados. O limite vem do número
+de conjuntos diante do número de comparações, e não da força do efeito;
+por isso, a falta de confirmação par a par não informa se a diferença
+existe. O teste de Friedman e a análise bayesiana não dependem do número
+de pares e continuam informativos.
+
+\begin{table}[htbp]
+\centering
+\caption[Limites de poder do desenho]{Limites de poder do desenho: o
+menor valor-p bilateral exato de um par e o menor valor-p ajustado
+possível. Fonte: elaboração própria, gerado por
+\texttt{scripts/power\_planning.py}.}
+\label{tab:met-poder}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\textwidth}c>{\raggedright\arraybackslash}p{0.13\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}}
+\toprule
+\textbf{Comparação} & $\boldsymbol{N}$ & \textbf{Menor p de um par} & \textbf{Menor p ajustado} & \textbf{Leitura} \\
+\midrule
+Binária, todos os pares (14 modelos) & 10 & 0,00195 & 91 pares: 0,178 & par a par não confirmável \\
+Binária, todos os pares (11 modelos) & 10 & 0,00195 & 55 pares: 0,107 & par a par não confirmável \\
+Binária, um modelo contra os demais & 10 & 0,00195 & 13 comparações: 0,025 & rejeição possível \\
+Multiclasse & 3 & 0,25 & sem rejeição possível & descritiva \\
+Regressão (\emph{benchmark}) & 5 & 0,0625 & sem rejeição possível & descritiva \\
+Destilação (teste do sinal) & 20 & -- & duas leituras a 5\%: erro tipo I global de 0,0283 & confirmatória \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A terceira linha da tabela merece uma frase. No desenho com um modelo
+de controle (Seção~\ref{sec:fund-est-testes}), a família de comparações
+cai de 91 para 13, e a confirmação se torna possível com 10 conjuntos. O TabFM
+não foi fixado como controle antes dos dados, porque entrou na extensão
+de 2026, e tomá-lo como controle depois de vê-lo liderar não seria
+confirmatório. O Capítulo~\ref{chap:benchmark} só traz essa leitura
+como exploratória, declarada como tal. A
+destilação usa um teste do sinal único, com a correção sequencial
+descrita no Capítulo~\ref{chap:destilacao}.
+
+O desenho trocou largura por profundidade, e o limite foi declarado
+antes dos resultados. Uma estimativa de planejamento dá a ordem de
+grandeza do que faltaria. Se as colocações médias se mantivessem, a
+diferença crítica de Nemenyi com 14 modelos só ficaria abaixo da
+distância de 2,30 entre o TabFM e o XGBoost na classificação binária
+com pelo menos 75 conjuntos (\texttt{scripts/power\_planning.py}). O
+número é um piso otimista, porque o TabFM foi destacado justamente por
+ter liderado, o que tende a inflar o efeito estimado. A análise
+bayesiana não seria resolvida só com mais conjuntos: o seu veredito,
+neste caso, depende sobretudo do raio da ROPE.
+
+\textbf{Ressalvas da análise bayesiana.} Duas ressalvas do
+Capítulo~\ref{chap:fundamentacao} acompanham toda leitura bayesiana deste
+trabalho: o prior (peso de 0,6; Seção~\ref{sec:fund-est-rope}) puxa a
+posterior para a equivalência quando há poucos conjuntos; e o raio de
+$\pm$0,01 e os dois critérios foram fixados depois de iniciada a análise,
+e não pré-registrados. Por isso, o Capítulo~\ref{chap:benchmark} relata
+os dois critérios e os três raios.
+
+%% ----------------------------------------------------------------------------
+\section{Eixos de custo e experimentos complementares}
+\label{sec:met-custo}
+
+Os três custos da Seção~\ref{sec:fund-tabular} são medidos assim. O
+custo de treino e o de ajuste são o tempo de relógio registrado em cada
+experimento, separado em busca de hiperparâmetros e ajuste final. A
+latência de inferência é medida em microssegundos por linha (\us/linha)
+sobre o \emph{hold-out} inteiro do \texttt{adult}, o conjunto de
+referência. O valor é a mediana de 5 passagens depois de uma passagem de
+aquecimento, com sincronização da GPU e o mesmo protocolo de lotes para
+os 14 modelos, cada um no seu dispositivo natural: GBDTs na CPU, redes e
+modelos de fundação na GPU. As razões de latência descrevem, portanto, o
+serviço em lote amortizado numa máquina declarada, e não a latência de
+uma linha isolada. Uma medição de controle em um conjunto pequeno e um
+grande (\texttt{credit\_g} e \texttt{cardiovascular\_disease}) verifica
+se a ordem dos modelos se mantém (Seção~\ref{sec:met-limitacoes}).
+Energia e custo em dinheiro não foram medidos.
+
+Todos os experimentos rodam numa única máquina, com uma GPU NVIDIA RTX
+5080 de 16~GB, 32~GB de memória e, para os GBDTs, um processador AMD
+Ryzen 7 9800X3D de 8 núcleos e 16 \emph{threads}, todos usados. A
+máquina é declarada porque delimita o regime estudado e porque um custo
+só se interpreta com o equipamento explícito. A reprodutibilidade se
+apoia em sementes fixas, num \emph{hash} SHA-256 de cada conjunto
+registrado por experimento (contra mudanças silenciosas dos dados), em
+configurações versionadas, em dependências fixadas e em correções feitas
+por retificação, sem reescrever o histórico.
+
+Dois estudos de apoio alimentam a QP1. As \emph{curvas de
+aprendizado} retreinam o mesmo modelo em fatias crescentes do
+\emph{pool}, com o mesmo \emph{hold-out}, para isolar o efeito do tamanho
+da amostra. São 6 modelos representativos em 5 conjuntos, com 3
+sementes, de 500 linhas até o total disponível, com os
+hiperparâmetros fixados nos valores do conjunto inteiro. No TabPFN, as
+curvas param em 32 mil linhas no \texttt{higgs}, no \texttt{jannis} e no
+\texttt{year\_prediction}, onde o tamanho seguinte passaria do contexto
+de 50 mil linhas; no \texttt{give\_me\_some\_credit}, os pontos de 64
+mil e 80 mil linhas usam as 4 subamostras de 50 mil do
+\emph{benchmark}. A \emph{complementaridade por instância}, pré-registrada, compara as
+previsões linha a linha dos modelos de fundação e do XGBoost no
+\emph{hold-out}. Os dois estão no Capítulo~\ref{chap:benchmark}.
+
+O Capítulo~\ref{chap:framework} traz o teste do roteador aprendido, que
+responde à pergunta ``dá para prever a família vencedora de um conjunto
+que o roteador não viu?'', sob validação por exclusão de um conjunto
+(LODO; Seção~\ref{sec:fund-selecao}). Traz também o E2, um dos três
+experimentos complementares registrados, que calcula o
+\emph{regret} ponderado pela posição em desempenho preditivo e em
+latência (Seção~\ref{sec:regret-ponderado}; o \emph{regret} de base
+está na Seção~\ref{sec:fund-selecao}). Os outros dois, o E1 e o E3,
+acompanham a destilação no Capítulo~\ref{chap:destilacao}.
+
+%% ----------------------------------------------------------------------------
+\section{Limitações do desenho experimental}
+\label{sec:met-limitacoes}
+
+As fraquezas conhecidas do desenho são declaradas antes de qualquer
+resultado e organizadas pelo tipo de validade que ameaçam
+(Tabela~\ref{tab:met-limitacoes}). A \emph{validade interna} diz se as
+diferenças medidas se devem aos modelos e não ao protocolo. A
+\emph{validade externa} diz até onde os resultados se estendem para
+além dos conjuntos, das versões e da máquina estudados. A
+\emph{validade de construto} diz se as métricas medem o que se quer
+saber. As limitações próprias da destilação e do uso do \emph{framework} ficam
+para a Seção~\ref{sec:conc-limitacoes}.
+
+\begin{table}[htbp]
+\centering
+\caption[Limitações do desenho, por tipo de validade]{Limitações do
+desenho, por tipo de validade, com o efeito medido quando há medição.
+Fonte: elaboração própria.}
+\label{tab:met-limitacoes}
+\footnotesize
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.62\textwidth}}
+\toprule
+\textbf{Limitação} & \textbf{Efeito e mitigação} \\
+\midrule
+\multicolumn{2}{l}{\textbf{Validade interna}} \\
+\midrule
+Busca não aninhada & as métricas das dobras externas são otimistas e não alimentam nenhum resultado relatado (Seção~\ref{sec:met-protocolo}) \\
+Orçamento de ajuste desigual & disparidade de 26 a 57 vezes por tentativa, medida e declarada (Tabela~\ref{tab:met-paridade}) \\
+Uma única partição de teste & meia-largura do IC95 da AUC do XGBoost no \emph{hold-out}: $\pm$0,005 no \texttt{adult} (9.769 linhas) e $\pm$0,073 no \texttt{credit\_g} (200 linhas), por \emph{bootstrap} com 10.000 reamostragens. A variação de sortear outra partição não é medida; nenhuma conclusão depende de um conjunto só \\
+\texttt{TotalCharges} do \texttt{telco} como categórica & a coluna chega do OpenML como texto e vira uma categoria com 6.531 níveis. Tratá-la como numérica muda a AUC de $-$0,003 a $+$0,006 nos demais modelos e em $+$0,028 no TabFM, que passaria de último a melhor, por margem mínima \\
+Alvo de regressão não padronizado nas redes & as redes de regressão ficam levemente subestimadas: padronizá-lo melhora o RMSE em 17 de 25 células (5 redes em 5 conjuntos), em geral menos de 2\%; mais no MLP ($+$9,6\% no \texttt{kin8nm} e $+$5,3\% no \texttt{year\_prediction}) e no TabM ($+$3,4\% no \texttt{year\_prediction}) \\
+\emph{Checkpoint} de classificação do TabPFN afinado em dados reais & inclui o \texttt{higgs} e, por nome, provavelmente o \texttt{cardiovascular\_disease} \citep{priorlabs2025}. Com o \emph{checkpoint} só sintético, a AUC muda de $-$0,0051 a $+$0,0002 nos 12 conjuntos; no \texttt{higgs}, 0,8113 contra 0,8111 \\
+Reimplementações & SAINT, STab e TabKAN reimplementados e KAN adaptada; checagem de sanidade do TabKAN (Seção~\ref{sec:met-modelos}) \\
+Curvas com hiperparâmetros fixos & isolam o tamanho com capacidade fixa, mas podem desfavorecer modelos cuja configuração ótima varia com $n$ \\
+Critérios bayesianos fixados depois & raio e cortes fixados após o início da análise; sensibilidade relatada \\
+\midrule
+\multicolumn{2}{l}{\textbf{Validade externa}} \\
+\midrule
+Poucos conjuntos por tarefa & 10, 3 e 5; limites de poder na Tabela~\ref{tab:met-poder} \\
+Regime estudado & até 100 mil linhas, uma GPU de 16~GB; a destilação estende a regressão à coleção OpenML-CTR23 \\
+TabFM fixado e sem revisão por pares & resultados da versão v1.0.1; o relatório técnico \citep{kong2026} não passou por revisão \\
+Elenco & TabICLv2 e TabPFN-3 \citep{tabiclv2-2026, tabpfn3-2026}, anteriores ao fechamento do elenco, não foram incluídos; sistemas de AutoML, como o AutoGluon \citep{erickson2020}, ficam fora do escopo \\
+Latência num conjunto e num regime & ordem estável nos controles (Spearman de 0,78 a 0,95); o TabPFN vai de 840~\us/linha no menor a 45.578 no maior. Não se transfere para serviço linha a linha nem para outro equipamento \\
+\midrule
+\multicolumn{2}{l}{\textbf{Validade de construto}} \\
+\midrule
+Métrica escalar & toda métrica única comprime o que um operador pondera; custo e desempenho ficam em eixos separados \\
+Calibração dos classificadores & não medida; as métricas principais medem discriminação e qualidade probabilística, não calibração por faixa \\
+Dupla exclusão do \texttt{helena} & as colocações multiclasse dos modelos de fundação são médias sobre 2 conjuntos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Dois itens da tabela mudam leituras adiante e por isso merecem uma
+frase. O tratamento do \texttt{TotalCharges} é idêntico para os 14
+modelos, mas afeta quase só o TabFM, e o \texttt{telco} é o pior caso da
+política ``sempre TabFM'' do Capítulo~\ref{chap:framework}; essa leitura
+carrega a ressalva. O \emph{checkpoint} do TabPFN é o segundo. O
+\emph{hold-out} protege contra vazamento dentro deste trabalho, mas não
+contra o que o pré-treino viu. A medição com o \emph{checkpoint} só
+sintético não mostra sinal de memorização, e o \emph{checkpoint} de
+regressão é só sintético, de modo que a destilação não fica exposta a
+esse risco. O TabFM declara pré-treino exclusivamente sintético
+\citep{kong2026}. Resta um risco que não se pode eliminar: priores e
+políticas de inferência afinados ao longo das versões por equipes que
+conhecem os \emph{benchmarks} públicos. Ele é mitigado de duas formas:
+as conclusões sobre os modelos de fundação são enunciadas no nível do
+regime (consistência entre conjuntos), e não por célula; e o eixo de
+custo, imune a essa contaminação, entra em toda conclusão prática.
+
+Com dados, modelos, partições, métricas, testes e limites definidos, o
+Capítulo~\ref{chap:benchmark} executa o protocolo nas 250 células da
+matriz.
