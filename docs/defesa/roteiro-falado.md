@@ -1743,7 +1743,7 @@ Esquema de dobras: dobra 1, dobra 2, até a dobra k. A dobra que está fora do c
 ### [Fala]
 OOF é a sigla em inglês de fora da dobra. Divido o pool em cinco fatias. Cada fatia é rotulada por um professor que teve as outras quatro como contexto, e nunca a própria. O motivo: se a linha está no contexto, o professor já viu a resposta e devolve uma previsão colada no rótulo e confiante demais. O aluno herdaria essa confiança falsa. O cuidado vem do Pocket FM, em classificação. Na próxima tela, o que acontece sem ele.
 ### [Se perguntarem]
-- **(A65)** Quantas dobras? **R:** Cinco. O número está no código e no pré-registro; o texto da versão curta descreve a rotulagem sem dar o número. *Âncora: cap. 6, seção 6.6; cap. 2, seção 2.3; `scripts/distill.py`.*
+- **(A65)** Quantas dobras? **R:** Cinco. O número está no código, no pré-registro e no cap. 6, seção 6.1. *Âncora: cap. 6, seção 6.6; cap. 2, seção 2.5; `scripts/distill.py`.*
 - **(N51)** O professor que rotula é o mesmo que serve de referência na retenção? **R:** É o mesmo modelo, com contextos diferentes. Para rotular, cada professor vê quatro quintos do pool. Para a referência no teste, vê o pool inteiro, até o teto de 50 mil linhas. Minha leitura é que isso joga contra o aluno, não a favor, e o relatório estendido mostra que o tamanho do contexto contribui pouco. *Âncora: `scripts/distill.py`; relatório estendido.*
 - **(A64)** E o contexto do professor na rotulagem? **R:** Quatro quintos do pool, com teto de 50 mil linhas e 8 membros de ensemble. Entre os cinco datasets centrais, só o year_prediction passa do teto e é subamostrado. *Âncora: cap. 6, seção 6.1; `scripts/distill.py`.*
 
@@ -1753,7 +1753,7 @@ OOF é a sigla em inglês de fora da dobra. Divido o pool em cinco fatias. Cada 
 ### [Fala]
 Refiz a rotulagem sem a proteção, com o mesmo tamanho de contexto, em quatro datasets. Isso é uma ablação: repetir o experimento sem uma peça para ver o que ela faz. A acurácia quase não muda: o CRPS varia no máximo 0,003 em três dos quatro. O que piora é a cobertura: os intervalos do aluno ficam estreitos demais. Com o OOF, ela fica de 0,5 a 5,1 pontos percentuais mais perto do nominal. Em regressão, a rotulagem fora da dobra protege a calibração, não a acurácia. Volto à medida do resultado.
 ### [Se perguntarem]
-- **(A65)** Por que o vazamento quase não mexe no CRPS, mas piora a cobertura? **R:** O texto afirma o resultado e o mecanismo: o professor fica confiante demais nas linhas que tem no contexto, e essa confiança passa ao aluno como intervalos estreitos. A minha leitura do porquê o CRPS não se move é que dois efeitos se cancelam: o centro da curva fica mais perto do rótulo, o que ajuda, e a largura encolhe demais, o que atrapalha. A cobertura só enxerga o segundo. Essa decomposição é inferência minha. *Âncora: cap. 6, seção 6.6; relatório estendido.*
+- **(A65)** Por que o vazamento quase não mexe no CRPS, mas piora a cobertura? **R:** O texto afirma o resultado e o mecanismo: o professor fica confiante demais nas linhas que tem no contexto, e essa confiança passa ao aluno como intervalos estreitos. A minha leitura do porquê o CRPS não se move é que dois efeitos se cancelam: o centro da curva fica mais perto do rótulo, o que ajuda, e a largura encolhe demais, o que atrapalha. A cobertura só enxerga o segundo. Essa decomposição é inferência minha. *Âncora: cap. 6, seção 6.6.*
 ### [Cuidado]
 - Não diga "sem OOF o aluno piora". Diga "sem OOF a acurácia quase não muda; o que piora é a cobertura, em quatro datasets".
 
@@ -1915,7 +1915,7 @@ O que não deu certo tem o mesmo destaque. O intervalo de 80% vai do quantil 0,1
 ### [Fala]
 Investiguei cada derrota. Em wine_quality, 27,6% das linhas de teste têm um gêmeo exato no pool: o controle memoriza, o aluno não. No dataset sem duplicatas, a derrota some. Em health_insurance, a retenção vai de −0,26 para +0,65 com a re-sintonia: era configuração. Em fifa e diamonds_real, não achei explicação. Testei a hipótese de que um logaritmo no alvo resolveria, e ela foi refutada: fifa piora, de −1,29 para −1,69. Duas falhas ficam sem causa conhecida, e eu as deixo assim.
 ### [Se perguntarem]
-- **(N57)** As duplicatas explicam o wine_quality. Elas não afetam outros datasets? **R:** Afetam. Gêmeo é uma linha de teste cujos atributos aparecem idênticos no pool. Recalculando dos artefatos: no sarcos são 14,6% das linhas, e ali o aluno perde nos gêmeos mas ganha tanto no resto que o saldo é positivo; no cps88wages são quase 88%, e o resultado é um empate. A dissertação faz o diagnóstico só para o wine_quality e para os omitidos; dizer que o mecanismo é geral é leitura minha. *Âncora: cap. 6, seção 6.4; recalculado dos artefatos (`results/distillation/bootstrap_lines.csv`).*
+- **(N57)** As duplicatas explicam o wine_quality. Elas não afetam outros datasets? **R:** Afetam. Gêmeo é uma linha de teste cujos atributos aparecem idênticos no pool. Recalculando dos artefatos: no sarcos são 14,6% das linhas, e ali o aluno perde nos gêmeos mas ganha tanto no resto que o saldo é positivo; no cps88wages são quase 88%, e o resultado é um empate. É o mesmo cps88wages que o cap. 6 usa para mostrar que a retenção de 0,47 vem de um ganho de 0,1%. A dissertação faz o diagnóstico só para o wine_quality e para os omitidos; dizer que o mecanismo é geral é leitura minha. *Âncora: cap. 6, seção 6.4; recalculado dos artefatos (`results/distillation/bootstrap_lines.csv`).*
 ### [Cuidado]
 - Não diga "todas as derrotas foram explicadas". Diga "duas foram diagnosticadas; fifa e diamonds_real seguem sem explicação".
 
@@ -2036,7 +2036,7 @@ Fronteira de serviço é comparar, na mesma régua de CRPS e latência, três ca
 - **(N63)** O aluno de quantis serve também como modelo pontual? **R:** Não. A mediana dele é pior em RMSE que um XGBoost pontual treinado nos rótulos; em year_prediction, 9,12 contra 8,67, recalculado dos artefatos. Quem só precisa de um número deve usar o modelo pontual. *Âncora: recalculado dos artefatos (`results/distillation/pareto.csv`); relatório estendido.*
 - **(N46)** Por que a latência do aluno fica em 99 a 169 e não perto do 0,33 do XGBoost? **R:** São 19 saídas, cada uma com as suas árvores, e hiperparâmetros herdados pesados. A dissertação dá a ordem de grandeza e não decompõe a causa. *Âncora: cap. 6, seção 6.5; recalculado dos artefatos.*
 ### [Cuidado]
-- Não diga "o aluno é 880 vezes mais rápido que o professor" como manchete. Diga "em year_prediction, 27 vezes contra a configuração mais barata do professor que o supera"; os outros fatores estão no relatório estendido.
+- Não diga "o aluno é 880 vezes mais rápido que o professor" como manchete. O 1/880 do cap. 6 é contra o professor de contexto cheio; diga junto "27 vezes contra a configuração mais barata do professor que o supera". O 7,4× e o 2,5× estão no relatório estendido.
 - Não diga "o aluno domina o professor". Só há dominância em um dos três datasets, e fora da faixa registrada.
 
 ## c9 · c9-latp · L1 · R
@@ -2048,7 +2048,7 @@ Em fatores. Contra o professor de contexto cheio, o aluno é de 7,4 a 880 vezes 
 - **(G32)** O que é a fronteira de serviço, e quais são os dois pares de fatores? **R:** É a comparação de três formas de baratear o professor na mesma régua. O primeiro par, 7,4 a 880 vezes, é contra o professor de contexto cheio e está no relatório estendido. O segundo é contra a configuração barata do professor: 27 vezes em year_prediction, que está na dissertação, e 2,5 vezes em california, que como fator só aparece no relatório estendido. A palavra "competitiva" muda de sentido: em california a configuração barata já é melhor que o aluno; em year_prediction é a mais barata que o supera. *Âncora: cap. 6, seção 6.5 (27×; 99 contra 245 µs); relatório estendido (7,4× a 880× e 2,5×).*
 - **(N64)** Por que o fator varia de 7 a 880 vezes? **R:** Porque a latência do aluno fica entre 99 e 169 microssegundos por linha em qualquer dataset, e a do professor depende do tamanho do contexto que ele carrega. No kin8nm o contexto tem cerca de 6.500 linhas e o professor leva perto de mil microssegundos por linha. No year_prediction são 50 mil linhas e quase 150 mil microssegundos. O fator acompanha o contexto. *Âncora: cap. 2, seção 2.2; recalculado dos artefatos (`results/distillation/pareto.csv`).*
 ### [Cuidado]
-- Ao citar 7,4× a 880× ou 2,5×, diga "do relatório estendido". Na versão que a banca lê está o 27×.
+- Ao citar 7,4× ou 2,5×, diga "do relatório estendido". Na versão que a banca lê estão o 880 do year_prediction (cap. 6, abertura) e o 27× (seção 6.5).
 
 ## c9 · c9-colat · L1 · R
 ### [Tela]
@@ -2065,6 +2065,7 @@ Perfil do ganho por nível τ, de 0,05 a 0,95, em forma esquemática: até cerca
 A E3 é um experimento de decisão. Num exemplo: reservo capacidade, e faltar custa nove vezes mais do que sobrar. Quem decide assim não quer a média; quer o quantil 0,90, o valor que só é ultrapassado em 10% das vezes. Simulei essa decisão com o quantil do aluno e com o do controle, e medi o custo no teste. O aluno custa menos ou igual em 18 dos 20 datasets. O ganho mora nas caudas: cerca de 8% ali, contra 1% no centro. Mas atenção ao que isso prova, na próxima tela.
 ### [Se perguntarem]
 - **(A76)** O que é esse custo de decisão assimétrico? **R:** É o custo de reservar uma quantidade quando faltar e sobrar têm preços diferentes. Com faltar custando nove vezes sobrar, a reserva que minimiza o custo esperado é o quantil 0,90. Num exemplo inventado, com dez demandas possíveis, reservar o nono valor em vez do valor do meio derruba o custo médio para cerca de um terço. As hipóteses e o nível 0,90 foram escritos antes de qualquer leitura; o resultado é 18 de 20, p de 0,0002. *Âncora: cap. 6, seções 6.2 e 6.8.*
+- **(A76)** Por que τ = 0,90? **R:** Porque faltar custa 9 e sobrar custa 1, e a reserva que minimiza o custo esperado é o quantil 9/(9 + 1) = 0,90, a solução clássica do problema do jornaleiro. *Âncora: cap. 6, seção 6.8, Eq. do jornaleiro.*
 ### [Cuidado]
 - Não diga "o aluno reduz o custo em 8%". Diga "até cerca de 8% nas caudas e cerca de 1% no centro, na mediana, contra o controle".
 
@@ -2728,7 +2729,7 @@ Objeção: "Se a cobertura falha em 10 de 20, o aluno é calibrado?" Resposta na
 ### [Fala]
 Não por construção. Cobertura é a fração dos valores observados dentro do intervalo previsto, aqui o de 80%. O critério registrado era ficar a até cinco pontos do nominal: o aluno cumpre em 10 de 20 datasets. Por isso a H2, que juntava CRPS e cobertura, não se confirma como conjunção. O ganho é comparativo: rotular fora da dobra deixa a cobertura de 0,5 a 5,1 pontos mais perto do nominal. Um passo de calibração no estilo conformal a aproximou mais, num piloto de 5 datasets; nos 20, não medi. Resta a latência.
 ### [Se perguntarem]
-- **(A92-q19)** De onde vem o 0,5 a 5,1? **R:** De uma ablação em quatro datasets, no relatório estendido, que rotula o pool dentro da amostra em vez de fora da dobra. Na acurácia, o CRPS quase não muda; o que o vazamento estraga é a calibração. A rotulagem fora da dobra protege a calibração, não a acurácia. *Âncora: cap. 6, seção 6.6.*
+- **(A92-q19)** De onde vem o 0,5 a 5,1? **R:** De uma ablação em quatro datasets, no cap. 6, seção 6.6, que rotula o pool dentro da amostra em vez de fora da dobra. No desempenho preditivo, o CRPS quase não muda; o que o vazamento estraga é a calibração. A rotulagem fora da dobra protege a calibração, e não o desempenho preditivo. *Âncora: cap. 6, seção 6.6.*
 - **(A98)** Se o passo conformal conserta a cobertura, para que o professor? **R:** No piloto, o passo aproximou a cobertura do nominal em 5 de 5 no aluno e em 3 de 5 no controle, com o CRPS essencialmente inalterado. Corrigida a cobertura dos dois, a vantagem de CRPS do aluno continua. A dissertação lê destilar e conformalizar como complementares. Não comparei com aplicar o passo sobre o professor nem sobre um QRF. *Âncora: cap. 6, seção 6.6; cap. 7, seção 7.5.*
 - **(N56)** Então por que a H2 não é dada como confirmada? **R:** Porque a H2 registrada pedia a cobertura do aluno puro, sem reparo, e isso vale em 10 de 20. O passo veio depois, como piloto em 5 datasets. Um piloto não muda o veredito de uma hipótese registrada. *Âncora: cap. 6, seções 6.2 e 6.6.*
 ### [Cuidado]
@@ -3871,7 +3872,7 @@ A fronteira de serviço compara três formas de baratear o professor nos mesmos 
 - Não diga "primeira destilação de foundation model tabular". Diga "a destilação de foundation models tabulares é do Pocket FM, em classificação; o meu caso é a regressão distribucional".
 - Não diga "o aluno herda o conhecimento do professor". Diga "parte da vantagem distribucional, 12 a 19% na mediana, em 16 de 20, com a cobertura fora da faixa em 10 de 20".
 - Não apresente o 1,7 vez como número da dissertação: é do artigo de Kübler et al. (2026).
-- Não cite o fator de 7,4 a 880 vezes como se estivesse na versão curta: ele só aparece no relatório estendido.
+- Não cite o 7,4× como se estivesse na dissertação: ele só aparece no relatório estendido. O 880 do year_prediction está no cap. 6, sempre ao lado do 27×.
 
 ## 5. Seleção de algoritmos e meta-aprendizado
 
