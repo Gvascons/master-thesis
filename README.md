@@ -2,6 +2,20 @@
 
 A rigorous empirical comparison of gradient-boosted decision trees, deep learning architectures, and foundation models on tabular prediction tasks. This repository contains the full experimental pipeline for a master's thesis that benchmarks 14 models across 18 OpenML datasets, with hyperparameter selection by inner cross-validation strictly separated from an untouched hold-out (correction 2026-11-23: not classical nested CV — the search runs once per model/dataset), Bayesian hyperparameter optimization, followed by statistical significance testing and multi-dimensional analysis (scaling behavior, computational cost, and model interpretability).
 
+## Versões do texto
+
+| Pasta | O que é | Páginas | PDF de |
+|---|---|---|---|
+| `dissertacao-final-pt/` | Dissertação final em português, a versão entregue ao programa (PPGCC, CIn/UFPE). Sete capítulos e o Apêndice A com as tabelas por conjunto de dados. | 139 | 13/12/2026 |
+| `dissertacao/` | Versão longa em português, o relatório estendido: o mesmo estudo com o registro do processo (decisões datadas, erratas, hipóteses refutadas), as ablações e as análises secundárias que a versão final resume. | 187 | 13/12/2026 |
+| `dissertacao-en/` | Versão longa em inglês, tradução do relatório estendido. | 185 | 13/12/2026 |
+| `dissertacao-en-short/` | Versão curta em inglês, com teto de 100 páginas. | 100 | 13/12/2026 |
+| `dissertation/`, `paper/`, `latex/` | Rascunhos em Markdown dos capítulos, o rascunho do preprint de destilação e os artigos em LaTeX (`latex/ai1`, `latex/ai2`). | | |
+
+Os números são os mesmos nas quatro versões e saem dos artefatos versionados em `results/`. As versões diferem na extensão e no idioma. As tabelas do Apêndice A da versão final são geradas por `dissertacao-final-pt/gen-apendice-a.py`; a origem de cada uma está em `dissertacao-final-pt/ORIGEM-APENDICE-A.md`. Os termos seguem o texto final: "desempenho preditivo" para a qualidade das previsões e "framework" para o instrumento de decisão.
+
+Para compilar, rode `tectonic main.tex` dentro da pasta (todas as versões compilam assim). Outra opção é pdfLaTeX com BibTeX (`pdflatex main && bibtex main && pdflatex main && pdflatex main`). O PDF versionado da versão final foi gerado com pdfLaTeX, o compilador do Overleaf; o tectonic dá as mesmas 139 páginas, com diferenças só na quebra de linhas.
+
 ## Research Questions
 
 The three research questions of the dissertation (`dissertacao-en-short/`, Chapter 1; this list replaced an earlier draft on 2026-12-08):
@@ -97,7 +111,8 @@ For each (model, dataset) pair:
 ```
 .
 ├── docs/                       # Methodology, pre-registrations, design documents and errata
-├── dissertacao-en-short/       # Dissertation (English, short version delivered)
+├── dissertacao-final-pt/       # Dissertação final em português (versão entregue ao programa)
+├── dissertacao-en-short/       # Dissertation (English, short version, 100 pp.)
 ├── dissertacao/, dissertacao-en/  # Extended technical report (PT, EN)
 ├── configs/
 │   ├── datasets.yaml          # Dataset registry (OpenML IDs, task types, metadata)

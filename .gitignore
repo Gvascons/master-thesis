@@ -43,3 +43,15 @@ Thumbs.db
 # uv cache (uv.lock is committed for reproducibility)
 results/ckpt/
 results/distillation/ctr23_omitidos/openml_cache/
+
+# Intermediários grandes e reproduzíveis (13/12/2026). Os resumos citados no
+# texto estão versionados: results/complementarity/*.csv e
+# results/distillation/ctr23_omitidos/multisplit.csv. Arquivos já rastreados
+# (preds_*_california_housing.parquet) não são afetados.
+results/complementarity/preds_*.parquet
+results/distillation/ctr23_omitidos/*_s4[3-6].*
+results/learning_curve/*.log
+
+# Intermediários de LaTeX das versões do texto
+*.blg
+dissertacao-en-short/*.log
